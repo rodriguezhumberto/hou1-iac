@@ -18,7 +18,9 @@ Deploys the verified application image and existing Nginx ingress through
    renewal according to the existing TLS mode guards.
 5. `deploy.yml`: prepare shared ingress, validate Compose, archive retired
    Directus data, apply changed service inputs, validate Nginx and record the
-   artifact before cleanup. Failed activation retains inputs for retry.
+   artifact before cleanup. Retire removed Uptime Kuma containers only after
+   activation, matching the Compose project and working directory; retain their
+   named volume for recovery. HOU4 owns monitoring. Failed activation retains inputs for retry.
 
 `hou1-webstack.service` retries activation at boot once the declared VPN address
 exists. Docker starts ingress independently so NetBird can reconnect first. The
@@ -26,7 +28,7 @@ unit has no stop action; stopping it does not remove shared ingress or VPN acces
 
 When `shared_ingress_independent` is enabled, `shared_ingress` owns a separate
 Compose project and `hou1-ingress.service`. The application project starts only
-the backend and data services; the ingress project owns listener ports and its
+the application backend; the ingress project owns listener ports and its
 network attachments.
 
 ## Inputs and ownership
