@@ -11,9 +11,10 @@ export PATH := $(abspath $(dir $(PYTHON))):$(PATH):/usr/local/sbin:/usr/sbin:/sb
 export ANSIBLE_COLLECTIONS_PATH := $(COLLECTIONS_PATH)
 export ANSIBLE_COLLECTIONS_SCAN_SYS_PATH := False
 
-.PHONY: help setup check test syntax lint
+.PHONY: help setup check test syntax lint dependency-images
 
 help:
+	@echo 'make dependency-images   List public image defaults offline (not deployed state)'
 	@echo 'make setup   Create .venv and explicitly install pinned Python tools/collections'
 	@echo 'make check   Run syntax, lint and offline tests; never install dependencies'
 	@echo 'make syntax  Compile Python, parse shell scripts and syntax-check every playbook'
@@ -41,3 +42,6 @@ lint:
 
 test:
 	"$(PYTHON)" scripts/validate.py test $(TEST_ARGS)
+
+dependency-images:
+	@"$(PYTHON)" scripts/dependency_inventory.py --format images

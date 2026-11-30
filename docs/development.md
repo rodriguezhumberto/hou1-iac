@@ -89,6 +89,39 @@ Keep shared paths and topology in inventory because recovery and standalone
 playbooks consume them without running the application roles.
 The [SOPS/age guide](sops-age-secrets.md) documents keys, bundles and recovery access.
 
+## Dependency sources and image targets
+
+Python dependencies are pinned in `requirements-dev.txt` and
+`requirements-tooling.txt`; collections are pinned in `ansible/requirements.yml`.
+Role defaults own component images and inventory owns shared versions such as
+`netbird_version`. Keep compatibility-sensitive NetBird, Authentik and database
+changes separate from routine tool updates.
+
+`.github/ci-dependencies.json` owns the CI validator image, browser-checker version
+and downloaded tool version/checksum pairs. `scripts/ci_dependencies.py` validates
+these public inputs and writes environment assignments consumed by CI. Update a
+download version and its verified SHA256 together; version-only bot updates are
+not sufficient. CI and disposable Nginx fixtures use the same validator pin.
+Recovery-drill pins and historical fixtures retain their separate compatibility
+contract; do not rewrite them as incidental dependency cleanup.
+
+After `make setup`, use `make dependency-images` for a deduplicated image list, or
+`.venv/bin/python scripts/dependency_inventory.py` for JSON with source locations.
+The script owns this generated stdout; redirect it to disposable storage when
+needed. It reads public role defaults, `group_vars/all/vars.yml` and CI image
+inputs only, without Ansible evaluation, secret decryption or host access. It
+supports scalar variable substitution and fails on unresolved expressions or
+untagged images. New component images belong in `*_image` scalars or `*_images`
+mappings. Discovery tests belong to `make check`.
+
+This is a repository-default target list, not a deployed inventory or an SBOM.
+It excludes private overrides, the selected application image, installed OS
+packages and images embedded in recovery helpers. Scan the exact built release
+artifact separately; recurring production scans must use privately recorded
+running digests. Renovate managers/custom extraction must cover these sources;
+validate extraction before enabling update PRs. No updater or scanner is enabled
+by the inventory command, and deployment remains a separate operation.
+
 ## Reproducibility work
 
 The [intervention audit](deployment-interventions.md) assigns the lab's manual

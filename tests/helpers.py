@@ -1,5 +1,6 @@
 """Run production Ansible tasks locally with disposable inventory and fixtures."""
 import os
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -9,6 +10,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 ROLES = ROOT / 'ansible/playbooks/roles'
+CI_NGINX_IMAGE = json.loads((ROOT / '.github/ci-dependencies.json').read_text())['images']['nginx']
 def fixture_defaults():
     """Combine component defaults and shared inputs for isolated task fixtures.
 
