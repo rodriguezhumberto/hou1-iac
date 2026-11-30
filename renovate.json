@@ -96,6 +96,19 @@
   ],
   "packageRules": [
     {
+      "description": "Keep CI Python on the reviewed controller baseline; newer minors require a coordinated compatibility change",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchDatasources": [
+        "github-releases"
+      ],
+      "matchPackageNames": [
+        "actions/python-versions"
+      ],
+      "allowedVersions": "3.12.x"
+    },
+    {
       "description": "Keep Python releases compatible with the minimum controller and CI interpreter",
       "matchManagers": [
         "pip_requirements"

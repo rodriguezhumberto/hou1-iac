@@ -116,8 +116,12 @@ local extraction; it does not run the update bot or hold deployment credentials.
 Python requirements use strict release filtering against the minimum controller
 interpreter, Python 3.12. PyPI releases requiring a newer Python are excluded;
 missing Python metadata still requires CI validation. Change this baseline with
-the controller/CI support policy. CI tests Renovate's native filter against
-compatible and incompatible release metadata and checks workflow alignment.
+the controller/CI support policy. CI interpreter updates are also limited to
+`3.12.x`; moving to a newer Python minor requires changing the interpreter rule,
+PyPI constraint and workflows together after checking controller compatibility.
+The workflow's `3.12` selector already receives Python 3.12 patch releases.
+CI tests native package filtering, interpreter extraction and version filtering,
+and checks workflow alignment. Action-reference updates remain independent.
 
 `.github/workflows/dependencies.yml` validates with Renovate 45.4.0 on its own
 Node toolchain and checks native extraction against the declared Python,
