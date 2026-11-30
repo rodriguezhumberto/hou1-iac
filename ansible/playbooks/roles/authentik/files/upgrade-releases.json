@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "releases": [
+    "ghcr.io/goauthentik/server:2025.10.4@sha256:4b4f9ae106dbda902b836aa7a79d2f456b8302f090b862f7ad1bf268402730b2",
+    "ghcr.io/goauthentik/server:2025.12.6@sha256:d4c1750e26bb7faa4d09e23305d75b54957ce4b81cee8e3acf4cc4bb8635d705",
+    "ghcr.io/goauthentik/server:2026.2.7@sha256:da7024c4a7136b2f0fbbae3740c5ed54633edb393b10dc4fae2cdc056b8f70a8",
+    "ghcr.io/goauthentik/server:2026.5.9@sha256:1b666c92d20546db0a32ce20f6c37276bae50687c35e96fc6fd8c3a0d4599308",
+    "ghcr.io/goauthentik/server:2026.8.7@sha256:1675a017c46ba7f4f15333aeafeeb64538c581673bcbcd36af872cdf7de4e7f7"
+  ],
+  "postgres_image": "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+  "postgres_major": 18
+}

@@ -15,9 +15,9 @@ const html = render.stdout;
 const css = readFileSync(process.env.AUTHENTIK_TEST_CSS || resolve(assets, 'login-v3.css'), 'utf8');
 const behavior = readFileSync(resolve(assets, 'login-v2.js'), 'utf8');
 
-// Native layout constraints from 2025.10.4: the drawer has a 450px desktop
-// minimum, the stacked container fills the viewport, and controls own their
-// theme variables. Keep these constraints so the outer card cannot mask overflow.
+// Stress native layout constraints, including the legacy drawer minimum and
+// component-owned control variables. The separate container rehearsal exercises
+// the actual target image; these doubles test presentation failure paths.
 const nativeCss = `
 * { box-sizing:border-box; }
 h1, p { margin:0; }
@@ -45,13 +45,13 @@ class Identification extends HTMLElement {
   connectedCallback() {
     this.shadowRoot.adoptedStyleSheets = [sheet];
     this.shadowRoot.innerHTML = '<ak-flow-card><form class="pf-c-form"><label for="uid">Username</label><input id="uid" name="uidField" autocomplete="username" required><button type="submit" class="pf-c-button">Continue</button></form><ul slot="footer" class="pf-c-login__main-footer-links">'+
-      window.executor.challenge.sources.map(s => '<li class="pf-c-login__main-footer-links-item"><button type="button">'+s.name+'</button></li>').join('')+'</ul></ak-flow-card>';
+      [...window.executor.challenge.sources].sort((a,b)=>a.name.localeCompare(b.name)).map(s => '<li class="pf-c-login__main-footer-links-item"><button name="source-'+s.name.toLowerCase().replaceAll(' ','-')+'" type="button">'+s.name+'</button></li>').join('')+'</ul></ak-flow-card>';
     this.shadowRoot.querySelector('form').addEventListener('submit', e => {
       e.preventDefault(); window.nativeSubmissions++;
       window.executor.show('ak-stage-password');
     });
     this.shadowRoot.querySelectorAll('li button').forEach((button,i) => {
-      button.addEventListener('click', () => {window.selectedSource = window.executor.challenge.sources[i].name; window.executor.show('xak-flow-redirect');});
+      button.addEventListener('click', () => {window.selectedSource = button.textContent; window.executor.show('xak-flow-redirect');});
     });
   }
 }
@@ -113,9 +113,9 @@ customElements.define('ak-flow-executor',Executor);
         }
         await page.route('https://auth.example.invalid/**', async route => {
             const path = new URL(route.request().url()).pathname;
-            if (path === '/media/branding/login-v3.css') return route.fulfill({body:css,contentType:'text/css'});
-            if (path === '/media/branding/login-v2.js') return route.fulfill({body:behavior,contentType:'text/javascript'});
-            if (path === '/media/branding/logo-v1.png') return route.fulfill({body:readFileSync(resolve(assets,'logo-v1.png')),contentType:'image/png'});
+            if (path === '/files/media/branding/login-v3.css') return route.fulfill({body:css,contentType:'text/css'});
+            if (path === '/files/media/branding/login-v2.js') return route.fulfill({body:behavior,contentType:'text/javascript'});
+            if (path === '/files/media/public/branding/logo-v1.png') return route.fulfill({body:readFileSync(resolve(assets,'logo-v1.png')),contentType:'image/png'});
             if (path.startsWith('/static/')) return route.fulfill({body:native,contentType:'text/javascript'});
             return route.fulfill({body:html,contentType:'text/html'});
         });

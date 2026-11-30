@@ -80,6 +80,19 @@ class FixtureAPI(bootstrap.AuthentikAPI):
 
 
 class AuthentikBootstrapTest(unittest.TestCase):
+    def test_authorization_and_logout_allowlists_are_strict_and_separately_typed(self):
+        manifest = identity_manifest()
+        api = FixtureAPI()
+        bootstrap.apply(manifest, api, {'STAFF_OIDC_CLIENT_SECRET': 'fixture-staff-secret',
+                                        'NETBIRD_OIDC_CLIENT_SECRET': 'fixture-vpn-secret'})
+        for client, provider in zip(('staff', 'netbird'), api.objects['providers/oauth2'], strict=True):
+            entries = provider['redirect_uris']
+            for kind, key in [('authorization', 'redirect_uris'), ('logout', 'logout_uris')]:
+                selected = [item for item in entries if item['redirect_uri_type'] == kind]
+                self.assertEqual([item['url'] for item in selected], manifest[client][key])
+                self.assertTrue(all(item['matching_mode'] == 'strict' for item in selected))
+            self.assertEqual(provider['logout_uri'], manifest[client]['logout_uris'][0])
+
     def google_api(self):
         api = FixtureAPI()
         api.objects['flows/instances'] += [
@@ -563,7 +576,7 @@ class AuthentikBootstrapTest(unittest.TestCase):
     def test_profile_does_not_duplicate_or_expand_staff_group_claims(self):
         for environment in ['test', 'prod']:
             manifest = identity_manifest(environment)
-            user = SimpleNamespace(name='Reader', username='reader', ak_groups=SimpleNamespace(all=lambda: [
+            user = SimpleNamespace(name='Reader', username='reader', groups=SimpleNamespace(all=lambda: [
                 SimpleNamespace(name='fixture-staff-reader'), SimpleNamespace(name='unrelated-admin')]))
             claims = []
             for mapping in manifest['scope_mappings']:

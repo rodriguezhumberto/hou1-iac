@@ -1,0 +1,145 @@
+{
+  "schema": 1,
+  "scope": "synthetic-disposable-services",
+  "source_postgresql": "16.16-alpine",
+  "target_postgresql": "18.7-alpine",
+  "target_authentik": "2026.8.7",
+  "release_sequence_complete": 5,
+  "identity_preserved": true,
+  "canonical_jwks_and_oidc_contract_preserved_after_cold_rollback": true,
+  "postgres_restart_persistence": true,
+  "branded_native_login_mobile_and_desktop": true,
+  "signed_logo_loaded": true,
+  "strict_logout_and_revocation": {
+    "staff": {
+      "registered_logout_accepted": true,
+      "unregistered_logout_rejected": true,
+      "revoked_access_token_rejected": true
+    },
+    "netbird": {
+      "registered_logout_accepted": true,
+      "unregistered_logout_rejected": true,
+      "revoked_access_token_rejected": true
+    }
+  },
+  "no_managed_host_changes": true,
+  "no_public_service_ports": true,
+  "no_external_runtime_network": true,
+  "fixture_cleanup": "complete",
+  "source_baseline_note": "Original before receipt hashes the wire JWKS document; target/rollback receipts hash canonical key IDs and public-key bytes. Before/after migration certificate/key hashes are also equal.",
+  "artifact_sha256": {
+    "summary.json": "405561334160ad876486c0b72356b86a061c63f7fc50694ec4fd2b9ea27d0a8e",
+    "oidc-before.json": "23e4935f4c83a571e1ad3e04185af1ed68299427f0176017f5d9c0b03a93ebee",
+    "oidc-after-restart.json": "cdc8e85db9eb60e10931aaa26f2068ad61eb600cdde75581f123237362a8bf79",
+    "oidc-after-rollback.json": "cdc8e85db9eb60e10931aaa26f2068ad61eb600cdde75581f123237362a8bf79",
+    "oidc-after-restart.json.security.json": "ce3dafe47ce34a6ecaf15ace5e4c709b482a8a9516b7223dbb16b5d23e1ae517",
+    "data/upgrades/rehearsal-01/state.json": "9d341648f9556473cccb9a84f0a86e95adb7e0bf42783bbcf1ea244ac2e728c6",
+    "acceptance-corrected.json": "1239415a9352ba8ac5538d3d5449fb5cb5139e913b2f3958c267edc87e40b740"
+  },
+  "date": "2026-11-30",
+  "source_parent": "ec42378fb2148e26a0059d868013eadab44dd020",
+  "architecture": "linux/amd64",
+  "checks": {
+    "focused_python_tests": 168,
+    "syntax_lint_actionlint": "passed",
+    "documentation_links": "passed",
+    "renovate": "45.4.0",
+    "native_extraction_declarations": 43,
+    "native_release_rule_tests": 4,
+    "presentation_browser_widths": [
+      360,
+      390,
+      728,
+      1280
+    ]
+  },
+  "vulnerability_scan": {
+    "scanner": "Version: 0.76.2",
+    "scope": "public-repository-defaults",
+    "scan_index_sha256": "4c52ee4e166b19f2581cb6854d9e3f662d6b4848e1fb25b45059600904dd6d89",
+    "reports": [
+      {
+        "target": "filesystem",
+        "findings": {},
+        "status": "complete"
+      },
+      {
+        "target": "certbot/dns-cloudflare:v5.10.0",
+        "findings": {
+          "HIGH": 5,
+          "LOW": 13,
+          "MEDIUM": 14
+        },
+        "status": "complete"
+      },
+      {
+        "target": "ghcr.io/goauthentik/server:2026.8.7@sha256:1675a017c46ba7f4f15333aeafeeb64538c581673bcbcd36af872cdf7de4e7f7",
+        "findings": {
+          "CRITICAL": 1,
+          "HIGH": 62,
+          "LOW": 124,
+          "MEDIUM": 108,
+          "UNKNOWN": 21
+        },
+        "status": "complete"
+      },
+      {
+        "target": "netbirdio/dashboard:v2.99.0@sha256:8005cb3bfbb1433de117af5070b27b175f10730f8acb548e398ab6d20cddf9f4",
+        "findings": {
+          "HIGH": 6,
+          "LOW": 7,
+          "MEDIUM": 14
+        },
+        "status": "complete"
+      },
+      {
+        "target": "netbirdio/netbird-server:0.82.0",
+        "findings": {
+          "HIGH": 12,
+          "LOW": 6,
+          "MEDIUM": 59,
+          "UNKNOWN": 1
+        },
+        "status": "complete"
+      },
+      {
+        "target": "nginx:1.31.10-alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae",
+        "findings": {
+          "HIGH": 6,
+          "LOW": 3,
+          "MEDIUM": 7
+        },
+        "status": "complete"
+      },
+      {
+        "target": "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+        "findings": {
+          "CRITICAL": 1,
+          "HIGH": 32,
+          "LOW": 10,
+          "MEDIUM": 40,
+          "UNKNOWN": 1
+        },
+        "status": "complete"
+      }
+    ]
+  },
+  "deployment_ready": false,
+  "remaining_security_blocker": "CVE-2026-6653 in the selected Authentik libxml2 parser; not suppressed or patched by this migration",
+  "source_file_sha256": {
+    "ansible/playbooks/roles/authentik/files/upgrade.py": "85084deb143c4771e92caae4a80cdb4b5dcaa2801001501748c570f344da007f",
+    "ansible/playbooks/roles/authentik/files/upgrade-releases.json": "bd9d5d496cf4c79ab40492f4d176f728c827e068700a575dbc2d5b7e15a08ae2",
+    "ansible/playbooks/roles/authentik/files/branding/flow.html": "2b2d6d67795f08287d7d02875a42898efee6c87e24517627825533caffe19de8",
+    "ansible/playbooks/roles/authentik/files/branding/login-v2.js": "a395706f4d270dd6c15cf7193344c8781be5d5ab632ba146cd935ecd55e27a55",
+    "ansible/playbooks/roles/authentik/files/branding/login-v3.css": "e5d7e220b580c09ea22ff687d3014333783018341b3a964d026c003d6b8f044a",
+    "scripts/rehearse-authentik-upgrade.py": "e494e232aa83ee6acffb4ddcbb6fd399f5920528eb70f1bee0eacbc801c71559",
+    "tests/authentik_upgrade_browser.cjs": "a68c867ce06eb311c961d88cc1ca886c6798faac05beaedcc5860f856dfe2cc6",
+    "ansible/playbooks/roles/authentik/files/bootstrap.py": "880885766635f8f1f5dfc46292d1f37e30c679c28bbefce880d202c103ac8c97",
+    "ansible/playbooks/roles/grafana_identity/files/provision.py": "0b357b287b6a79a958bdc74312e8d97c272e138ccd1d5f33ee00d6c537045466",
+    "ansible/playbooks/roles/recovery_drill/files/proxy_trust.py": "620addd66fad9b9289938ae665957655197ccf34cf7c05033acb23f729d1e728",
+    "ansible/playbooks/roles/recovery_drill/files/prepare.py": "a7c33ac1a6c2566762751d57034acafaae4705b832d6dc4441b0571e482a4824",
+    "ansible/playbooks/roles/recovery_drill/files/runtime.py": "ff39ab7463ec27c725fd27191b6de6e8f1ee6be541468fd47545dab254dda762",
+    "ansible/playbooks/roles/host_recovery/files/prepare.py": "457afc552de205f0771f1c0cdfed9da444c9c3df88c95a33583ce1cce4c08451",
+    "ansible/playbooks/roles/host_recovery/files/restore.py": "dbb297023b5dec65db46e26e8fd318a6b6f4a7f22d4765286881059235e2b756"
+  }
+}

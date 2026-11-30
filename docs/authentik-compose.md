@@ -34,3 +34,23 @@ published. A failure stops the role; it does not automatically roll back data or
 configuration. Use [Authentik recovery](authentik-backup-restore.md) with a
 verified archive and compatible revision/state; the application image rollback
 does not restore Authentik or PostgreSQL.
+
+## Identity and database upgrades
+
+The selected combination is Authentik 2026.8.7 and PostgreSQL 18.7 Alpine, pinned
+by digest. PostgreSQL 18 is within Authentik's documented 14–18 support range.
+`PGDATA=/var/lib/postgresql/data` is explicit, retaining the existing host mount
+at `<authentik_data_root>/postgres` despite the image's new default path.
+The host media path is also retained; it mounts at `/data/media` and is served
+through Authentik's signed file URLs. The managed logo lives in the schema-scoped
+`media/public/branding` directory. Trusted CSS/JavaScript are included from the
+managed Django template rather than requested as unsigned media files; the
+legacy `media/branding` copies remain available for rollback. No unsigned file
+route bypass is installed.
+Only actual ingress-network subnets plus loopback are trusted for proxy headers.
+
+An ordinary deployment refuses an existing older Authentik release series or
+PostgreSQL major before replacing Compose, credentials or branding. Use the
+[isolated migration procedure](authentik-upgrade.md) first. Renovate remains
+within the rehearsed Authentik series and database major; a later series needs
+release-note, UI, schema and recovery validation before changing the rules.

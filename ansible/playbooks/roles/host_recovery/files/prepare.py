@@ -311,6 +311,7 @@ def prepare(request, payload, source_bundle, image_lock, output):
         shutil.copyfile(source_bundle, output / 'staff.bundle')
         shutil.copyfile(HERE / 'restore.py', output / 'restore.py')
         shutil.copyfile(HERE / 'contract.py', output / 'contract.py')
+        shutil.copyfile(ROLES / 'recovery_drill/files/proxy_trust.py', output / 'proxy_trust.py')
         shutil.copyfile(ROLES / 'application_image/files/artifact.py', output / 'artifact.py')
         if request['environment'] == 'test' and contract.isolation(request) == 'host':
             shutil.copyfile(ROLES / 'rehearsal_gates/files/isolation.py', output / 'isolation.py')

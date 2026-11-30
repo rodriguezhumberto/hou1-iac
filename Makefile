@@ -11,9 +11,10 @@ export PATH := $(abspath $(dir $(PYTHON))):$(PATH):/usr/local/sbin:/usr/sbin:/sb
 export ANSIBLE_COLLECTIONS_PATH := $(COLLECTIONS_PATH)
 export ANSIBLE_COLLECTIONS_SCAN_SYS_PATH := False
 
-.PHONY: help setup check test syntax lint dependency-images security-scan
+.PHONY: help setup check test syntax lint dependency-images security-scan identity-upgrade-rehearsal
 
 help:
+	@echo 'make identity-upgrade-rehearsal REPORT_DIR=/var/tmp/new-fixture   Explicit disposable identity/database migration (root, Docker, browser)'
 	@echo 'make security-scan REPORT_DIR=/tmp/new-scan   Run report-only Trivy scans'
 	@echo 'make dependency-images   List public image defaults offline (not deployed state)'
 	@echo 'make setup   Create .venv and explicitly install pinned Python tools/collections'
@@ -50,3 +51,7 @@ dependency-images:
 security-scan:
 	$(if $(strip $(REPORT_DIR)),,$(error Set REPORT_DIR to a new or empty report directory))
 	"$(PYTHON)" scripts/security_scan.py --output "$(REPORT_DIR)"
+
+identity-upgrade-rehearsal:
+	$(if $(strip $(REPORT_DIR)),,$(error Set REPORT_DIR to a new private fixture directory))
+	"$(PYTHON)" scripts/rehearse-authentik-upgrade.py --output "$(REPORT_DIR)"

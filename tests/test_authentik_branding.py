@@ -2,6 +2,7 @@
 import copy
 import json
 import os
+import re
 from pathlib import Path
 import tempfile
 import unittest
@@ -21,7 +22,7 @@ register = Library()
 
 @register.simple_tag
 def versioned_script(path):
-    return '/static/' + path.replace('%v', '2025.10.4')
+    return '/static/' + path.replace('%v', '2026.8.7')
 
 
 def default_brand():
@@ -59,24 +60,25 @@ def branding_input(enabled=True):
 
 
 def render_flow(branded=True, compatibility=False):
-    # The second loader contains the original upstream 2025.10.4 flow template.
+    # The second loader contains the original upstream 2026.8.7 flow template.
     # Django skips the override's origin when resolving same-name inheritance.
     engine = Engine(loaders=[
         ('django.template.loaders.filesystem.Loader', [str(ASSETS.parent)]),
         ('django.template.loaders.locmem.Loader', {
             'if/flow.html': (ASSETS / 'flow.html').read_text(),
         }),
-        ('django.template.loaders.filesystem.Loader', [str(ROOT / 'tests/fixtures/authentik-2025.10.4')]),
+        ('django.template.loaders.filesystem.Loader', [str(ROOT / 'tests/fixtures/authentik-2026.8.7')]),
         ('django.template.loaders.locmem.Loader', {
             'base/skeleton.html': '<!doctype html><html><head>{% block head_before %}{% endblock %}'
                                   '{% block head %}{% endblock %}</head><body>'
                                   '{% block body %}{% endblock %}{% block scripts %}{% endblock %}'
                                   '</body></html>',
             'base/header_js.html': '<script>window.authentik = {};</script>',
+            'base/placeholder.html': '<span aria-hidden="true"></span>',
         }),
-    ], libraries={'authentik_core': __name__, 'static': 'django.templatetags.static'})
+    ], libraries={'authentik_core': __name__, 'static': 'django.templatetags.static', 'i18n': 'django.templatetags.i18n'})
     return engine.get_template('if/flow.html').render(Context({
-        'brand': {'attributes': {'pearland_paws_login': {'environment': 'test'}} if branded else {}},
+        'brand': {'branding_logo_url': '/files/media/public/branding/logo-v1.png?token=fixture', 'attributes': {'pearland_paws_login': {'environment': 'test'}} if branded else {}},
         'flow': {'slug': 'default-authentication-flow', 'layout': 'stacked',
                  'compatibility_mode': compatibility},
         'inspector': False, 'flow_background_url': '/background.png',
@@ -190,12 +192,12 @@ class AuthentikBrandingTest(unittest.TestCase):
         for branded in (True, False):
             for compatibility in (True, False):
                 html = render_flow(branded, compatibility)
-                self.assertEqual(html.count('<ak-flow-executor '), 1)
-                self.assertIn('flowSlug="default-authentication-flow"', html)
-                self.assertIn('/static/dist/flow/FlowInterface-2025.10.4.js', html)
-                self.assertEqual('ShadyDOM = { force: true }' in html, compatibility)
+                self.assertEqual(len(re.findall(r'<ak-flow-executor\s', html)), 1)
+                self.assertIn('slug="default-authentication-flow"', html)
+                self.assertIn('/static/dist/flow/FlowInterface-2026.8.7.js', html)
+                self.assertEqual('window.ShadyDOM.force = true' in html, compatibility)
                 self.assertEqual('id="pp-login"' in html, branded)
-                self.assertEqual('src="/media/branding/login-v2.js"' in html, branded)
+                self.assertEqual('Unable to enhance the login presentation.' in html, branded)
                 self.assertNotIn('Private workspace', html)
                 self.assertNotIn('Team sign-in', html)
                 if branded:
@@ -226,10 +228,32 @@ class AuthentikBrandingTest(unittest.TestCase):
                 installed = Path(directory) / 'media/branding' / asset
                 self.assertEqual(installed.read_bytes(), (ASSETS / asset).read_bytes())
                 self.assertEqual(installed.stat().st_mode & 0o777, 0o640)
+            for asset in ['login-v3.css', 'login-v2.js']:
+                included = Path(directory) / 'templates/branding' / asset
+                self.assertEqual(included.read_bytes(), (ASSETS / asset).read_bytes())
+                self.assertEqual(included.stat().st_mode & 0o777, 0o640)
+            logo = Path(directory) / 'media/public/branding/logo-v1.png'
+            self.assertEqual(logo.read_bytes(), (ASSETS / 'logo-v1.png').read_bytes())
+            for name in ['templates/if', 'templates/branding', 'media/public', 'media/public/branding']:
+                self.assertEqual((Path(directory) / name).stat().st_mode & 0o777, 0o750)
             variables['authentik_branding_enabled'] = False
             result = run_play(variables, tasks)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertFalse(target.exists())
+
+    def test_changing_only_a_trusted_include_clears_the_server_template_cache(self):
+        restart = next(task for task in yaml.safe_load((ROLE / 'tasks/deploy.yml').read_text())
+                       if task['name'] == 'Clear server template caches after changing the managed login extension')
+        with tempfile.TemporaryDirectory() as directory:
+            marker = Path(directory) / 'restart-requested'
+            task = {'name': 'Record requested restart', 'ansible.builtin.file': {
+                'path': str(marker), 'state': 'touch'}, 'when': restart['when']}
+            for changed in (False, True):
+                result = run_play({'authentik_branding_template': {'changed': False},
+                                   'authentik_branding_template_removed': {'changed': False},
+                                   'authentik_branding_includes': {'changed': changed}}, [task])
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual(marker.exists(), changed)
 
     def test_foreign_templates_are_not_overwritten_or_removed(self):
         with tempfile.TemporaryDirectory() as directory:

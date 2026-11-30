@@ -1,0 +1,48 @@
+---
+- name: Validate the explicit identity migration operation
+  ansible.builtin.assert:
+    that:
+      - authentik_environment in ['test', 'prod']
+      - authentik_upgrade_action | default('upgrade') in ['upgrade', 'rollback']
+      - authentik_upgrade_id is defined
+      - authentik_upgrade_id is match('^[a-z0-9][a-z0-9-]{0,47}$')
+    fail_msg: Select a unique migration id, an isolated identity environment and upgrade or rollback.
+
+- name: Select the existing environment project without rendering new runtime inputs
+  ansible.builtin.set_fact:
+    authentik_project_root: "/opt/hou1-authentik/{{ authentik_environment }}"
+
+- name: Install the migration helper and reviewed release sequence
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "{{ authentik_project_root }}/{{ item }}"
+    owner: root
+    group: root
+    mode: '0700'
+  loop: [upgrade.py, upgrade-releases.json]
+
+- name: Stage the reviewed login assets separately from running assets
+  ansible.builtin.copy:
+    src: branding/
+    dest: "{{ authentik_project_root }}/upgrade-assets/"
+    owner: root
+    group: root
+    mode: '0700'
+
+- name: Run the selected migration with private diagnostics and preserved source data
+  ansible.builtin.command:
+    argv:
+      - python3
+      - "{{ authentik_project_root }}/upgrade.py"
+      - "{{ authentik_upgrade_action | default('upgrade') }}"
+      - --environment
+      - "{{ authentik_environment }}"
+      - --releases
+      - "{{ authentik_project_root }}/upgrade-releases.json"
+      - --assets
+      - "{{ authentik_project_root }}/upgrade-assets"
+      - --id
+      - "{{ authentik_upgrade_id }}"
+  register: authentik_upgrade_result
+  changed_when: true
+  no_log: true

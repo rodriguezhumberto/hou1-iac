@@ -264,8 +264,8 @@ def apply_branding(branding, environment, api):
         theme['base'] = 'light'
         payload = {
             'branding_title': 'Pearland Paws',
-            'branding_logo': '/media/branding/logo-v1.png',
-            'branding_favicon': '/media/branding/logo-v1.png',
+            'branding_logo': 'branding/logo-v1.png',
+            'branding_favicon': 'branding/logo-v1.png',
             'branding_custom_css': branding['css'],
         }
     else:
@@ -360,7 +360,10 @@ def apply(manifest, api, secrets):
             'authorization_flow': authorization['pk'], 'invalidation_flow': invalidation['pk'],
             'signing_key': signing['pk'], 'issuer_mode': 'per_provider',
             'access_token_validity': 'minutes=5',
-            'redirect_uris': [{'matching_mode': 'strict', 'url': uri} for uri in client['redirect_uris']],
+            'redirect_uris': [
+                {'matching_mode': 'strict', 'url': uri, 'redirect_uri_type': kind}
+                for kind, uris in [('authorization', client['redirect_uris']), ('logout', client['logout_uris'])]
+                for uri in uris],
             'logout_uri': client['logout_uris'][0],
             'property_mappings': standard_mappings + [mappings[scope] for scope in client['scopes']],
             'include_claims_in_id_token': True,

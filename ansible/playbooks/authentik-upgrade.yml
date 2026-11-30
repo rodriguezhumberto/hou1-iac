@@ -1,0 +1,17 @@
+---
+- name: Migrate the explicitly selected identity environment with cold rollback
+  hosts: "{{ target_hosts | default('hou1_test') }}"
+  gather_facts: false
+  become: true
+  vars:
+    authentik_environment: "{{ deploy_environment | default('test') }}"
+  pre_tasks:
+    - name: Validate inventory targeting before any connection or controller changes
+      ansible.builtin.import_tasks: tasks/validate-target.yml
+      tags: [always]
+  tasks:
+    - name: Run only the explicit identity migration phase
+      ansible.builtin.import_role:
+        name: authentik
+        tasks_from: upgrade
+      tags: [authentik, upgrade]

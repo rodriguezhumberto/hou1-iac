@@ -45,8 +45,8 @@ class API(identity.API):
                 def __init__(self,names):self.names=names
                 def filter(self,**kwargs):return Groups([name for name in self.names if name in kwargs['name__in']])
                 def values_list(self,*args,**kwargs):return self.names
-            user=SimpleNamespace(name='Fixture owner',username=subject['username'],email=subject['email'],ak_groups=Groups(names))
-            actor=SimpleNamespace(user=SimpleNamespace(name='Request actor',username='request-actor',ak_groups=Groups([])))
+            user=SimpleNamespace(name='Fixture owner',username=subject['username'],email=subject['email'],groups=Groups(names))
+            actor=SimpleNamespace(user=SimpleNamespace(name='Request actor',username='request-actor',groups=Groups([])))
             claims=dict(iss=config()['issuer_origin']+'/application/o/'+app['slug']+'/',
                         aud=provider['client_id'],email_verified=True)
             for mapping in self.objects['propertymappings/provider/scope']:
@@ -88,7 +88,11 @@ class GrafanaIdentityTest(unittest.TestCase):
         self.assertEqual(result['verified_claim_previews'],1)
         provider=api.find('providers/oauth2','name',c['client_id'])
         self.assertEqual(provider['client_type'],'confidential')
-        self.assertEqual(provider['redirect_uris'],[{'matching_mode':'strict','url':'https://'+c['hostname']+'/login/generic_oauth'}])
+        self.assertEqual(provider['redirect_uris'],[
+            {'matching_mode':'strict','url':'https://'+c['hostname']+'/login/generic_oauth',
+             'redirect_uri_type':'authorization'},
+            {'matching_mode':'strict','url':'https://'+c['hostname']+'/login',
+             'redirect_uri_type':'logout'}])
         self.assertEqual(provider['access_token_validity'],'minutes=5')
         self.assertTrue(provider['include_claims_in_id_token'])
         gate=next(i for i,w in enumerate(api.writes) if w[1]=='policies/bindings/')
@@ -133,7 +137,7 @@ class GrafanaIdentityTest(unittest.TestCase):
             def __init__(self,values):self.values=values
             def filter(self,**kwargs):return SimpleNamespace(exists=lambda:bool(set(self.values)&set(kwargs['pk__in'])))
         for active,authenticated,members,expected in [(True,True,[group],True),(True,True,[],False),(False,True,[group],False),(True,False,[group],False),(True,True,['unrelated'],False)]:
-            user=SimpleNamespace(is_active=active,is_authenticated=authenticated,ak_groups=Groups(members))
+            user=SimpleNamespace(is_active=active,is_authenticated=authenticated,groups=Groups(members))
             self.assertEqual(scope['check'](SimpleNamespace(user=user)),expected)
 
     def test_partial_api_pages_are_refused(self):
@@ -178,7 +182,7 @@ class GrafanaIdentityTest(unittest.TestCase):
             def __init__(self,names):self.names=names
             def filter(self,**kwargs):return Groups([name for name in self.names if name in kwargs['name__in']])
             def values_list(self,*args,**kwargs):return self.names
-        def user(names):return SimpleNamespace(ak_groups=Groups(names))
+        def user(names):return SimpleNamespace(groups=Groups(names))
         admin=c['role_groups']['admin']
         self.assertEqual(scope['check'](user([admin,'staff-admin']),SimpleNamespace(user=user([]))),{'groups':[admin]})
         self.assertEqual(scope['check'](user([]),SimpleNamespace(user=user([admin]))),{'groups':[]})

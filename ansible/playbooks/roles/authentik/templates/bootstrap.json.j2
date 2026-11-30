@@ -15,7 +15,7 @@
 {% endif %}
   "scope_mappings": [
     {"name": {{ authentik_decrypted.IDENTITY_NAMES.scope_mapping_names.profile | to_json }}, "scope_name": "profile", "expression": "return {'name': user.name, 'preferred_username': user.username}"},
-    {"name": {{ authentik_decrypted.IDENTITY_NAMES.scope_mapping_names.groups | to_json }}, "scope_name": "groups", "expression": {{ ("return {'groups': [group.name for group in user.ak_groups.all() if group.name in " ~ (authentik_decrypted.IDENTITY_NAMES.role_groups.values() | list | to_json) ~ "]}") | to_json }}},
+    {"name": {{ authentik_decrypted.IDENTITY_NAMES.scope_mapping_names.groups | to_json }}, "scope_name": "groups", "expression": {{ ("return {'groups': [group.name for group in user.groups.all() if group.name in " ~ (authentik_decrypted.IDENTITY_NAMES.role_groups.values() | list | to_json) ~ "]}") | to_json }}},
     {"name": {{ authentik_decrypted.IDENTITY_NAMES.scope_mapping_names.audience | to_json }}, "scope_name": "audience", "expression": "return {'aud': provider.client_id}"}
   ],
 {% for name in ['staff', 'netbird'] %}

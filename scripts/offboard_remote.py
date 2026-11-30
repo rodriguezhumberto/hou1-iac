@@ -22,7 +22,7 @@ import uuid
 AUDIT_BASE = Path('/var/lib/hou1-operations')
 AUDIT_OWNER = 0
 REASONS = {'departure', 'role-removal', 'security-incident', 'test-drill'}
-RELEASE_IMAGES = {'authentik-server': 'ghcr.io/goauthentik/server:2025.10.4',
+RELEASE_IMAGES = {'authentik-server': 'ghcr.io/goauthentik/server:2026.8.7@sha256:1675a017c46ba7f4f15333aeafeeb64538c581673bcbcd36af872cdf7de4e7f7',
                   'netbird-server': 'netbirdio/netbird-server:0.82.0'}
 
 
@@ -97,7 +97,7 @@ def release_images(c):
     images = c['release_images']
     require(isinstance(images, dict) and set(images) == set(RELEASE_IMAGES), 'invalid_release_images')
     for service, tag in RELEASE_IMAGES.items():
-        repository = tag.rsplit(':', 1)[0]
+        repository = tag.split('@', 1)[0].rsplit(':', 1)[0]
         require(isinstance(images[service], str)
                 and re.fullmatch(re.escape(repository) + r'@sha256:[0-9a-f]{64}', images[service]) is not None,
                 'invalid_release_images')

@@ -96,6 +96,20 @@
   ],
   "packageRules": [
     {
+      "description": "Keep Authentik on the rehearsed release series; later releases need sequential migration and login validation",
+      "matchPackageNames": [
+        "ghcr.io/goauthentik/server"
+      ],
+      "allowedVersions": "/^2026\\.8\\.[0-9]+$/"
+    },
+    {
+      "description": "Stay on the supported PostgreSQL major; major changes require a logical restore and persistence rehearsal",
+      "matchPackageNames": [
+        "postgres"
+      ],
+      "allowedVersions": "/^18\\.[0-9]+-alpine$/"
+    },
+    {
       "description": "Keep CI Python on the reviewed controller baseline; newer minors require a coordinated compatibility change",
       "matchManagers": [
         "github-actions"
