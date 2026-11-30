@@ -96,6 +96,16 @@
   ],
   "packageRules": [
     {
+      "description": "Keep Python releases compatible with the minimum controller and CI interpreter",
+      "matchManagers": [
+        "pip_requirements"
+      ],
+      "constraints": {
+        "python": "3.12"
+      },
+      "constraintsFiltering": "strict"
+    },
+    {
       "matchManagers": [
         "pip_requirements"
       ],

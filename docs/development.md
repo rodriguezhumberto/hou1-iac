@@ -108,6 +108,12 @@ the [Renovate app](https://github.com/apps/renovate) for this repository after t
 configuration reaches the default branch. CI validates configuration and performs
 local extraction; it does not run the update bot or hold deployment credentials.
 
+Python requirements use strict release filtering against the minimum controller
+interpreter, Python 3.12. PyPI releases requiring a newer Python are excluded;
+missing Python metadata still requires CI validation. Change this baseline with
+the controller/CI support policy. CI tests Renovate's native filter against
+compatible and incompatible release metadata and checks workflow alignment.
+
 `.github/workflows/dependencies.yml` validates with Renovate 45.4.0 on its own
 Node toolchain and checks native extraction against the declared Python,
 collection, image and CI tool versions/digests. `scripts/check_renovate_extraction.py`
@@ -115,6 +121,7 @@ rejects missing versions or lost image digests. To reproduce using that toolchai
 
 ```sh
 renovate-config-validator --strict --no-global renovate.json
+RENOVATE_PACKAGE_DIR=/path/to/node_modules/renovate node --test tests/renovate-python.test.mjs
 LOG_LEVEL=debug LOG_FORMAT=json renovate --platform=local --dry-run=extract > /tmp/renovate-extraction.jsonl
 .venv/bin/python scripts/check_renovate_extraction.py /tmp/renovate-extraction.jsonl
 ```

@@ -35,6 +35,10 @@ jobs:
           echo "$RUNNER_TEMP/renovate-tools/node_modules/.bin" >> "$GITHUB_PATH"
       - name: Validate Renovate configuration
         run: renovate-config-validator --strict --no-global renovate.json
+      - name: Test Python release compatibility filtering
+        env:
+          RENOVATE_PACKAGE_DIR: ${{ runner.temp }}/renovate-tools/node_modules/renovate
+        run: node --test tests/renovate-python.test.mjs
       - name: Extract dependencies without repository writes
         env:
           LOG_LEVEL: debug
