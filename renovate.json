@@ -128,6 +128,13 @@
         "getsops/sops"
       ],
       "enabled": false
+    },
+    {
+      "description": "Release-version inputs accept tags, not commit SHA pins; keep action and image pins enabled",
+      "matchDatasources": [
+        "github-releases"
+      ],
+      "pinDigests": false
     }
   ],
   "enabledManagers": [
