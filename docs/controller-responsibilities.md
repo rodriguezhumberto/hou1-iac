@@ -1,4 +1,4 @@
-# Controller responsibilities and future separation
+# Controller responsibilities and migration
 
 The controller is an operations host and its installed automation. The coding
 agent develops, tests and invokes that automation within the owner's authorized
@@ -37,7 +37,7 @@ The controller owns persistent execution and protected operational state. Human
 access decisions, independent recovery custody and deployment authorization stay
 with the owner. Moving automation does not transfer those decisions to an agent.
 
-## Current coupling to remove later
+## Inventory before migration
 
 The recorded controller inventory includes test and production renewal/status
 jobs, test identity admission, a test alert receiver and inactive legacy units.
@@ -73,7 +73,19 @@ owner recovery identity in owner custody; preserve the scoped recurring-job keys
 The [client recovery and artifact audit](evidence/client-reconnection-2026-11-24.md)
 records the latest boundary.
 
-## Handoff for the later migration agent
+## Evidence custody
+
+The private inventory identifies accepted receipts and active selectors. Preserve
+raw attempts and their source/input bindings separately from sanitized Git
+summaries; do not edit a failed receipt into a pass. Record each retained event's
+artifact paths/hashes, storage destination, custodian and retention in private
+state. A path on this controller does not establish off-controller retention.
+The [evidence index](evidence/README.md#artifact-custody) distinguishes ordinary
+logs from operational resume records, release receipts and recovery material.
+Independent custody and owner decryption must be verified before retiring the
+controller's only copy; this documentation cleanup does not perform that transfer.
+
+## Migration and acceptance procedure
 
 1. Inventory each environment's jobs, peer identities, paths, key scopes, encrypted
    state, release artifacts and receipts. Retain owner-decryptable recovery copies
@@ -83,7 +95,7 @@ records the latest boundary.
 2. Prepare a separate controller account/host with durable pinned tooling and
    operational checkouts. Reinstall root launchers and sudoers through their
    owning playbooks; recreate lingering, Docker startup and user units. Establish
-   unattended SSH authentication without depending on this agent's session.
+   unattended SSH authentication without depending on an interactive session.
    Render new private path bindings instead of editing historical snapshots.
 3. Establish independent access, verified SSH pins and narrowly scoped VPN
    transport. Never run two peers from the same saved identity. Either quiesce
@@ -103,10 +115,9 @@ records the latest boundary.
    new path passes. Keep a single-writer rollback procedure and preserve failed
    attempts separately from successful acceptance.
 
-The accepted VM225 restore/reboot does not establish controller replacement.
-Existing controller duties remain on the current host until the separate
-migration is accepted. Reusing the accepted host point does not require
-another VM225 reinstall merely to document or migrate controller responsibilities.
+Managed-host restore/reboot does not establish controller replacement. Keep
+existing controller duties on the current host until the separate migration is
+accepted; controller migration does not require rebuilding the managed hosts.
 
 Use [managed workflow](deployment-workflow.md), [input contracts](lab-inputs.md),
 [inventory handoff](lab-inventory.md), [controller TLS](controller-tls.md),

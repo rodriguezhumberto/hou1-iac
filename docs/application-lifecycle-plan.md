@@ -17,32 +17,14 @@ Keep orchestration-specific behavior in deployment configuration.
 - On termination, stop admitting work, report unready, drain existing requests
   within a fixed deadline, then close local resources.
 
-## Implementation sequence
+## Deployment verification
 
-The following sequence was implemented in application PR #69; it is retained
-as the design rationale rather than an outstanding task list.
-
-1. Extract startup/storage ownership from middleware into a small runtime module.
-   Keep authentication, data paths, schema and request behavior compatible.
-2. Implement liveness/readiness and storage recovery. Test failure, recovery,
-   secret-free responses and independence from external providers.
-3. Check the framework's shutdown behavior, add only missing lifecycle handling
-   and test actual HTTP draining under termination.
-4. Select readiness in source Compose configuration. Teach maintained deployment
-   checks to verify it for releases declaring this contract; preserve older
-   release and backup compatibility.
-5. Run unit, built-application and release-image fixtures. Review integrated code
-   and verify the lab using frozen, matching image/source inputs where available.
-
-## Current implementation
-
-Application PR #69 introduced this contract as `463a28b`, used by the recorded
-lab acceptance. It is also included in the later v0.3.0 source release;
-that tag does not select new lab deployment inputs. The application's
-`docs/application-lifecycle.md` maps runtime ownership and supported launch.
-Deployment verification validates declared capabilities and checks readiness;
-older releases retain their existing checks. See the
-[validation record](evidence/application-lifecycle-2026-11-17.md).
+The application owns startup, storage recovery and request draining. Deployment
+configuration owns probes and stop grace. Keep those responsibilities separate
+so the same application contract can be used by another orchestrator.
+See the application's `docs/application-lifecycle.md` for runtime ownership and
+supported launch, and the [dated validation record](evidence/application-lifecycle-2026-11-17.md)
+for tested revisions and limits.
 
 For a declared runtime contract, the maintained deployment probe also checks
 the resolved Compose readiness healthcheck and stop grace before probing each

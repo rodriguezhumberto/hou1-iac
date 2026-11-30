@@ -7,7 +7,7 @@ including preprovisioned Google users and explicit application/VPN grants.
 Initial Authentik/control-plane bootstrap and synthetic password seeding use
 separate playbooks. This workflow does not install a fresh OS, enroll the
 controller, change public DNS or run destructive acceptance drills.
-Bootstrap and enrollment gaps are assigned in the [intervention audit](deployment-interventions.md).
+[Deployment ownership](deployment-interventions.md) identifies external prerequisites.
 The separate [fresh lab procedure](probes/lab-bootstrap.md) orders bootstrap
 playbooks, peer enrollment and the managed handoff.
 
@@ -289,3 +289,8 @@ Logs may contain private operational details; keep the run directory outside
 both repositories. The remote probe returns IDs and status fields, never Compose
 environments, health-command output or HTTP bodies. Retain failed attempts when
 recording later success. An existing-host pass does not establish a fresh install.
+
+Private run directories contain operational resume receipts and may reference
+release inputs or recovery points. Documentation consolidation does not authorize
+pruning them. Keep sanitized summaries separate from raw logs; follow
+[evidence custody](evidence/README.md#artifact-custody) for retention and independent copies.

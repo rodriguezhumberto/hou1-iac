@@ -1,51 +1,72 @@
-# Evidence
+# Historical evidence
 
-Reports and JSON receipts record a specific revision, fixture and date. They do
-not establish current host status or replace [operational guides](../README.md).
-Failed attempts remain separate from corrected or continued-host runs. Keep
-private logs, plaintext inputs and credentials outside Git.
+These reports describe particular revisions, environments and attempts. They do
+not establish current host status. Start with the
+[November 24 recovery checkpoint](recovery-acceptance-2026-11-24.md) for the lab
+acceptance boundaries, or [production operations](../production-oidc-runbook.md#dated-production-acceptance)
+for the separate production record. Use [operating guides](../README.md) for commands.
 
-| Topic | Report |
+Maintainers own the concise summaries here; the originating tools own their
+receipts. Follow the [documentation policy](../../CONTRIBUTING.md#documentation-and-evidence):
+routine checks and temporary handoffs do not need tracked reports. Distinct
+failed, corrected and uninterrupted attempts retain their own identities and
+limits. Consolidating prose must not rewrite recorded receipt outcomes or hashes.
+
+## Acceptance by topic
+
+| Topic | Reports |
 | --- | --- |
-| Nginx security source and production-release distinction | [Dated release metadata, 2026-11-24](nginx-release-status-2026-11-24.md) |
-| Interrupted TLS activation, native firewall cleanup and recovered offboarding | [Targeted operational failure paths, 2026-11-24](operational-failure-paths-2026-11-24.md) |
-| Standalone finalization from an empty backup source | [First capture and resulting-point restore, 2026-11-24](standalone-first-capture-2026-11-24.md) |
-| Restore from an off-host collected point | [Constrained component recovery, 2026-11-24](collected-point-restore-2026-11-24.md) |
-| Automatic personal and machine client reconnection | [Timed lab management restart and owner confirmation, 2026-11-24](client-reconnection-2026-11-24.md) |
-| Lab TLS lifecycle and metadata preservation | [Changed certificates and injected reload-failure rollback, 2026-11-24](tls-lifecycle-2026-11-24.md) |
-| Scheduled identity outage recovery | [Normal timer failure and automatic retry, 2026-11-24](scheduled-identity-outage-2026-11-24.md) |
-| Fresh-host recovery with final identity inputs | [First-pass deployment, unchanged repeat and reboot, 2026-11-23](uninterrupted-identity-replay-2026-11-23.md) |
-| Corrected fresh-host recovery with final identity inputs | [Restore, publication corrections and verified backup, 2026-11-23](corrected-identity-replay-2026-11-23.md) |
-| Human login, base permissions and current failure matrix | [Identity and recovery acceptance, 2026-11-23](identity-failure-matrix-2026-11-23.md) |
-| Unattended lab renewal and application monitoring | [Scheduling, recovery, metrics and periodic login, 2026-11-20](unattended-lab-2026-11-20.md) |
-| Lab operations-channel alerts | [Real firing and resolved delivery, 2026-11-20](lab-alert-delivery-2026-11-20.md) |
-| Lab renewal setup and delivery | [ACME dry-run, scoped access and delivery, 2026-11-20](lab-renewal-2026-11-20.md) |
-| Uninterrupted replacement acceptance | [Uninterrupted clean replay, repeat and reboot, 2026-11-20](uninterrupted-replay-2026-11-20.md) |
-| Previous corrected replay | [Fresh restore and corrected finalization, 2026-11-20](clean-replay-2026-11-20.md) |
-| Replay preparation | [Verified inputs and provisioning handoff, 2026-11-20](clean-replay-preparation-2026-11-20.md) |
-| Published restore finalization | [Ordered backup initialization and resume, 2026-11-20](finalization-2026-11-20.md) |
-| Replacement operational handoff | [Publication, backup and reboot acceptance, 2026-11-20](publication-2026-11-20.md) |
-| Same-address replacement | [Normal restore and DNS follow-up, 2026-11-20](normal-recovery-2026-11-20.md) |
-| Reduced-memory lab | [Concurrent guests, backup and reboot checks, 2026-11-19](reduced-memory-2026-11-19.md) |
-| Original lab after hypervisor OOM | [Access, key-pin and backup recovery, 2026-11-19](oom-recovery-2026-11-19.md) |
-| Fresh replacement VM | [Quarantined restore and reboot, 2026-11-19](quarantined-recovery-2026-11-19.md) |
-| Live backup transport interruption | [Retry and offline verification, 2026-11-19](backup-transfer-2026-11-19.md) |
-| Clean restore gate | [Disposable PostgreSQL and artifact restore, 2026-11-19](clean-restore-2026-11-19.md) |
-| Scheduled capture and deployment | [Coordination acceptance, 2026-11-19](capture-coordination-2026-11-19.md) |
-| Fresh HOU1/HOU4 bootstrap | [Rebuild and acceptance, 2026-11-19](lab-bootstrap-2026-11-19.md) |
-| Lab backup capture and collection | [Acceptance and unchanged repeat, 2026-11-18](backup-acceptance-2026-11-18.md) |
-| Service interruption and dependency failure | [Failure matrix, 2026-11-18](failure-matrix-2026-11-18.md) |
-| Application lifecycle | [Local fixtures and legacy lab compatibility, 2026-11-17](application-lifecycle-2026-11-17.md) |
-| Isolated HOU1/HOU4 lab | [Deployment and acceptance, 2026-11-17](isolated-lab-2026-11-17.md) |
-| Initial fixtures | [Homelab](homelab-test-evidence-2026-11-06.md), [VPS](vps-test-evidence-2026-11-06.md) |
-| OIDC security | [Initial checks](live-security-evidence-2026-11-06.md), [follow-up](live-security-followup-2026-11-07.md), [acceptance](oidc-security-acceptance-2026-11-07.md) |
-| JWKS cache overlap | [Measured limits](jwks-overlap-evidence-2026-11-07.md) |
-| User lifecycle | [Admission](netbird-admission-evidence-2026-11-07.md), [offboarding](operator-offboarding-evidence-2026-11-07.md) |
-| Monitoring | [Isolation](monitoring-isolation-evidence-2026-11-06.md), [VPN/Discord/renewal](monitoring-vpn-discord-renewal-2026-11-08.md) |
-| Component recovery | [Baseline and corrected drill](component-recovery-drill-2026-11-10.md) |
-| Rehearsal journals | [Fresh host](fresh-host-rehearsal.md), [isolation](rehearsal-monitoring-isolation.md), [VPN metrics](rehearsal-vpn-monitoring.md) |
+| Fresh-host recovery | [Final identity inputs, repeat and reboot](uninterrupted-identity-replay-2026-11-23.md), [first capture and resulting-point restore](standalone-first-capture-2026-11-24.md), [collected-point service restore](collected-point-restore-2026-11-24.md) |
+| Failure and access recovery | [Operational failure paths](operational-failure-paths-2026-11-24.md), [identity failure matrix](identity-failure-matrix-2026-11-23.md), [scheduled identity retry](scheduled-identity-outage-2026-11-24.md), [client reconnection](client-reconnection-2026-11-24.md) |
+| TLS and monitoring | [Certificate rotation and rollback](tls-lifecycle-2026-11-24.md), [unattended operation](unattended-lab-2026-11-20.md), [alert delivery](lab-alert-delivery-2026-11-20.md), [renewal setup](lab-renewal-2026-11-20.md) |
+| Identity and security | [OIDC acceptance](oidc-security-acceptance-2026-11-07.md), [JWKS overlap](jwks-overlap-evidence-2026-11-07.md), [admission](netbird-admission-evidence-2026-11-07.md), [offboarding](operator-offboarding-evidence-2026-11-07.md) |
+| Release metadata | [Nginx source versus deployed release](nginx-release-status-2026-11-24.md) |
+| Application lifecycle | [Local fixtures and lab compatibility](application-lifecycle-2026-11-17.md) |
 
-Machine-readable reports are kept alongside these summaries. Production release,
-recovery, monitoring, TLS and migration receipts are linked from their current
-guides. Preserve report contents and immutable artifact references when adding
-new results; do not relabel an earlier attempt as a new pass.
+## Earlier attempts and supporting checks
+
+- Recovery progression: [normal restore](normal-recovery-2026-11-20.md),
+  [publication](publication-2026-11-20.md), [finalization](finalization-2026-11-20.md),
+  [prepared inputs and corrected replay](clean-replay-2026-11-20.md),
+  [uninterrupted replay](uninterrupted-replay-2026-11-20.md) and
+  [corrected identity replay](corrected-identity-replay-2026-11-23.md).
+- Backup boundaries: [capture and collection](backup-acceptance-2026-11-18.md),
+  [capture coordination](capture-coordination-2026-11-19.md),
+  [transfer interruption](backup-transfer-2026-11-19.md),
+  [disposable restore](clean-restore-2026-11-19.md) and
+  [component recovery](component-recovery-drill-2026-11-10.md).
+- Lab acceptance: [existing-host deployment and adoption](isolated-lab-2026-11-17.md),
+  [failure matrix](failure-matrix-2026-11-18.md), [fresh bootstrap](lab-bootstrap-2026-11-19.md),
+  [quarantined restore](quarantined-recovery-2026-11-19.md),
+  [OOM recovery](oom-recovery-2026-11-19.md) and [reduced memory](reduced-memory-2026-11-19.md).
+- Earlier fixtures: [homelab](homelab-test-evidence-2026-11-06.md),
+  [VPS restore](vps-test-evidence-2026-11-06.md),
+  [fresh-host attempts](fresh-host-rehearsal.md),
+  [initial security](live-security-evidence-2026-11-06.md),
+  [security follow-up](live-security-followup-2026-11-07.md),
+  [isolation and failed recovery](monitoring-isolation-evidence-2026-11-06.md) and
+  [VPN metrics/alerts](monitoring-vpn-discord-renewal-2026-11-08.md).
+
+JSON receipts alongside the summaries retain detailed assertions and artifact
+identities. Production release, recovery, TLS and migration receipts are linked
+from their owning guides. Newer lab results do not supersede production evidence.
+
+## Artifact custody
+
+No off-controller destination for retained private evidence has been selected.
+Preserve the existing controller copies; survival of that evidence after controller
+loss remains unverified. Select a destination, copy the retained evidence securely
+and verify recovery before treating this gap as closed.
+
+A controller-local path or hash is a lookup reference, not proof of an independent
+retained copy. Keep important private evidence with its event's revisions,
+attempt IDs, relative receipt/log paths and hashes. Record the storage destination,
+custodian and retention in private operational state; keep actual domains,
+identities, credentials and plaintext inputs outside Git.
+
+Keep milestone and incident support while its claim or recovery dependency is
+retained. Routine logs follow their storage's stated retention; do not add an
+automatic deletion policy as part of documentation cleanup. Release receipts,
+resume records, recovery manifests, keys and encrypted points are operational
+state with their existing retention requirements. Verify off-controller custody
+before retiring the only copy. See [controller recovery](../controller-responsibilities.md#evidence-custody).

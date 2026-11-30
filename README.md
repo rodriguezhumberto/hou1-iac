@@ -75,18 +75,17 @@ path. See [NetBird operations](docs/netbird-operations.md).
 
 The current HOU1/HOU4 lab uses a privately configured namespace and a separate VPN
 account. Default test groups stay empty; private inventories select the hosts.
-Recorded acceptance includes [fresh replacement, repeat and reboot](docs/evidence/uninterrupted-identity-replay-2026-11-23.md),
-[standalone first capture and collected-point restore](docs/evidence/standalone-first-capture-2026-11-24.md),
-and [targeted interruption recovery](docs/evidence/operational-failure-paths-2026-11-24.md).
-The [current status](docs/cleanup-plan.md) distinguishes these lab results from
-production and controller-replacement gates. The managed workflow and failure
-matrix serialize capture with deployment, identity admission and TLS delivery.
-See the [intervention audit](docs/deployment-interventions.md) and
-[deployment workflow](docs/deployment-workflow.md) for coordinated reconciliation
-and isolated controller transport. The [bootstrap procedure](docs/probes/lab-bootstrap.md)
-keeps fresh installation separate from recovery of existing state.
-Version 2 adds [controller-only input checks](docs/lab-inputs.md) before host access.
-[Generated inventories](docs/lab-inventory.md) preserve declared overrides and
-verify managed SSH before selection. The [ingress migration sequence](docs/ingress-separation.md)
-records the routing and recovery prerequisites for separating shared Nginx. The
-migration is feature gated; the combined application project remains the default.
+Use the [managed workflow](docs/deployment-workflow.md) for coordinated
+reconciliation and isolated controller transport; [deployment ownership](docs/deployment-interventions.md)
+maps its prerequisites. The workflow and failure matrix serialize capture with
+deployment, identity admission and TLS delivery.
+
+The [bootstrap procedure](docs/probes/lab-bootstrap.md) separates fresh installation
+from recovery. [Input contracts](docs/lab-inputs.md) check release/capability bindings
+before host access; [generated inventories](docs/lab-inventory.md) verify managed
+SSH before selection. [Independent ingress](docs/ingress-separation.md) remains
+opt-in; the combined application project is the default.
+
+See [historical evidence](docs/evidence/README.md) for acceptance and limits at
+recorded revisions. Lab results do not establish production or controller
+replacement acceptance.

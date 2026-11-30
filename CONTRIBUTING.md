@@ -39,3 +39,50 @@ CI also runs the branded-login browser check with its declared browser dependenc
 Prometheus and Alertmanager binary checks belong to the companion HOU4 repository.
 
 See [docs/development.md](docs/development.md) for architectural details and execution locations.
+
+## Documentation and evidence
+
+Write for someone maintaining or operating the system without the conversation
+that produced the change. Keep current procedures, configuration contracts,
+troubleshooting and consequential design decisions with their reasons. Update the
+existing guide when behavior changes; avoid parallel explanations and repeated
+status summaries. Include the detail needed to perform a task safely, without
+recounting the investigation that led to it.
+
+Keep agent plans, work logs, command transcripts and temporary handoffs in the
+conversation or ignored local scratch space. If a handoff is needed, keep one
+short, replaceable note with the objective, verified facts, unresolved issues and
+next step. Move lasting instructions or decisions into their owning guide when
+work finishes. Scratch space is not suitable storage for secrets.
+
+### What evidence to keep
+
+Routine local checks belong in CI and the task or PR summary. A separate tracked
+report is useful when it supports a meaningful acceptance claim, incident,
+release or recovery event, especially a check that is costly to repeat.
+Prefer one concise summary per event, with machine-readable receipts where
+needed, rather than a narrative file for each command, retry or agent turn.
+
+A retained summary should usually fit on one page and state:
+
+- Date, tested revision(s), environment and the claim being checked.
+- Procedure or repeatable entry point, outcome, failures, skips and limitations.
+- Cleanup, unresolved issues and references to supporting artifacts.
+
+Keep distinct attempts identifiable; a corrected pass must not erase a failed
+attempt. Evidence applies to its recorded revision and environment, not current
+host status. Keep reusable procedures in guides and link to them from reports.
+
+Keep raw logs in CI artifacts or private operational storage under that storage's
+retention policy. Retain durable, sanitized support for important claims rather
+than relying solely on expiring links. Keep private inputs and credentials out of
+Git; an ignored path does not protect sensitive material.
+
+### Keeping the collection useful
+
+When consolidating existing material, extract useful instructions and decisions,
+check references, then remove redundant notes instead of archiving everything.
+Git history preserves removed tracked prose. Preserve required release or incident
+records, evidence still supporting a retained claim, and operational receipts,
+recovery state and formats consumed by tooling. Removing documentation must not
+change runtime retention or recovery behavior.

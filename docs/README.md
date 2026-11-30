@@ -16,7 +16,7 @@ guide says otherwise. [Development](development.md) maps the code and configurat
 | Manage users and device access | [NetBird operations](netbird-operations.md), [identity admission](authentik-bootstrap.md#google-admission-and-staffvpn-assignments) |
 | Revoke access and sessions | [Offboarding](operator-offboarding.md) |
 | Recover identity/VPN access | [Break-glass recovery](netbird-break-glass.md) |
-| Understand or separate the operations controller | [Controller responsibilities and migration handoff](controller-responsibilities.md) |
+| Understand or separate the operations controller | [Controller responsibilities and migration](controller-responsibilities.md) |
 | Renew TLS or recover the controller | [Controller TLS](controller-tls.md), [renewal peer](controller-renewal-peer.md) |
 | Configure monitoring and SSO | [Monitoring](environment-monitoring.md), [Grafana SSO](grafana-sso.md) |
 | Inspect requests or synthetic logins | [Request metrics](request-login-monitoring.md), [staff probe](probes/staff-login-probe.md) |
@@ -29,18 +29,17 @@ guide says otherwise. [Development](development.md) maps the code and configurat
 [host policy](authentik-host-policy.md), [ingress](authentik-ingress.md),
 [identity bootstrap](authentik-bootstrap.md) and
 [NetBird compatibility](netbird-authentik-compatibility.md) describe supported contracts.
-The [implementation status](cleanup-plan.md) records accepted lab gates and
-remaining work; its linked archive preserves the development journal.
-The [intervention audit](deployment-interventions.md) tracks reproducibility gaps;
-the [managed lab workflow](deployment-workflow.md) coordinates existing test hosts.
+[Deployment ownership](deployment-interventions.md) maps resources and prerequisites
+to their maintained owners. The [managed lab workflow](deployment-workflow.md)
+coordinates existing test hosts.
 [Lab DNS](lab-dns.md) owns opt-in bootstrap resolution and container DNS access.
 [Input contracts](lab-inputs.md) check release, identity and backup bindings locally.
 [Inventory generation](lab-inventory.md) prepares both access profiles and verifies
 the managed handoff before selecting a new snapshot.
 [Ingress separation](ingress-separation.md) records migration prerequisites and
 acceptance order.
-[Application lifecycle](application-lifecycle-plan.md) records portable health,
-storage recovery and shutdown work.
+[Application lifecycle](application-lifecycle-plan.md) defines health, storage
+recovery and shutdown contracts for compatible releases.
 
 ## Probes and drills
 
@@ -48,8 +47,10 @@ storage recovery and shutdown work.
 Fixed-fixture security tests and recovery drills are test-only; they are separate
 from production operations.
 
-## Evidence and archive
+## Historical acceptance
 
-[Evidence](evidence/README.md) contains dated Markdown reports, journals and JSON
-receipts. Their results apply to the recorded revision and environment.
-[Archive](archive/README.md) contains superseded plans and legacy helper notes.
+The [evidence index](evidence/README.md) separates acceptance topics from earlier
+attempts and explains artifact custody. The [November 24 lab checkpoint](evidence/recovery-acceptance-2026-11-24.md)
+records results and limits at that date; it is not a current work queue or host
+inspection. Controller recovery and production replacement follow-ups are linked
+from their operating guides.

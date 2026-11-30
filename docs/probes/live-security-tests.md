@@ -225,3 +225,14 @@ The [2026-11-07 coordinated acceptance evidence](../evidence/oidc-security-accep
 records the executed phases, exact images, encrypted restore point, measured
 restore duration and final cleanup. Its machine-readable report is mirrored
 in the staff repository for issue #37.
+
+## Legacy rollout verifier
+
+`scripts/test-rollout-rehearsal.py` retains `plan`, `deploy` and `verify` phases
+for its repository-pinned test inventory and immutable source refs. Its verify
+phase records only hashes and sizes of nonempty operator-supplied drill files;
+that is not independent verification that a restore, rollback or security drill
+passed. Keep the underlying assertions and their actual environment/revisions.
+Use [fresh lab bootstrap](lab-bootstrap.md), [clean-host recovery](clean-host-recovery.md)
+and the managed workflow for the maintained procedures. Existing public script
+entry points remain available; this documentation change does not retire them.

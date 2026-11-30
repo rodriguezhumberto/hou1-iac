@@ -4,8 +4,9 @@ HOU1 hosts the application, Nginx, Authentik/PostgreSQL and the NetBird control
 plane in Compose projects. HOU4 hosts monitoring and backup collection. Host
 security, NetBird clients and systemd jobs remain OS services. Application images
 are CI-built and deployed by digest. See [production operations](production-oidc-runbook.md)
-for dated production evidence, and [implementation status](cleanup-plan.md) for
-later lab acceptance and remaining recovery gates.
+for dated production evidence, and the
+[November 24 lab checkpoint](evidence/recovery-acceptance-2026-11-24.md) for
+historical lab acceptance and its recovery limits.
 
 ## Identity boundaries
 
@@ -33,7 +34,7 @@ The pinned NetBird combined server retains its own `/oauth2` issuer and register
 Authentik through `/api/identity-providers`. A direct Authentik replacement of
 `server.auth.issuer` is not the supported 0.82.0 design. The
 [compatibility guide](netbird-authentik-compatibility.md) explains this; the
-[legacy cutover helper](archive/netbird-authentik-cutover.md) still conflicts with it.
+[legacy cutover helper](netbird-authentik-compatibility.md#legacy-cutover-and-rollback) still conflicts with it.
 
 Client, application, role-group and scope names come from encrypted naming
 bundles. Public hostnames, origins, Compose selectors and callback lists are

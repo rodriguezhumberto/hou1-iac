@@ -1,14 +1,14 @@
-# Lab peer handoff
+# Same-address lab replacement
 
 Replace the active HOU1 lab through the existing test recovery playbooks.
 Keep HOU4 data, peer identity and production configuration intact.
 
-## Endpoint decision
+## Endpoint and ownership
 
-The selected plan transfers the existing HOU1 LAN address to the replacement
-after fencing the old VM. This preserves the endpoint and existing companion
-firewall rules, matching the supported same-address recovery workflow. Keep the
-replacement's distinct-address companion firewall exception deferred.
+This procedure transfers the existing HOU1 LAN address to the replacement
+after fencing the old VM. Keeping the endpoint preserves the companion firewall
+bindings. A replacement at a different address is outside this procedure and
+needs a separate companion firewall and endpoint transition.
 
 The provisioning project owns address assignment, source-address filtering and
 VM autostart. Prepare its exact per-VM changes before interruption; apply them

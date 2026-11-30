@@ -79,9 +79,9 @@ bootstrap credential is used inside its running test container. Authentik retain
 identity data and policy expressions in its runtime database. No production
 configuration, credential, user, or service was modified.
 
-See [the rehearsal procedure](rehearsal-monitoring-isolation.md) for the command,
-configuration fields, queue rollback, and the distinction between removing an
-allowlist entry and revoking existing sessions/peers.
+Use [identity admission](../authentik-bootstrap.md#google-admission-and-staffvpn-assignments)
+for the command and configuration, and the [fixed-fixture procedure](../probes/rehearsal-isolation.md)
+for manual-queue rollback. Removing an allowlist entry does not revoke sessions/peers.
 
 Repository validation:
 

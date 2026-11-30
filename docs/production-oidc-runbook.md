@@ -168,7 +168,7 @@ in later deployments to avoid recreating legacy backup cron jobs.
 
 Do not run the legacy `netbird-authentik-cutover.yml` as a routine production step:
 its direct-issuer template conflicts with the supported external-provider contract.
-See [the discrepancy](archive/netbird-authentik-cutover.md). NetBird stays pinned at 0.82.0.
+See [the discrepancy](netbird-authentik-compatibility.md#legacy-cutover-and-rollback). NetBird stays pinned at 0.82.0.
 
 Stop on a failed prerequisite; preserve the first error and protected logs.
 Record explicitly authorized troubleshooting separately. Do not erase failure

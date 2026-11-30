@@ -6,6 +6,17 @@ swap, ballooning and provider isolation were verified by the provisioning agent;
 the controller checked actual identity, resources and empty application/Docker
 state. VM223 remained fenced with its disks preserved; HOU4 was retained.
 
+## Preparation
+
+At HOU1 `db27c97` and HOU4 `3d0ae0f`, capture and interrupted-collection retry
+verified point `20261120T041357Z-cde1c8403c33`, SHA-256
+`b197eaffd44eced49e28afd519cdf8d3ef45680560063af9af73c39bcdb64a32`.
+Off-host decryption/SQLite integrity, a disposable 187-table PostgreSQL import,
+five recovered NetBird databases and seven immutable image selections passed.
+The selected bundle, runtime-key path and server peer matched; temporary registry
+credentials, plaintext and disposable containers were removed. This preparation
+preceded reinstall and did not itself establish restore or publication.
+
 ## Accepted results
 
 - Cold restore and initial publication passed their first invocations at HOU1

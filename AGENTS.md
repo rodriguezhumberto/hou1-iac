@@ -7,5 +7,7 @@
 - Preserve public variables, installed paths and recovery formats during refactoring.
 - Run relevant local checks. Add tests for changed behavior, including removals.
 - Code changes do not authorize live deployment.
-- Keep docs concise and record consequential design choices with their reasons.
+- Write tracked docs for maintainers and operators; follow the documentation policy in [CONTRIBUTING.md](CONTRIBUTING.md#documentation-and-evidence).
+- Update existing guides when behavior changes. Keep agent plans, work logs and temporary handoffs out of tracked docs; record consequential decisions with brief reasons.
+- Retain concise evidence for meaningful acceptance claims, incidents, releases and recovery events. Put routine check results in the task or PR summary; preserve required operational receipts and recovery state.
 - Do not add approval requirements or delegation rules without a task requirement.

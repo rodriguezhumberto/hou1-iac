@@ -1,7 +1,8 @@
 # Development map
 
 Use [CONTRIBUTING.md](../CONTRIBUTING.md) for setup and local checks.
-The [cleanup plan](cleanup-plan.md) records the work order and design choices.
+The [deployment ownership guide](deployment-interventions.md) maps prerequisites
+to their maintained owners.
 
 ## Supported entry points
 
@@ -52,7 +53,7 @@ need review before use with a newly provisioned test environment.
 ## Execution locations
 
 [Controller responsibilities](controller-responsibilities.md) distinguish persistent
-operations from the coding agent and record the future separation handoff.
+operations from the coding agent and describe controller migration and acceptance.
 
 - The controller runs Ansible, decrypts deployment inputs, validates release
   artifacts and manages TLS issuance and renewal. Local tests use disposable fixtures.
@@ -89,29 +90,28 @@ Keep shared paths and topology in inventory because recovery and standalone
 playbooks consume them without running the application roles.
 The [SOPS/age guide](sops-age-secrets.md) documents keys, bundles and recovery access.
 
-## Reproducibility work
+Keep task phases within existing roles unless a separate lifecycle needs its own
+owner. Controller tools and installed host programs retain separate delivery
+contracts; sharing code must not make a host import a development checkout.
 
-The [intervention audit](deployment-interventions.md) assigns the lab's manual
-steps to code, private inputs or external prerequisites. The
-[deployment workflow](deployment-workflow.md) describes the supported automation.
-The [fresh-host result](evidence/lab-bootstrap-2026-11-19.md) records bootstrap
-and repeat checks. [Capture coordination](evidence/capture-coordination-2026-11-19.md)
-records the subsequent deployment/backup exclusion and controller-loss checks.
-The [clean recovery replay](evidence/uninterrupted-replay-2026-11-20.md) records
-uninterrupted restore, publication, backup finalization, unchanged repeat and reboot.
-The [unattended follow-up](evidence/unattended-lab-2026-11-20.md) records scoped
-renewal scheduling, coordinated delivery, source metrics and periodic reader checks.
-The [identity follow-up](evidence/identity-failure-matrix-2026-11-23.md) records
-human access acceptance and the updated failure matrix. Declared base-user
-permissions belong to encrypted inputs consumed by `identity_admission`; its
-controller timer reconciles external users after first login.
-Keep reusable logic in Git and private values outside it.
-`scripts/lab_finalize.py` orders restore finalization through component playbooks;
-`lab_backup_client.py` shares pinned backup transport and offline verification
-with the failure matrix. Source configuration stays under admission; writer
-recovery and capture start after release. Scheduling activates after verification.
-The [ingress migration sequence](ingress-separation.md) records the routing,
-TLS/monitoring and recovery dependencies. Independent ingress is opt-in through
-`shared_ingress_independent`; the combined project remains the default.
-The [application lifecycle plan](application-lifecycle-plan.md) defines portable
-health, storage-recovery and shutdown behavior before further orchestration work.
+## Coordination and recovery
+
+The [managed workflow](deployment-workflow.md) coordinates existing resource
+owners rather than rendering configuration itself. `scripts/lab_finalize.py`
+orders source/storage reconciliation before backup initialization; capture runs
+after admission is released. `lab_backup_client.py` shares pinned transport and
+offline verification with the failure matrix. Direct Ansible and reboot paths
+remain outside managed capture admission.
+
+[Input contracts](lab-inputs.md) validate immutable release and capability
+bindings before host access. [Inventory generation](lab-inventory.md) references
+repository defaults and verifies private SSH before selecting managed profiles.
+Identity admission owns declared application/VPN grants, including reconciliation
+after first external login; the approved declarations remain encrypted inputs.
+
+[Independent ingress](ingress-separation.md) is opt-in through
+`shared_ingress_independent`; the combined application project remains the
+default. [Application lifecycle](application-lifecycle-plan.md) defines the health,
+storage-recovery and shutdown contract checked for compatible releases.
+Use the [evidence index](evidence/README.md) for dated acceptance and limits;
+it does not establish current host status.

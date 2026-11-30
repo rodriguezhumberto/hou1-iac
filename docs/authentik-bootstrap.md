@@ -183,5 +183,6 @@ bootstrap variables do not reset an existing database's password. Private
 identity manifests are excluded from Ansible output and removed after bootstrap,
 including command failure. Google allowlists remain in SOPS inputs and the
 running Authentik database. For a lost node, use [production recovery](production-host-recovery.md)
-rather than bootstrap; the [fresh-host journal](evidence/fresh-host-rehearsal.md) records
-earlier test preparation.
+rather than bootstrap. Use [fresh lab bootstrap](probes/lab-bootstrap.md) for new
+isolated state; [historical attempts](evidence/fresh-host-rehearsal.md) record their
+own revisions and limits.

@@ -1,8 +1,8 @@
 # Isolated Authentik Compose deployment
 
 Test examples require an explicitly selected isolated host and private inventory.
-The [recorded lab acceptance](cleanup-plan.md) does not select a host for a new run;
-see [environment targeting](development.md#environment-targeting).
+The [recorded lab acceptance](evidence/recovery-acceptance-2026-11-24.md) does not
+select a host for a new run; see [environment targeting](development.md#environment-targeting).
 
 Each environment has a pinned Compose project. The default names are
 `hou1-authentik-test` and `hou1-authentik-prod`, selected by the identity profile;

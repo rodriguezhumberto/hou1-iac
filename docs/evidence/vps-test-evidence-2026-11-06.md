@@ -1,36 +1,13 @@
-# Isolated VPS rehearsal (2026-11-06)
+# Isolated VPS acceptance — 2026-11-06
 
-Evidence for infrastructure #27 and staff #39. This deployment uses the new VPS
-`139.177.151.12` (Debian 12, 4 vCPU, 16,005 MiB RAM) as a test host. Production
-and the prior homelab deployment were not changed. These issues remain open;
-this is not production approval.
-
-## Deployment inputs and access
-
-- Infrastructure: `8db0d2563ce314498a4a4840538fe5a1c720de81` on `issue-27-homelab-rehearsal`.
-- Staff: `af9a46b3f3b7a96543481c82979fe4068bc01f4c` on `issue-39-homelab-rehearsal`.
-- Authentik `2025.10.4`, PostgreSQL `16.6-alpine`, NetBird server `0.82.0`,
-  dashboard `v2.96.0`, Nginx `1.28.0-alpine`, Certbot DNS plugin `v5.1.0`.
-- Staff local image: `sha256:8dc72772a33a6ba570d9e5ecd5184001faded60bf254a4fd789cf324600c0c85`.
-- Test account network: `100.91.0.0/16`; server peer `100.91.0.10`.
-- Root SSH bootstrap used the user-verified ED25519 fingerprint
-  `SHA256:yBUIvbYTyqbzhEcXOabgbLcwLp7UAq+nQlFWY0ASHOk`.
-
-The isolated DNS-only names all point publicly to this VPS:
-
-| Service | HTTPS name | Access |
-| --- | --- | --- |
-| Authentik | `auth-test.vps-test.pearlandpaws.com` | Public sign-in/OIDC; management requires test VPN |
-| Staff | `staff-test.vps-test.pearlandpaws.com` | Test VPN plus staff authentication |
-| NetBird | `netbird-test.vps-test.pearlandpaws.com` | Public test VPN control plane |
-| Website | `test.vps-test.pearlandpaws.com` | Public |
-| Secondary site | `landing-test.vps-test.pearlandpaws.com` | Public |
-
-Private DNS publishes the staff and website names as `100.91.0.10` to the test
-VPN's administrator/staff groups. UDP and TCP queries to the resolver on 1053
-passed from a separate enrolled peer. The test account contains an empty
-`prod-servers` sentinel group required by the shared policy planner; no real
-production peer or production account is connected to it.
+Historical fresh test installation and application-state recovery on Debian 12.
+Production and the prior homelab were unchanged. Infrastructure:
+`8db0d2563ce314498a4a4840538fe5a1c720de81`; application:
+`af9a46b3f3b7a96543481c82979fe4068bc01f4c`; local image:
+`sha256:8dc72772a33a6ba570d9e5ecd5184001faded60bf254a4fd789cf324600c0c85`.
+The isolated account used `100.91.0.0/16`, NetBird 0.82.0, dashboard v2.96.0,
+Authentik 2025.10.4 and PostgreSQL 16.6-alpine. Hostnames, inventories and
+verified SSH bindings remain in the private fixture state.
 
 ## Results
 
@@ -83,63 +60,19 @@ production peer or production account is connected to it.
   external connector ID matched. Authentik recovered healthy. Duration: 73
   seconds. The original test data was retained for recovery.
 
-## Reproduction and private artifacts
+## Scope and supporting artifacts
 
-The mode-0700 controller directory `/var/tmp/hou1-vps-test` contains separate
-bootstrap and private-management inventories, SOPS ciphertext, age/SSH keys,
-the immutable staff Git bundle, redacted check logs, and encrypted off-VPS
-backup copies. Private keys and secret values are intentionally absent here.
-The inventory embeds the repository's public defaults and isolated host
-settings; it does not load the production Vault. Preserve this directory in an
-approved encrypted recovery location before retiring the controller.
+The mode-0700 controller fixture directory `/var/tmp/hou1-vps-test` retained
+inventories, source bundle, scoped ciphertext/keys, logs and encrypted backup
+copies. Treat those as private operational state, not ordinary disposable logs.
+Use [artifact custody](README.md#artifact-custody) before relocating or pruning them.
 
-```bash
-ANSIBLE_FILTER_PLUGINS="$PWD/ansible/playbooks/filter_plugins" \
-ANSIBLE_ACTION_PLUGINS="$PWD/ansible/playbooks/action_plugins" \
-ANSIBLE_HOST_KEY_CHECKING=True \
-ansible-playbook -i /var/tmp/hou1-vps-test/management.yml \
-  ansible/playbooks/rehearse-vps.yml
-
-ssh -F /var/tmp/hou1-vps-test/ssh_config hou1-vps-test 'sudo -n true'
-
-# Retrieve isolated test logins interactively; do not copy them into evidence.
-ssh -t -F /var/tmp/hou1-vps-test/ssh_config hou1-vps-test \
-  sudo /usr/local/sbin/hou1-vps-test-credentials
-```
-
-`rehearse-vps.yml` requires a single isolated host, a full staff commit SHA, a
-separate test CIDR/domain and SOPS secret/key paths. It prepares the existing
-common/Docker dependencies, enforces capacity before deployment, installs the
-stack, enrolls the server, configures private DNS, and creates the external
-Authentik connector. Access hardening follows enrollment and an independently
-verified VPN administrator path; its fresh-connection probe accepts explicitly
-pinned SSH gateway options. The private test peer is a separate Docker network
-namespace on the homelab VM; it does not alter that host's VPN enrollment.
-
-The restore and rollback probe scripts and exact diagnostic logs are retained
-in that private directory. The restore is a fresh application-state recovery
-on the same VPS with Docker/age already installed, not a provider-console or
-replacement-host rebuild test. `/mnt/offhost-backups` is on the VPS itself;
-only the controller copies demonstrate off-VPS protection. At this initial
-rehearsal, scheduled transfer, offsite retention and alert delivery were unvalidated;
-see the later evidence below for the partial monitoring results.
-
-## Later gate evidence and remaining acceptance
-
-The subsequent live security matrix is in infrastructure
-[PR #43](https://github.com/rodriguezhumberto/hou1-iac/pull/43), paired with staff
-[PR #49](https://github.com/rodriguezhumberto/pearland-paws/pull/49).
-[Monitoring/isolation evidence](monitoring-isolation-evidence-2026-11-06.md)
-records the later network/credential controls and private alert receipts.
-**Its NetBird outage drill failed recovery and currently requires provider-console
-intervention.** The four successful component recovery drills do not close that gate.
-
-Final immutable gate redeployment, the separate login-failure alert drill, new-key
-backup verification, healthy scheduled monitoring/TLS, representative storage
-load, console recovery, scheduled offsite retention and production alert routing
-remain open. The earlier backup/restore evidence above predates host-key separation.
-JWKS overlap and automatic IdP-to-app revocation limits from the security PRs
-also remain open. Browser rendering and alignment of #24 production cutover
-automation with the external-provider result still require review. Complete
-#28/#38 runbooks and obtain production approval
-separately; current test resources and secrets must not become production state.
+Restore used the existing VPS with Docker/age installed; it did not establish
+replacement-host or provider-console recovery. `/mnt/offhost-backups` was on the
+VPS itself; only controller copies demonstrated off-VPS protection. Scheduled
+transfer, offsite retention, sustained storage load and independent alert delivery
+were not established. The [monitoring/isolation report](monitoring-isolation-evidence-2026-11-06.md)
+records its subsequent failed drill and separate successful replacement. Those
+results must not be combined into an uninterrupted pass. See the
+[security report](live-security-evidence-2026-11-06.md) for its distinct scope.
+Use [fresh lab bootstrap](../probes/lab-bootstrap.md) for current instructions.

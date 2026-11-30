@@ -1,8 +1,8 @@
 # SSH targets for rehearsal tools
 
-The isolated lab's accepted gates are summarized in
-[current status](../cleanup-plan.md). Select its private
-targets and verified SSH keys explicitly. Old aliases do not establish identity.
+The [November 24 checkpoint](../evidence/recovery-acceptance-2026-11-24.md) records
+historical lab acceptance. Select private targets and verified SSH keys explicitly.
+Old aliases do not establish identity.
 
 `scripts/ssh_target.py` checks the resolved SSH address and ED25519 fingerprint
 locally before a connection. Test servers must use `100.91.0.0/16`; auxiliary
