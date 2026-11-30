@@ -254,7 +254,7 @@ class ApplicationArtifactTest(unittest.TestCase):
     def test_digest_component_phase_pulls_the_saved_image_without_any_build(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            for name in ['build.py', 'runtime.py']:
+            for name in ['build.py', 'runtime.py', 'proxy_trust.py']:
                 (root / name).write_text((ROLES / 'recovery_drill/files' / name).read_text())
             (root / 'artifact.py').write_text((ROLES / 'application_image/files/artifact.py').read_text())
             (root / 'drill-input.json').write_text(json.dumps(dict(project='fixture', staff_revision=REVISION, application_image=receipt())))
