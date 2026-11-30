@@ -65,7 +65,7 @@ jobs:
           echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
-          node-version: '22'
+          node-version: '26'
       - name: Install the login browser checker
         run: npm install --prefix "$RUNNER_TEMP/authentik-browser" --no-audit --no-fund "playwright-core@$PLAYWRIGHT_VERSION"
       - name: Check branded login navigation and native fallbacks
