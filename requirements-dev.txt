@@ -2,7 +2,7 @@
 ansible-core==2.21.6
 netaddr==1.3.0
 PyYAML==6.0.4
-Django==5.2.19
+Django==6.1.3
 
 # Resolved dependencies, pinned for repeatable local and CI installs.
 asgiref==3.13.0
