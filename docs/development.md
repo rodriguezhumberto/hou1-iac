@@ -98,6 +98,11 @@ tool version/checksum pairs. Update age/SOPS versions and verified SHA256s
 together; Renovate discovers them but leaves these checksum-paired updates manual.
 Recovery helpers and historical fixtures retain their own compatibility contract.
 
+GitHub release-version inputs (including Trivy) remain release tags, because
+installer inputs cannot consume commit SHA pins. Digest pinning stays enabled for
+GitHub Actions references and container images. CI tests native version replacement
+and the pinning scope.
+
 `renovate.json` configures the hosted Renovate GitHub App: weekly routine PRs
 on Monday before 06:00 America/Chicago, at most three open routine PRs and two new per
 hour, no automerge, and digest pinning. Supported vulnerability-alert PRs can
