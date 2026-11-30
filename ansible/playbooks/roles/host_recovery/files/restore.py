@@ -24,6 +24,12 @@ LAB_DNS_HELPER = '/usr/local/libexec/hou-lab-dns-firewall'
 spec = importlib.util.spec_from_file_location('host_recovery_contract', Path(__file__).resolve().with_name('contract.py'))
 contract = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(contract)
+_trust_path = Path(__file__).resolve().with_name('proxy_trust.py')
+if not _trust_path.exists():
+    _trust_path = Path(__file__).resolve().parents[2] / 'recovery_drill/files/proxy_trust.py'
+spec = importlib.util.spec_from_file_location('host_recovery_proxy_trust', _trust_path)
+proxy_trust = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(proxy_trust)
 
 
 def configure(cfg):
@@ -261,6 +267,10 @@ def install(cfg):
     networks = cfg['deployment']['networks']
     internal = ['--internal'] if cfg.get('quarantine', False) else []
     run('docker', 'network', 'create', *internal, networks['auth'])
+    auth_network = json.loads(run('docker', 'network', 'inspect', networks['auth']))[0]
+    proxy_trust.apply(configs['auth']['services'], auth_network)
+    (AUTH / 'compose.yaml').write_text(json.dumps(configs['auth'], indent=2) + '\n')
+    (AUTH / 'compose.yaml').chmod(0o600)
     run('docker', 'network', 'create', *internal, '--subnet', networks['subnet'], '--ip-range', networks['dynamic_range'], networks['netbird'])
     app_network = configs['app'].get('networks', {}).get('app-network', {})
     if app_network.get('external'):

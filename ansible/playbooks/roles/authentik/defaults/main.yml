@@ -1,6 +1,6 @@
 ---
-authentik_image: ghcr.io/goauthentik/server:2025.10.4
-authentik_postgres_image: postgres:19.0-alpine
+authentik_image: ghcr.io/goauthentik/server:2026.8.7@sha256:1675a017c46ba7f4f15333aeafeeb64538c581673bcbcd36af872cdf7de4e7f7
+authentik_postgres_image: postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
 authentik_postgres_uid: 70
 authentik_postgres_gid: 70
 authentik_container_uid: 1000
@@ -30,3 +30,6 @@ authentik_google_enabled: true
 authentik_branding_enabled: true
 authentik_secret_source: "{{ playbook_dir }}/../secrets/authentik-{{ authentik_environment }}.enc.yaml"
 authentik_identity_secret_source: "{{ playbook_dir }}/../secrets/identity-names-{{ authentik_environment }}.enc.json"
+
+# Exact ingress-network CIDRs are derived after network creation.
+authentik_trusted_proxy_cidrs: [127.0.0.0/8, "::1/128"]

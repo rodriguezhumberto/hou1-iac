@@ -150,9 +150,9 @@ def apply(c, api):
         'expression': 'return {"email": user.email}'})
     mapping = api.ensure('propertymappings/provider/scope', 'name', c['client_id'] + '-groups', {
         'name': c['client_id'] + '-groups', 'scope_name': 'groups',
-        'expression': 'return {"groups": list(user.ak_groups.filter(name__in=' + repr(names) + ').values_list("name", flat=True))}'})
+        'expression': 'return {"groups": list(user.groups.filter(name__in=' + repr(names) + ').values_list("name", flat=True))}'})
     expression = ('return request.user.is_authenticated and request.user.is_active and '
-                  'request.user.ak_groups.filter(pk__in=' + repr([g['pk'] for g in groups.values()]) + ').exists()')
+                  'request.user.groups.filter(pk__in=' + repr([g['pk'] for g in groups.values()]) + ').exists()')
     policy = api.ensure('policies/expression', 'name', c['client_id'] + '-access',
                         {'name': c['client_id'] + '-access', 'expression': expression})
     payload = {'name': c['application_name'], 'slug': c['application_slug'], 'meta_description': OWNER,
@@ -176,7 +176,11 @@ def apply(c, api):
         'invalidation_flow': invalidation['pk'], 'signing_key': signing['pk'],
         'issuer_mode': 'per_provider', 'sub_mode': 'hashed_user_id', 'access_code_validity': 'minutes=1',
         'access_token_validity': 'minutes=5', 'refresh_token_validity': 'hours=8',
-        'redirect_uris': [{'matching_mode': 'strict', 'url': 'https://' + c['hostname'] + '/login/generic_oauth'}],
+        'redirect_uris': [
+            {'matching_mode': 'strict', 'url': 'https://' + c['hostname'] + '/login/generic_oauth',
+             'redirect_uri_type': 'authorization'},
+            {'matching_mode': 'strict', 'url': 'https://' + c['hostname'] + '/login',
+             'redirect_uri_type': 'logout'}],
         'logout_uri': 'https://' + c['hostname'] + '/login',
         'property_mappings': [m['pk'] for m in standard] + [profile['pk'], email_mapping['pk'], mapping['pk']],
         'include_claims_in_id_token': True,

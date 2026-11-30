@@ -14,10 +14,8 @@ if (shell) {
 
     function sync() {
         identification = executor.shadowRoot?.querySelector('ak-stage-identification');
-        const sources = executor.challenge?.sources || [];
-        const index = sources.findIndex(source => source.name === 'Google');
-        const buttons = identification?.shadowRoot?.querySelectorAll('.pf-c-login__main-footer-links-item button');
-        nativeGoogle = index >= 0 ? buttons?.[index] : undefined;
+        // Native sources are sorted independently of the challenge array in 2026.8.
+        nativeGoogle = identification?.shadowRoot?.querySelector('button[name="source-google"]');
         // Never hide the native form unless its working Google control was found.
         // Unknown stages, missing Google, and errors always retain the native UI.
         const errors = executor.challenge?.responseErrors;

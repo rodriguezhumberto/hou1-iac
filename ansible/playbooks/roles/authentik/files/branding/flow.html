@@ -4,7 +4,7 @@
 {% block head %}
 {{ block.super }}
 {% if brand.attributes.pearland_paws_login %}
-<link rel="stylesheet" href="/media/branding/login-v3.css">
+<style>{% include "branding/login-v3.css" %}</style>
 {% endif %}
 {% endblock %}
 
@@ -12,14 +12,14 @@
 {% if brand.attributes.pearland_paws_login %}
 <div id="pp-login">
     <header class="pp-header">
-        <img src="/media/branding/logo-v1.png" alt="" width="38" height="38">
+        <img src="{{ brand.branding_logo_url }}" alt="" width="38" height="38">
         <span>Pearland Paws</span>
     </header>
     {% if brand.attributes.pearland_paws_login.environment == "test" %}
     <p class="pp-test">Test environment · For testing only.</p>
     {% endif %}
     <main class="pp-main" id="main-content">
-        <img class="pp-emblem" src="/media/branding/logo-v1.png" alt="Pearland Paws Pet Sitting" width="76" height="76">
+        <img class="pp-emblem" src="{{ brand.branding_logo_url }}" alt="Pearland Paws Pet Sitting" width="76" height="76">
         <section class="pp-card" aria-label="Sign in">
             <div id="pp-introduction" hidden>
                 <h1 id="pp-title" tabindex="-1">Sign in</h1>
@@ -48,6 +48,6 @@
 {% block scripts %}
 {{ block.super }}
 {% if brand.attributes.pearland_paws_login %}
-<script type="module" src="/media/branding/login-v2.js"></script>
+<script type="module">{% include "branding/login-v2.js" %}</script>
 {% endif %}
 {% endblock %}

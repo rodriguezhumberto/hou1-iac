@@ -6,7 +6,8 @@ Deploys an isolated test or production Authentik project through `authentik.yml`
 
 `main.yml` statically imports these phases to retain role tags and task order:
 
-1. `preflight.yml`: derive project names/roots and validate environment inputs.
+1. `preflight.yml`: derive project names/roots, validate environment inputs and
+   refuse an unrehearsed existing database major or Authentik release jump.
 2. `storage.yml`: prepare shared ingress, persistent directories and
    separate local/off-host backup roots.
 3. `secrets.yml`: load SOPS inputs on the controller, retain encrypted identity
@@ -49,3 +50,9 @@ and the Nginx attachment are prepared without a running NetBird backend.
 Import certificates first in controller-managed TLS mode. Branding
 requires Google bootstrap and the guarded Authentik version; the role retains
 the existing opt-in conditions and private bootstrap access path.
+
+The separate `authentik-upgrade.yml` entry point runs `tasks/upgrade.yml` only.
+It stages the reviewed helper, release manifest and branding without rendering
+new secrets or running identity bootstrap. `upgrade.py` alone owns migration
+receipts, logical dumps and rollback directories. See the
+[upgrade runbook](../../../../docs/authentik-upgrade.md) for sequencing and recovery.

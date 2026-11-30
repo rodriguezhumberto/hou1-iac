@@ -5,6 +5,22 @@
   vars:
     shared_ingress_additional_authentik_networks: "{{ [authentik_ingress_network] }}"
 
+- name: Inspect the private network used by the Authentik reverse proxy
+  community.docker.docker_network_info:
+    name: "{{ authentik_ingress_network }}"
+  register: authentik_proxy_network
+
+- name: Require a declared subnet for trusted proxy headers
+  ansible.builtin.assert:
+    that:
+      - authentik_proxy_network.exists
+      - authentik_proxy_network.network.IPAM.Config | selectattr('Subnet', 'defined') | list | length > 0
+    fail_msg: The private ingress network must declare its actual proxy subnet.
+
+- name: Derive trusted proxy CIDRs from the actual private ingress network
+  ansible.builtin.set_fact:
+    authentik_proxy_network_cidrs: "{{ authentik_proxy_network.network.IPAM.Config | selectattr('Subnet', 'defined') | map(attribute='Subnet') | list }}"
+
 - name: Create persistent Authentik directories with restrictive ownership
   ansible.builtin.file:
     path: "{{ item.path }}"

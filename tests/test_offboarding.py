@@ -153,7 +153,7 @@ class BindingTests(unittest.TestCase):
                 return [{'Config': {'Labels': {'io.pearlandpaws.staff-offboarding-schema': '1'},
                                     'Env': ['STAFF_ENVIRONMENT=' + state['staff_environment'],
                                             'STAFF_OIDC_ISSUER=' + CONFIG['staff_issuer']]}}]
-            image = ('ghcr.io/goauthentik/server:2025.10.4' if 'authentik' in command[-1]
+            image = ('ghcr.io/goauthentik/server:2026.8.7@sha256:1675a017c46ba7f4f15333aeafeeb64538c581673bcbcd36af872cdf7de4e7f7' if 'authentik' in command[-1]
                      else state['netbird_image'])
             return [{'Config': {'Image': image}}]
 

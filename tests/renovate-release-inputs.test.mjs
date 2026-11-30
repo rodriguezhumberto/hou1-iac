@@ -68,3 +68,16 @@ test('container images and action references retain digest pinning', async () =>
     assert.equal((await effective(manager, datasource, depName, depType)).pinDigests, true);
   }
 });
+
+// Major identity/database migrations require the reviewed sequential upgrade path.
+test('identity and PostgreSQL updates remain within rehearsed release series', async () => {
+  const identity = await effective('custom.regex', 'docker', 'ghcr.io/goauthentik/server');
+  const database = await effective('custom.regex', 'docker', 'postgres');
+  const allowed = value => new RegExp(value.slice(1, -1));
+  assert.ok(allowed(identity.allowedVersions).test('2026.8.8'));
+  assert.ok(!allowed(identity.allowedVersions).test('2026.11.0'));
+  assert.ok(allowed(database.allowedVersions).test('18.8-alpine'));
+  assert.ok(!allowed(database.allowedVersions).test('19.0-alpine'));
+  assert.equal(identity.pinDigests, true);
+  assert.equal(database.pinDigests, true);
+});

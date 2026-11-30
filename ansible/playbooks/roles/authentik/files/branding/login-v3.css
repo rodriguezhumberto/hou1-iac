@@ -1,4 +1,4 @@
-/* Authentik 2025.10.4: shared document styles and Brand component stylesheet. */
+/* Authentik 2026.8.7: shared document styles and Brand component stylesheet. */
 #pp-login {
     --pp-text: #0f172a;
     --pp-muted: #64748b;
@@ -148,3 +148,25 @@
     .pp-emblem { width: 64px; height: 64px; margin-bottom: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { #pp-login * { scroll-behavior: auto !important; transition: none !important; } }
+
+/* Native 2026.8 drawer is outside the executor; contain it in the branded card. */
+#pp-login ak-drawer#flow-drawer { display: block; width: 100%; min-width: 0; min-height: 0; }
+:host(ak-flow-executor[data-pp-branded]) { min-height: 0; }
+:host(ak-flow-executor[data-pp-branded]) [part="locale-select"] { position: static; margin-bottom: 12px; }
+:host(ak-stage-identification[data-pp-flow]) fieldset[name="login-sources"] { padding-inline: 0 !important; }
+
+:host(ak-flow-executor[data-pp-branded]) [part="branding"],
+:host(ak-flow-executor[data-pp-branded]) .pf-c-login__footer { display: none; }
+:host(ak-flow-executor[data-pp-branded]) [part="locale-select"] {
+    --pf-global--Color--100: #64748b !important;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+}
+:host(ak-locale-select[data-pp-flow]) [part="select"] {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    text-overflow: ellipsis;
+}

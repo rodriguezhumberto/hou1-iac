@@ -1,10 +1,12 @@
 #!/usr/bin/python3
 """Start only the private recovery project; retain diagnostics in its root-only directory."""
 from contextlib import closing
-import hashlib,json,os,shutil,sqlite3,subprocess,time
+import hashlib,importlib.util,json,os,re,shutil,sqlite3,subprocess,time
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent;PROJECT=json.loads((ROOT/'drill-input.json').read_text())['project']
 os.umask(0o077)
+_trust_spec=importlib.util.spec_from_file_location('recovery_proxy_trust',ROOT/'proxy_trust.py')
+proxy_trust=importlib.util.module_from_spec(_trust_spec);_trust_spec.loader.exec_module(proxy_trust)
 def run(args,input=None,timeout=180):
  p=subprocess.run(args,input=input,capture_output=True,timeout=timeout)
  if p.returncode:
@@ -60,6 +62,18 @@ def wait_postgresql():
   time.sleep(1)
  else:raise TimeoutError('Fresh PostgreSQL did not become ready')
 
+def require_saved_identity_image(reference,metadata):
+ # A component restore must not accidentally run old SQL under a newer live
+ # release. The explicit upgrade entry point owns sequential schema migrations.
+ match=re.fullmatch(r'ghcr.io/goauthentik/server:(\d{4}\.\d+\.\d+)(?:@(sha256:[a-f0-9]{64}))?',reference)
+ if match:
+  label=(metadata.get('Config',{}).get('Labels') or {}).get('org.opencontainers.image.version','')
+  version=re.search(r'(\d{4}\.\d+\.\d+)$',label)
+  if version is None or match[1]!=version[1]:raise ValueError('Select the saved Authentik release for recovery; do not skip schema upgrades')
+  if match[2] and 'ghcr.io/goauthentik/server@'+match[2] not in metadata.get('RepoDigests',[]):raise ValueError('Saved Authentik digest differs from the selected recovery image')
+ elif reference!=metadata.get('Id') and reference not in metadata.get('RepoDigests',[]):
+  raise ValueError('Saved Authentik image cannot be verified against the selected recovery image')
+
 def main():
  started=time.time();cfg=json.loads((ROOT/'drill-input.json').read_text());assert cfg['environment']=='test' and cfg['project']==PROJECT and cfg['root']==str(ROOT)
  assert PROJECT.startswith('hou1-recovery-drill-') and ROOT.parent==Path('/var/tmp') and ROOT.name==PROJECT
@@ -78,7 +92,8 @@ def main():
   c=next(c for c in live if c['Name']=='/'+name)
   image=cfg['app_image'] if service=='astro-app' else c['Image']
   assert image.startswith('sha256:')
-  run(['docker','image','inspect',image])
+  metadata=json.loads(run(['docker','image','inspect',image]))[0]
+  if service in ('authentik-server','authentik-worker'):require_saved_identity_image(compose['services'][service]['image'],metadata)
   images[service]=image;compose['services'][service]['image']=image
   s=compose['services'][service];assert not s.get('ports') and not s.get('privileged') and s.get('networks')
   for volume in s.get('volumes',[]):assert volume.split(':',1)[0].startswith(str(ROOT)+'/')
@@ -95,6 +110,9 @@ def main():
  (ROOT/'source-data-report.json').write_text(json.dumps(before,indent=2))
  dc('up','-d','--pull','never','postgresql')
  wait_postgresql()
+ network=json.loads(run(['docker','network','inspect',PROJECT]))[0]
+ proxy_trust.apply(compose['services'],network)
+ (ROOT/'compose.json').write_text(json.dumps(compose,indent=2))
  assert sql("SELECT count(*) FROM information_schema.tables WHERE table_schema='public'")=='0'
  with (ROOT/'payload/authentik/postgresql.sql').open('rb') as source:
   p=subprocess.run(base+['exec','-T','postgresql','psql','-h','127.0.0.1','-X','-v','ON_ERROR_STOP=1','-U','authentik','-d','authentik'],stdin=source,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,timeout=180)

@@ -16,6 +16,10 @@ make setup
 Setup uses `.venv` and `.ansible/collections`. Override `VENV` and
 `COLLECTIONS_PATH` to use other locations; checks use the same settings.
 
+The explicit identity/database migration rehearsal is documented in
+[the upgrade runbook](docs/authentik-upgrade.md#repeat-the-local-rehearsal).
+It uses disposable services and is separate from ordinary validation.
+
 ## Validation commands
 
 Use the Makefile targets for repository validation:

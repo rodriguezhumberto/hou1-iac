@@ -8,6 +8,7 @@ services:
     environment:
       POSTGRES_DB: authentik
       POSTGRES_USER: authentik
+      PGDATA: /var/lib/postgresql/data
     volumes:
       - {{ authentik_data_root }}/postgres:/var/lib/postgresql/data
     networks: [backend]
@@ -34,7 +35,7 @@ services:
         condition: service_healthy
         restart: true
     volumes:
-      - {{ authentik_data_root }}/media:/media
+      - {{ authentik_data_root }}/media:/data/media
       - {{ authentik_data_root }}/templates:/templates
       - {{ authentik_data_root }}/certs:/certs
       - {{ authentik_data_root }}/config:/blueprints/custom
@@ -66,7 +67,7 @@ services:
       authentik-server:
         condition: service_healthy
     volumes:
-      - {{ authentik_data_root }}/media:/media
+      - {{ authentik_data_root }}/media:/data/media
       - {{ authentik_data_root }}/templates:/templates
       - {{ authentik_data_root }}/certs:/certs
       - {{ authentik_data_root }}/config:/blueprints/custom

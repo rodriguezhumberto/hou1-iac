@@ -102,9 +102,17 @@ def prepare(request, payload, output):
         service.update(restart='no', networks=['recovery'], env_file=['./payload/authentik/authentik.env'])
         for key in ('ports', 'container_name', 'build'):
             service.pop(key, None)
+        media_targets = [mount.get('target') if isinstance(mount, dict) else mount.split(':')[1]
+                         for mount in original.get('volumes', [])]
+        media_target = '/data/media' if '/data/media' in media_targets else '/media'
+        if name == 'postgresql':
+            env = service.get('environment', {})
+            if isinstance(env, list):
+                env = dict(item.split('=', 1) for item in env)
+            service['environment'] = {**env, 'PGDATA': '/var/lib/postgresql/data'}
         service['volumes'] = ([root + '/runtime/postgres:/var/lib/postgresql/data'] if name == 'postgresql' else
                               [root + '/payload/authentik-files/' + folder + ':' + target for folder, target in
-                               [('media', '/media'), ('templates', '/templates'), ('certs', '/certs'), ('config', '/blueprints/custom')]])
+                               [('media', media_target), ('templates', '/templates'), ('certs', '/certs'), ('config', '/blueprints/custom')]])
         services[name] = service
     for name, original in yaml.safe_load((payload / 'netbird-files/compose.yaml').read_text())['services'].items():
         if name not in ('netbird-server', 'dashboard'):
@@ -158,7 +166,7 @@ def prepare(request, payload, output):
     (output / 'compose.json').write_text(json.dumps(compose, indent=2) + '\n')
     (output / 'proxy.conf').write_text(proxy)
     (output / 'certificate-mapping.json').write_text(json.dumps(mapping, indent=2) + '\n')
-    for name in ('runtime.py', 'build.py', 'check.py', 'http_probe.py', 'identity_smoke.py', 'driver.py', 'resources.py'):
+    for name in ('runtime.py', 'build.py', 'check.py', 'http_probe.py', 'identity_smoke.py', 'driver.py', 'resources.py', 'proxy_trust.py'):
         shutil.copyfile(HERE / name, output / name)
     shutil.copyfile(HERE.parents[1] / 'application_image/files/artifact.py', output / 'artifact.py')
     shutil.copyfile(HERE.parents[4] / 'scripts/verify-recovery.py', output / 'safe_archive.py')

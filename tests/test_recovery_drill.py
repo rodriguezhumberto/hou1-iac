@@ -45,6 +45,28 @@ def request():
 
 
 class RecoveryPreparationTest(unittest.TestCase):
+    def test_new_identity_media_mount_and_explicit_pgdata_survive_component_recovery(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            payload = self.fixture(root / 'payload')
+            saved = payload / 'authentik/compose.yaml'
+            auth = yaml.safe_load(saved.read_text())
+            auth['services']['authentik-server']['volumes'] = ['/source/media:/data/media']
+            auth['services']['authentik-worker']['volumes'] = [
+                {'type': 'bind', 'source': '/source/media', 'target': '/data/media'}]
+            auth['services']['postgresql']['environment'] = {
+                'POSTGRES_DB': 'authentik', 'PGDATA': '/var/lib/postgresql/18/docker'}
+            saved.write_text(yaml.safe_dump(auth))
+            prepare.prepare(request(), payload, root / 'new-layout')
+            restored = json.loads((root / 'new-layout/compose.json').read_text())
+            for name in ('authentik-server', 'authentik-worker'):
+                self.assertTrue(any(mount.endswith(':/data/media')
+                                    for mount in restored['services'][name]['volumes']))
+            self.assertEqual(restored['services']['postgresql']['environment'],
+                             {'POSTGRES_DB': 'authentik', 'PGDATA': '/var/lib/postgresql/data'})
+            with tarfile.open(root / 'new-layout/bundle.tar') as archive:
+                self.assertIn('proxy_trust.py', archive.getnames())
+
     def test_managed_lab_fixture_names_are_supported_without_accepting_arbitrary_users(self):
         cfg={**request(),'admin_username':'lab-staff-admin','reader_username':'lab-staff-reader'}
         prepare.validate(cfg,{'environment':'test','staff_revision':cfg['staff_revision']})
@@ -332,6 +354,7 @@ os._exit(77)
         (root / 'drill-input.json').write_text(json.dumps(request()))
         path = root / 'runtime.py'
         shutil.copyfile(FILES / 'runtime.py', path)
+        shutil.copyfile(FILES / 'proxy_trust.py', root / 'proxy_trust.py')
         return load('fixture_recovery_runtime', path)
 
     def test_database_query_readiness_ignores_initdb_and_app_waits_for_health(self):
@@ -351,6 +374,22 @@ os._exit(77)
             with patch.object(module, 'inspect', side_effect=[state('starting'), state('healthy')]) as inspect, patch.object(module.time, 'sleep'):
                 module.wait_ready(['astro-app'])
             self.assertEqual(inspect.call_count, 2)
+
+    def test_component_restore_requires_the_saved_identity_release_or_digest(self):
+        with tempfile.TemporaryDirectory() as temp:
+            module = self.runtime(Path(temp))
+            image = {'Id': 'sha256:' + 'b' * 64,
+                     'RepoDigests': ['ghcr.io/goauthentik/server@sha256:' + 'a' * 64],
+                     'Config': {'Labels': {'org.opencontainers.image.version': 'refs/tags/version/2026.8.7'}}}
+            for reference in ['ghcr.io/goauthentik/server:2026.8.7',
+                              'ghcr.io/goauthentik/server:2026.8.7@sha256:' + 'a' * 64,
+                              'ghcr.io/goauthentik/server@sha256:' + 'a' * 64, image['Id']]:
+                module.require_saved_identity_image(reference, image)
+            for reference in ['ghcr.io/goauthentik/server:2025.10.4',
+                              'ghcr.io/goauthentik/server:2026.8.7@sha256:' + 'c' * 64,
+                              'ghcr.io/goauthentik/server@sha256:' + 'c' * 64]:
+                with self.subTest(reference=reference), self.assertRaises(ValueError):
+                    module.require_saved_identity_image(reference, image)
 
     def test_session_cleanup_requires_stopped_writers_and_revokes_real_sqlite_rows(self):
         with tempfile.TemporaryDirectory() as temp:

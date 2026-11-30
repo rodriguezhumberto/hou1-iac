@@ -7,6 +7,7 @@ private logs, plaintext inputs and credentials outside Git.
 
 | Topic | Report |
 | --- | --- |
+| Sequential identity upgrade, PostgreSQL restore and cold rollback | [Disposable acceptance, 2026-11-30](authentik-postgres-upgrade-2026-11-30.md) |
 | Pre-lab critical-vulnerability review and blockers | [Image scans and qualified findings, 2026-11-30](critical-review-2026-11-30.md) |
 | Nginx security source and production-release distinction | [Dated release metadata, 2026-11-24](nginx-release-status-2026-11-24.md) |
 | Interrupted TLS activation, native firewall cleanup and recovered offboarding | [Targeted operational failure paths, 2026-11-24](operational-failure-paths-2026-11-24.md) |

@@ -26,6 +26,7 @@ guide says otherwise. [Development](development.md) maps the code and configurat
 ## Design and setup
 
 [Architecture](oidc-architecture.md), [Authentik Compose](authentik-compose.md),
+[identity/database upgrades](authentik-upgrade.md),
 [host policy](authentik-host-policy.md), [ingress](authentik-ingress.md),
 [identity bootstrap](authentik-bootstrap.md) and
 [NetBird compatibility](netbird-authentik-compatibility.md) describe supported contracts.

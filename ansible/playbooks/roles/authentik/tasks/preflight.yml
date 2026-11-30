@@ -24,9 +24,18 @@
       - authentik_secret_source is defined
       - not (authentik_google_enabled | default(false) | bool) or authentik_bootstrap_enabled | bool
       - not (authentik_branding_enabled | default(false) | bool) or (authentik_bootstrap_enabled | bool and authentik_google_enabled | bool)
-      - not (authentik_branding_enabled | default(false) | bool) or authentik_image == 'ghcr.io/goauthentik/server:2025.10.4'
+      - not (authentik_branding_enabled | default(false) | bool) or authentik_image == 'ghcr.io/goauthentik/server:2026.8.7@sha256:1675a017c46ba7f4f15333aeafeeb64538c581673bcbcd36af872cdf7de4e7f7'
     fail_msg: Authentik requires an isolated test/prod root and SOPS-rendered secrets of at least 32 characters.
   no_log: true
 
 - name: Validate the declared Authentik ingress attachment before mutation
   ansible.builtin.import_tasks: ingress-inputs.yml
+
+- name: Refuse database-major changes and skipped identity releases before mutation
+  ansible.builtin.script:
+    cmd: >-
+      upgrade.py check --environment {{ authentik_environment | quote }}
+      --target-image {{ authentik_image | quote }}
+      --target-postgres {{ authentik_postgres_image | quote }}
+    executable: python3
+  changed_when: false

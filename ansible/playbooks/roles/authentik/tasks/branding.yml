@@ -37,6 +37,9 @@
   loop:
     - "{{ authentik_data_root }}/media/branding"
     - "{{ authentik_data_root }}/templates/if"
+    - "{{ authentik_data_root }}/templates/branding"
+    - "{{ authentik_data_root }}/media/public"
+    - "{{ authentik_data_root }}/media/public/branding"
   when: authentik_branding_enabled | bool
 
 - name: Copy versioned login assets into the persistent media mount
@@ -48,6 +51,26 @@
     mode: '0640'
   loop: [logo-v1.png, login-v3.css, login-v2.js]
   when: authentik_branding_enabled | bool
+
+- name: Install the logo in Authentik's schema-scoped signed file storage
+  ansible.builtin.copy:
+    src: branding/logo-v1.png
+    dest: "{{ authentik_data_root }}/media/public/branding/logo-v1.png"
+    owner: "{{ authentik_container_uid }}"
+    group: "{{ authentik_container_gid }}"
+    mode: '0640'
+  when: authentik_branding_enabled | bool
+
+- name: Install trusted inline presentation includes for the native Django template
+  ansible.builtin.copy:
+    src: "branding/{{ item }}"
+    dest: "{{ authentik_data_root }}/templates/branding/{{ item }}"
+    owner: "{{ authentik_container_uid }}"
+    group: "{{ authentik_container_gid }}"
+    mode: '0640'
+  loop: [login-v3.css, login-v2.js]
+  when: authentik_branding_enabled | bool
+  register: authentik_branding_includes
 
 # Django renders this file; Ansible must not interpret its template tags.
 - name: Install the pinned native-flow template extension

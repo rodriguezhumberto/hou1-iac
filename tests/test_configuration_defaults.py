@@ -80,7 +80,7 @@ class ConfigurationDefaultsTest(unittest.TestCase):
     def test_standalone_component_roles_load_their_own_defaults(self):
         scenarios = [
             ('webstack', "cms_storage_owner == '100'"),
-            ('authentik', "authentik_image == 'ghcr.io/goauthentik/server:2025.10.4'"),
+            ('authentik', "authentik_image == 'ghcr.io/goauthentik/server:2026.8.7@sha256:1675a017c46ba7f4f15333aeafeeb64538c581673bcbcd36af872cdf7de4e7f7'"),
             ('authentik_policy', 'authentik_min_vcpus == 2'),
             ('netbird_control_plane', "netbird_dashboard_image == 'netbirdio/dashboard:v2.99.0@sha256:8005cb3bfbb1433de117af5070b27b175f10730f8acb548e398ab6d20cddf9f4'"),
             ('netbird_client', "netbird_enrollment_marker == '/etc/netbird/ansible-enrollment.json'"),
