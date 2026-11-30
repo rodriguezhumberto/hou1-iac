@@ -11,9 +11,10 @@ export PATH := $(abspath $(dir $(PYTHON))):$(PATH):/usr/local/sbin:/usr/sbin:/sb
 export ANSIBLE_COLLECTIONS_PATH := $(COLLECTIONS_PATH)
 export ANSIBLE_COLLECTIONS_SCAN_SYS_PATH := False
 
-.PHONY: help setup check test syntax lint dependency-images
+.PHONY: help setup check test syntax lint dependency-images security-scan
 
 help:
+	@echo 'make security-scan REPORT_DIR=/tmp/new-scan   Run report-only Trivy scans'
 	@echo 'make dependency-images   List public image defaults offline (not deployed state)'
 	@echo 'make setup   Create .venv and explicitly install pinned Python tools/collections'
 	@echo 'make check   Run syntax, lint and offline tests; never install dependencies'
@@ -38,10 +39,14 @@ syntax:
 
 lint:
 	"$(PYTHON)" -m ruff check scripts tests
-	"$(PYTHON)" -m yamllint -c .yamllint.yml ansible .github/workflows .sops.yaml
+	"$(PYTHON)" -m yamllint -c .yamllint.yml ansible .github/workflows .sops.yaml trivy.yaml
 
 test:
 	"$(PYTHON)" scripts/validate.py test $(TEST_ARGS)
 
 dependency-images:
 	@"$(PYTHON)" scripts/dependency_inventory.py --format images
+
+security-scan:
+	$(if $(strip $(REPORT_DIR)),,$(error Set REPORT_DIR to a new or empty report directory))
+	"$(PYTHON)" scripts/security_scan.py --output "$(REPORT_DIR)"

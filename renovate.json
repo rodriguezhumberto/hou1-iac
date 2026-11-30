@@ -1,0 +1,135 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended"
+  ],
+  "timezone": "America/Chicago",
+  "schedule": [
+    "* 0-5 * * 1"
+  ],
+  "automerge": false,
+  "prConcurrentLimit": 3,
+  "prHourlyLimit": 2,
+  "minimumReleaseAge": "3 days",
+  "ignorePaths": [
+    "**/node_modules/**",
+    "**/.venv/**",
+    "**/.ansible/**",
+    "docs/**",
+    "tests/fixtures/**",
+    "astro-app/test/**"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Pinned scanner and config-validator releases in CI",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/[^/]+\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>[a-z-]+) depName=(?<depName>[^\\s]+)\\s+version: [\\x22\\x27]?(?<currentValue>v?[0-9][0-9.]+)",
+        "renovate@(?<currentValue>[0-9.]+)"
+      ],
+      "datasourceTemplate": "{{#if datasource}}{{{datasource}}}{{else}}npm{{/if}}",
+      "depNameTemplate": "{{#if depName}}{{{depName}}}{{else}}renovate{{/if}}"
+    },
+    {
+      "customType": "regex",
+      "description": "Public Ansible image defaults and image mappings",
+      "managerFilePatterns": [
+        "/^ansible/playbooks/roles/[^/]+/defaults/main\\.yml$/",
+        "/^ansible/inventory/group_vars/all/vars\\.yml$/"
+      ],
+      "matchStrings": [
+        "(?:\\b[a-zA-Z_][a-zA-Z0-9_]*_image|  [a-zA-Z0-9_-]+):\\s*[\\x22\\x27]?(?<depName>[a-z0-9][a-z0-9./_-]*):(?<currentValue>[A-Za-z0-9_][A-Za-z0-9_.-]*)(?:@(?<currentDigest>sha256:[a-f0-9]{64}))?"
+      ],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "Shared NetBird client/server compatibility version",
+      "managerFilePatterns": [
+        "/^ansible/inventory/group_vars/all/vars\\.yml$/"
+      ],
+      "matchStrings": [
+        "netbird_version:\\s*[\\x22\\x27]?(?<currentValue>[0-9.]+)"
+      ],
+      "depNameTemplate": "netbirdio/netbird",
+      "datasourceTemplate": "github-releases"
+    },
+    {
+      "customType": "regex",
+      "description": "CI validator image",
+      "managerFilePatterns": [
+        "/^\\.github/ci-dependencies\\.json$/"
+      ],
+      "matchStrings": [
+        "\\x22(?<depName>nginx):(?<currentValue>[A-Za-z0-9_.-]+)@(?<currentDigest>sha256:[a-f0-9]{64})\\x22"
+      ],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "CI browser checker",
+      "managerFilePatterns": [
+        "/^\\.github/ci-dependencies\\.json$/"
+      ],
+      "matchStrings": [
+        "\\x22playwright-core\\x22:\\s*\\x22(?<currentValue>[0-9.]+)\\x22"
+      ],
+      "depNameTemplate": "playwright-core",
+      "datasourceTemplate": "npm"
+    },
+    {
+      "customType": "regex",
+      "description": "Discover checksum-paired tools; updates remain manual",
+      "managerFilePatterns": [
+        "/^\\.github/ci-dependencies\\.json$/"
+      ],
+      "matchStrings": [
+        "\\x22repository\\x22:\\s*\\x22(?<depName>[^\\x22]+)\\x22,\\s*\\x22version\\x22:\\s*\\x22(?<currentValue>[^\\x22]+)\\x22"
+      ],
+      "datasourceTemplate": "github-releases"
+    }
+  ],
+  "packageRules": [
+    {
+      "matchManagers": [
+        "pip_requirements"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "groupName": "Python validation dependencies"
+    },
+    {
+      "matchPackageNames": [
+        "nginx"
+      ],
+      "groupName": "Nginx images"
+    },
+    {
+      "description": "A release and its reviewed SHA256 must change together; do not generate version-only updates",
+      "matchPackageNames": [
+        "FiloSottile/age",
+        "getsops/sops"
+      ],
+      "enabled": false
+    }
+  ],
+  "enabledManagers": [
+    "pip_requirements",
+    "ansible-galaxy",
+    "github-actions",
+    "custom.regex"
+  ],
+  "pip_requirements": {
+    "managerFilePatterns": [
+      "/^requirements(?:-[a-z-]+)?\\.txt$/"
+    ]
+  },
+  "pinDigests": true
+}
