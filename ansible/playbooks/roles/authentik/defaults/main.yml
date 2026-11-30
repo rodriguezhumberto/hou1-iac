@@ -1,6 +1,6 @@
 ---
 authentik_image: ghcr.io/goauthentik/server:2025.10.4
-authentik_postgres_image: postgres:16.16-alpine
+authentik_postgres_image: postgres:19.0-alpine
 authentik_postgres_uid: 70
 authentik_postgres_gid: 70
 authentik_container_uid: 1000
