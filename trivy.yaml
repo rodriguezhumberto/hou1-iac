@@ -1,0 +1,21 @@
+# Report findings without turning vulnerability severity into a release gate.
+# Execution/database errors still return nonzero from Trivy itself.
+exit-code: 0
+format: json
+timeout: 10m
+ignorefile: ''
+scan:
+  file-patterns:
+    - 'pip:requirements.*\.txt'
+  scanners:
+    - vuln
+pkg:
+  include-dev-deps: true
+severity:
+  - UNKNOWN
+  - LOW
+  - MEDIUM
+  - HIGH
+  - CRITICAL
+vulnerability:
+  ignore-unfixed: false

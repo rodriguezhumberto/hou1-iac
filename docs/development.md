@@ -89,6 +89,65 @@ Keep shared paths and topology in inventory because recovery and standalone
 playbooks consume them without running the application roles.
 The [SOPS/age guide](sops-age-secrets.md) documents keys, bundles and recovery access.
 
+## Dependency maintenance and vulnerability reports
+
+Python pins remain in `requirements-dev.txt`/`requirements-tooling.txt`, collections
+in `ansible/requirements.yml`, and component images in role defaults/shared
+inventory. `.github/ci-dependencies.json` owns CI image/browser pins and downloaded
+tool version/checksum pairs. Update age/SOPS versions and verified SHA256s
+together; Renovate discovers them but leaves these checksum-paired updates manual.
+Recovery helpers and historical fixtures retain their own compatibility contract.
+
+`renovate.json` configures the hosted Renovate GitHub App: weekly routine PRs
+on Monday before 06:00 America/Chicago, at most three open routine PRs and two new per
+hour, no automerge, and digest pinning. Supported vulnerability-alert PRs can
+bypass the routine schedule and limits. Python minor/patch updates are grouped;
+identity, VPN and PostgreSQL updates remain separate compatibility changes. Existing guards still
+apply; a bot PR does not establish compatibility or authorize deployment. Enable
+the [Renovate app](https://github.com/apps/renovate) for this repository after the
+configuration reaches the default branch. CI validates configuration and performs
+local extraction; it does not run the update bot or hold deployment credentials.
+
+`.github/workflows/dependencies.yml` validates with Renovate 45.4.0 on its own
+Node toolchain and checks native extraction against the declared Python,
+collection, image and CI tool versions/digests. `scripts/check_renovate_extraction.py`
+rejects missing versions or lost image digests. To reproduce using that toolchain:
+
+```sh
+renovate-config-validator --strict --no-global renovate.json
+LOG_LEVEL=debug LOG_FORMAT=json renovate --platform=local --dry-run=extract > /tmp/renovate-extraction.jsonl
+.venv/bin/python scripts/check_renovate_extraction.py /tmp/renovate-extraction.jsonl
+```
+
+The same workflow runs Trivy on PRs, main pushes, dispatch and daily at 10:23 UTC.
+`trivy.yaml` keeps all vulnerability severities, unfixed findings and development
+dependencies visible without making findings a release gate. Scanner/vulnerability-database
+errors and missing manifest coverage fail the job. Reports and a summary are
+retained as CI artifacts for 30 days; extraction logs for 14 days.
+
+After setup and installing Trivy 0.76.2, run:
+
+```sh
+make dependency-images
+make security-scan REPORT_DIR=/tmp/new-dependency-scan
+```
+
+`TRIVY_BIN` selects the scanner; `TRIVY_CACHE_DIR` selects its database/analysis
+cache. Image exports need temporary disk space; set `TMPDIR` to a filesystem
+large enough for the uncompressed image when local `/tmp` is small. Use a new/empty output directory for each attempt. `security_scan.py` owns
+its JSON reports, `scan-index.json` and `summary.md`; failed attempts are retained.
+The scanner stages only declared requirements, without private inventories,
+secrets, database files or Ansible evaluation. The image list is generated from
+public defaults by `dependency_inventory.py`; scalar substitutions are supported,
+unresolved expressions fail, and no hosts are contacted.
+
+This covers repository-default images and Python packages, including optional
+components. It is not a deployed inventory or service acceptance: private image
+overrides, host OS packages, Galaxy collections and separately downloaded tools
+need their own operational/advisory coverage. The application repository scans its
+exact built image and supports a separately selected deployed digest. Keep actual
+deployment selections in private inputs; do not infer them from main or tags.
+
 ## Reproducibility work
 
 The [intervention audit](deployment-interventions.md) assigns the lab's manual

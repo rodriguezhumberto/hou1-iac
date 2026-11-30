@@ -13,6 +13,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Load reviewed CI dependency versions
+        run: python3 scripts/ci_dependencies.py >> "$GITHUB_ENV"
       - name: Install the native DNS test resolver
         run: |
           sudo apt-get update
@@ -23,36 +25,36 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for attempt in 1 2 3; do
-            if gh release download v1.2.1 --repo FiloSottile/age \
-              --pattern age-v1.2.1-linux-amd64.tar.gz --output "$RUNNER_TEMP/age.tar.gz" --clobber; then
+            if gh release download "$AGE_VERSION" --repo "$AGE_REPOSITORY" \
+              --pattern "age-$AGE_VERSION-linux-amd64.tar.gz" --output "$RUNNER_TEMP/age.tar.gz" --clobber; then
               break
             fi
             if [ "$attempt" -eq 3 ]; then exit 1; fi
             sleep 2
           done
-          echo '7df45a6cc87d4da11cc03a539a7470c15b1041ab2b396af088fe9990f7c79d50  '$RUNNER_TEMP'/age.tar.gz' \
+          printf '%s  %s\n' "$AGE_SHA256" "$RUNNER_TEMP/age.tar.gz" \
             | sha256sum --check --strict
           tar -xzf "$RUNNER_TEMP/age.tar.gz" -C "$RUNNER_TEMP" age/age age/age-keygen
           sudo install -m 0755 "$RUNNER_TEMP/age/age" "$RUNNER_TEMP/age/age-keygen" /usr/local/bin/
           for attempt in 1 2 3; do
-            if gh release download v3.11.0 --repo getsops/sops \
-              --pattern sops-v3.11.0.linux.amd64 --output "$RUNNER_TEMP/sops" --clobber; then
+            if gh release download "$SOPS_VERSION" --repo "$SOPS_REPOSITORY" \
+              --pattern "sops-$SOPS_VERSION.linux.amd64" --output "$RUNNER_TEMP/sops" --clobber; then
               break
             fi
             if [ "$attempt" -eq 3 ]; then exit 1; fi
             sleep 2
           done
-          echo '775f1384d55decfad228e7196a3f683791914f92a473f78fc47700531c29dfef  '$RUNNER_TEMP'/sops' \
+          printf '%s  %s\n' "$SOPS_SHA256" "$RUNNER_TEMP/sops" \
             | sha256sum --check --strict
           sudo install -m 0755 "$RUNNER_TEMP/sops" /usr/local/bin/sops
       - name: Prepare the current Nginx configuration parser
         run: |
-          docker pull nginx:1.30.7-alpine@sha256:caf4e1e032a20f9c3c5e28fc7f25ffd768ad8677b4975c54193075997b3a97e3
+          docker pull "$NGINX_IMAGE"
           cat > "$RUNNER_TEMP/nginx-validator" <<'EOF'
           #!/bin/sh
           # Nginx -t creates temp directories; keep them owned by the test runner.
           exec docker run --rm --user "$(id -u):$(id -g)" \
-            -v /tmp:/tmp --entrypoint nginx nginx:1.30.7-alpine@sha256:caf4e1e032a20f9c3c5e28fc7f25ffd768ad8677b4975c54193075997b3a97e3 -e stderr "$@"
+            -v /tmp:/tmp --entrypoint nginx "$NGINX_IMAGE" -e stderr "$@"
           EOF
           chmod +x "$RUNNER_TEMP/nginx-validator"
           echo "NGINX_BIN=$RUNNER_TEMP/nginx-validator" >> "$GITHUB_ENV"
@@ -65,7 +67,7 @@ jobs:
         with:
           node-version: '22'
       - name: Install the login browser checker
-        run: npm install --prefix "$RUNNER_TEMP/authentik-browser" --no-audit --no-fund playwright-core@1.64.1
+        run: npm install --prefix "$RUNNER_TEMP/authentik-browser" --no-audit --no-fund "playwright-core@$PLAYWRIGHT_VERSION"
       - name: Check branded login navigation and native fallbacks
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/authentik-browser/node_modules/playwright-core

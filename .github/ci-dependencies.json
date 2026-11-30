@@ -1,0 +1,20 @@
+{
+  "images": {
+    "nginx": "nginx:1.30.7-alpine@sha256:caf4e1e032a20f9c3c5e28fc7f25ffd768ad8677b4975c54193075997b3a97e3"
+  },
+  "downloads": {
+    "age": {
+      "repository": "FiloSottile/age",
+      "version": "v1.2.1",
+      "sha256": "7df45a6cc87d4da11cc03a539a7470c15b1041ab2b396af088fe9990f7c79d50"
+    },
+    "sops": {
+      "repository": "getsops/sops",
+      "version": "v3.11.0",
+      "sha256": "775f1384d55decfad228e7196a3f683791914f92a473f78fc47700531c29dfef"
+    }
+  },
+  "npm": {
+    "playwright-core": "1.64.1"
+  }
+}
