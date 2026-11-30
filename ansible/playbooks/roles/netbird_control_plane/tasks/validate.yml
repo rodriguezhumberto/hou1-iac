@@ -39,7 +39,7 @@
       - ([netbird_ingress_dynamic_range] | ansible.utils.ipaddr(netbird_ingress_subnet) | length) == 1
       - ([netbird_ingress_proxy_ip] | ansible.utils.ipaddr(netbird_ingress_dynamic_range) | length) == 0
       - netbird_server_image is match('^netbirdio/netbird-server:[0-9]+\.[0-9]+\.[0-9]+$')
-      - netbird_dashboard_image is match('^netbirdio/dashboard:v[0-9]+\.[0-9]+\.[0-9]+$')
+      - netbird_dashboard_image is match('^netbirdio/dashboard:v[0-9]+\.[0-9]+\.[0-9]+(@sha256:[a-f0-9]{64})?$')
     fail_msg: >-
       Set a distinct public NetBird domain, private ingress network and pinned
       images. Keep the encrypted control-plane backup and PAT available for recovery.

@@ -1,0 +1,32 @@
+---
+- name: Require an explicit project before retiring application monitoring
+  ansible.builtin.assert:
+    that:
+      - (cms_compose_config.stdout | from_json).name is match('^[a-z0-9][a-z0-9_-]*$')
+      - "'uptime-kuma' not in (cms_compose_config.stdout | from_json).services"
+    fail_msg: Select a release without Uptime Kuma before retiring its containers.
+
+- name: Find retired monitoring containers belonging to this application
+  ansible.builtin.command:
+    argv:
+      - docker
+      - ps
+      - -aq
+      - --filter
+      - "label=com.docker.compose.project={{ (cms_compose_config.stdout | from_json).name }}"
+      - --filter
+      - "label=com.docker.compose.project.working_dir={{ app_directory }}"
+      - --filter
+      - label=com.docker.compose.service=uptime-kuma
+  register: retired_monitoring_containers
+  changed_when: false
+
+- name: Stop retired application monitoring
+  ansible.builtin.command:
+    argv: [docker, stop, --time, '30', "{{ item }}"]
+  loop: "{{ retired_monitoring_containers.stdout_lines }}"
+
+- name: Remove retired monitoring containers while retaining their volumes
+  ansible.builtin.command:
+    argv: [docker, rm, "{{ item }}"]
+  loop: "{{ retired_monitoring_containers.stdout_lines }}"

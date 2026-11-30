@@ -11,9 +11,9 @@ set -Eeuo pipefail
 : "${AUTHENTIK_CLIENT_SECRET:?Set AUTHENTIK_CLIENT_SECRET to the test management client secret}"
 
 NETBIRD_SERVER_IMAGE="${NETBIRD_SERVER_IMAGE:-netbirdio/netbird-server:0.82.0}"
-NETBIRD_DASHBOARD_IMAGE="${NETBIRD_DASHBOARD_IMAGE:-netbirdio/dashboard:v2.96.0}"
+NETBIRD_DASHBOARD_IMAGE="${NETBIRD_DASHBOARD_IMAGE:-netbirdio/dashboard:v2.99.0@sha256:8005cb3bfbb1433de117af5070b27b175f10730f8acb548e398ab6d20cddf9f4}"
 [[ "$NETBIRD_SERVER_IMAGE" == netbirdio/netbird-server:0.82.0 ]] || { echo 'server image must remain 0.82.0' >&2; exit 2; }
-[[ "$NETBIRD_DASHBOARD_IMAGE" == netbirdio/dashboard:v2.96.0 ]] || { echo 'dashboard image must remain v2.96.0' >&2; exit 2; }
+[[ "$NETBIRD_DASHBOARD_IMAGE" == netbirdio/dashboard:v2.99.0@sha256:8005cb3bfbb1433de117af5070b27b175f10730f8acb548e398ab6d20cddf9f4 ]] || { echo 'dashboard image must remain the reviewed v2.99.0 digest' >&2; exit 2; }
 
 for command in curl jq openssl docker; do command -v "$command" >/dev/null || { echo "missing required command: $command" >&2; exit 2; }; done
 

@@ -30,7 +30,7 @@
   # Defer services that bind the NetBird IP until enrollment completes.
   ansible.builtin.command: >-
     /usr/local/libexec/hou1-compose-apply {{ app_directory | quote }}
-    {{ '--services astro-app uptime-kuma' if shared_ingress_independent | default(false) | bool and not (webstack_bootstrap_ingress_only | default(false) | bool) else '--validate-nginx' }}
+    {{ '--services astro-app' if shared_ingress_independent | default(false) | bool and not (webstack_bootstrap_ingress_only | default(false) | bool) else '--validate-nginx' }}
     {{ '--services nginx' if webstack_bootstrap_ingress_only | default(false) | bool else '' }}
   register: webstack_activation
   changed_when: (webstack_activation.stdout | from_json).changed
@@ -84,6 +84,12 @@
     group: root
     mode: '0644'
     content: '{{ application_image_verified | to_nice_json }}'
+
+- name: Retire project-scoped monitoring after successful application activation
+  ansible.builtin.import_tasks: retire-monitoring.yml
+  when:
+    - not (webstack_bootstrap_ingress_only | default(false) | bool)
+    - "'uptime-kuma' not in (cms_compose_config.stdout | from_json).services"
 
 - name: Configure boot recovery only after full application activation
   ansible.builtin.include_tasks: startup.yml

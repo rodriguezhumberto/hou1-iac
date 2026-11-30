@@ -39,7 +39,10 @@ class ControlPlaneTest(unittest.TestCase):
                 ({'netbird_ingress_dynamic_range': '172.30.81.0/30'}, False),
                 ({'netbird_groups': ['test-servers', 'test-servers']}, False),
                 ({'netbird_groups': ['All']}, False),
-                ({'netbird_server_image': 'netbirdio/netbird-server:latest'}, False)]:
+                ({'netbird_server_image': 'netbirdio/netbird-server:latest'}, False),
+                ({'netbird_dashboard_image': 'netbirdio/dashboard:v2.99.0'}, True),
+                ({'netbird_dashboard_image': 'netbirdio/dashboard:latest'}, False),
+                ({'netbird_dashboard_image': 'netbirdio/dashboard:v2.99.0@sha256:bad'}, False)]:
             plays.append(guard_play({**self.variables('/tmp/hou1-test'), **overrides},
                                     tasks, None if valid else 'Validate colocated control-plane settings'))
         result = run_plays(plays)

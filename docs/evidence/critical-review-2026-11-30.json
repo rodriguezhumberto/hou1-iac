@@ -1,0 +1,502 @@
+{
+  "date": "2026-11-30",
+  "architecture": "linux/amd64",
+  "scanner": "Trivy 0.76.2",
+  "suppressed_findings": false,
+  "deployed": false,
+  "source_baselines": {
+    "infrastructure": "9a2b92bb84cc9a9ca245efaf7c11fee9bcf1a488",
+    "application": "6b6bbdbb73aebc81fc4fc9c1a18592768c994ac4",
+    "application_image_source": "55fc17c45e8d6d833d0842884214b1d789c13006",
+    "monitoring": "3708451"
+  },
+  "evidence": {
+    "hou1-main": {
+      "scope": "public-repository-defaults",
+      "status": "complete",
+      "scanner": "Version: 0.76.2",
+      "scan_index_sha256": "505ac980beb7e92f4388e9273b27601bd5326d79fd0f19aca686dd9bbced525d",
+      "reports": [
+        {
+          "target": "filesystem",
+          "status": "complete",
+          "findings": {},
+          "report_sha256": "466379891d71dbe8fa3ee9d84915d68672cb70344c5b92a513970229fb69c583",
+          "image_id": null,
+          "repo_digests": []
+        },
+        {
+          "target": "certbot/dns-cloudflare:v5.10.0",
+          "status": "complete",
+          "findings": {
+            "HIGH": 5,
+            "LOW": 13,
+            "MEDIUM": 14
+          },
+          "report_sha256": "d9fe6bd5017d448e7f1312d3220a90925b0de45591b410061ae21a95648351ea",
+          "image_id": "sha256:ad327ade15cc68d96261381ef7693dc02938b8e0ff580a595653fd75c442679d",
+          "repo_digests": [
+            "certbot/dns-cloudflare@sha256:6d5e1e84f687ce81786c97cbeccb9dda94d86bbb29a81dbb85527bd68008d77d"
+          ]
+        },
+        {
+          "target": "ghcr.io/goauthentik/server:2025.10.4",
+          "status": "complete",
+          "findings": {
+            "CRITICAL": 26,
+            "HIGH": 468,
+            "LOW": 348,
+            "MEDIUM": 509,
+            "UNKNOWN": 31
+          },
+          "report_sha256": "cb7e93c97f2c2c28b720243d3431811fa18fcb6f765394bc1a56a6027a3fffc0",
+          "image_id": "sha256:abfcd6bd22b4433306c88db471970442e86833fa833f69f07845a9236012a319",
+          "repo_digests": [
+            "ghcr.io/goauthentik/server@sha256:4b4f9ae106dbda902b836aa7a79d2f456b8302f090b862f7ad1bf268402730b2"
+          ]
+        },
+        {
+          "target": "netbirdio/dashboard:v2.96.0",
+          "status": "complete",
+          "findings": {
+            "CRITICAL": 4,
+            "HIGH": 19,
+            "LOW": 7,
+            "MEDIUM": 23
+          },
+          "report_sha256": "8dc52e532dbb647ce4fe23daf5eafbd4d111dfe6ead245023c8ee53e8d7f75b4",
+          "image_id": "sha256:61294f5ff6207174bbe4f993d2887357593192ab06458dfdecea8fe7cf7469c7",
+          "repo_digests": [
+            "netbirdio/dashboard@sha256:340b13c00b84349572a2acc5605e907cb09250a9e6461c757097eabdb8e02f2c"
+          ]
+        },
+        {
+          "target": "netbirdio/netbird-server:0.82.0",
+          "status": "complete",
+          "findings": {
+            "HIGH": 12,
+            "LOW": 6,
+            "MEDIUM": 59,
+            "UNKNOWN": 1
+          },
+          "report_sha256": "e027476d15fb481a5779cd306f7252748df440426840c89c5be670cf388eaec0",
+          "image_id": "sha256:f8b1b2d6621e3adffd153ed151865c592d22cc3bd4f08069ce2346b0a38703a8",
+          "repo_digests": [
+            "netbirdio/netbird-server@sha256:7b5b53b2dc8bc25639f791cf72d47cf86911894ff3f8a97cb79bab9be958109c"
+          ]
+        },
+        {
+          "target": "nginx:1.31.10-alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae",
+          "status": "complete",
+          "findings": {
+            "HIGH": 6,
+            "LOW": 3,
+            "MEDIUM": 7
+          },
+          "report_sha256": "5cb1bf5165d0aca6f8ba4b279e4bdf6eecc932ac2a073aac3d8889180ea56a8e",
+          "image_id": "sha256:ad0c3809e9f90cc9fd46313d8580b6d41c776ffb54861dab70bc4737c839daa2",
+          "repo_digests": [
+            "nginx@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae"
+          ]
+        },
+        {
+          "target": "postgres:19.0-alpine",
+          "status": "complete",
+          "findings": {
+            "CRITICAL": 1,
+            "HIGH": 32,
+            "LOW": 6,
+            "MEDIUM": 34,
+            "UNKNOWN": 1
+          },
+          "report_sha256": "78d9a967943620b04e6086ac84d713240612c9bce7160a46cbd854b049fe51e6",
+          "image_id": "sha256:44b6eb1a664bf9336a59c321a0b5ab235e5f96f3e58c799d63aae67859bdafdd",
+          "repo_digests": [
+            "postgres@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f"
+          ]
+        }
+      ]
+    },
+    "hou1-final": {
+      "scope": "public-repository-defaults",
+      "status": "complete",
+      "scanner": "Version: 0.76.2",
+      "scan_index_sha256": "cde3fd597a0f0612168e0261acc2669be8db80c8a0a566dd8e6714b6bb3fd0a7",
+      "reports": [
+        {
+          "target": "filesystem",
+          "status": "complete",
+          "findings": {},
+          "report_sha256": "a496319b487978cd7bb2d0c3ec0c3392ff04f7f9c8071956a787da15cf1ade77",
+          "image_id": null,
+          "repo_digests": []
+        },
+        {
+          "target": "certbot/dns-cloudflare:v5.10.0",
+          "status": "complete",
+          "findings": {
+            "HIGH": 5,
+            "LOW": 13,
+            "MEDIUM": 14
+          },
+          "report_sha256": "7fbfd49c3bc18516394d0a72c20347967900dd63b032db4962c0e049ff8b6047",
+          "image_id": "sha256:ad327ade15cc68d96261381ef7693dc02938b8e0ff580a595653fd75c442679d",
+          "repo_digests": [
+            "certbot/dns-cloudflare@sha256:6d5e1e84f687ce81786c97cbeccb9dda94d86bbb29a81dbb85527bd68008d77d"
+          ]
+        },
+        {
+          "target": "ghcr.io/goauthentik/server:2025.10.4",
+          "status": "complete",
+          "findings": {
+            "CRITICAL": 26,
+            "HIGH": 468,
+            "LOW": 348,
+            "MEDIUM": 509,
+            "UNKNOWN": 31
+          },
+          "report_sha256": "6ae11b1252240e6410776cfb164b61db067c58cc4f19533074e52eb8bfbdafe4",
+          "image_id": "sha256:abfcd6bd22b4433306c88db471970442e86833fa833f69f07845a9236012a319",
+          "repo_digests": [
+            "ghcr.io/goauthentik/server@sha256:4b4f9ae106dbda902b836aa7a79d2f456b8302f090b862f7ad1bf268402730b2"
+          ]
+        },
+        {
+          "target": "netbirdio/dashboard:v2.99.0@sha256:8005cb3bfbb1433de117af5070b27b175f10730f8acb548e398ab6d20cddf9f4",
+          "status": "complete",
+          "findings": {
+            "HIGH": 6,
+            "LOW": 7,
+            "MEDIUM": 14
+          },
+          "report_sha256": "2b88fd61f83caf3df45cfc86c46915f9d3f019bfd748293631cc1aecfcf0e8af",
+          "image_id": "sha256:c20307dd611ba8e1cb9275a3191223bf8cc01fc2774eec2e8880a3c03df04103",
+          "repo_digests": [
+            "netbirdio/dashboard@sha256:8005cb3bfbb1433de117af5070b27b175f10730f8acb548e398ab6d20cddf9f4"
+          ]
+        },
+        {
+          "target": "netbirdio/netbird-server:0.82.0",
+          "status": "complete",
+          "findings": {
+            "HIGH": 12,
+            "LOW": 6,
+            "MEDIUM": 59,
+            "UNKNOWN": 1
+          },
+          "report_sha256": "f4754fd710dce6330f13f9dead616201d1accf632541955a38be19426cf9b275",
+          "image_id": "sha256:f8b1b2d6621e3adffd153ed151865c592d22cc3bd4f08069ce2346b0a38703a8",
+          "repo_digests": [
+            "netbirdio/netbird-server@sha256:7b5b53b2dc8bc25639f791cf72d47cf86911894ff3f8a97cb79bab9be958109c"
+          ]
+        },
+        {
+          "target": "nginx:1.31.10-alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae",
+          "status": "complete",
+          "findings": {
+            "HIGH": 6,
+            "LOW": 3,
+            "MEDIUM": 7
+          },
+          "report_sha256": "ccb3c048f90cae5ee61188874f794c1a8f42d19d3071640a913f726da081c85e",
+          "image_id": "sha256:ad0c3809e9f90cc9fd46313d8580b6d41c776ffb54861dab70bc4737c839daa2",
+          "repo_digests": [
+            "nginx@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae"
+          ]
+        },
+        {
+          "target": "postgres:19.0-alpine",
+          "status": "complete",
+          "findings": {
+            "CRITICAL": 1,
+            "HIGH": 32,
+            "LOW": 6,
+            "MEDIUM": 34,
+            "UNKNOWN": 1
+          },
+          "report_sha256": "576ed6fce914841eef2ffaa753f8e18f8936589f7a1ae4297fca457bcfce67f1",
+          "image_id": "sha256:44b6eb1a664bf9336a59c321a0b5ab235e5f96f3e58c799d63aae67859bdafdd",
+          "repo_digests": [
+            "postgres@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f"
+          ]
+        }
+      ]
+    },
+    "hou1-candidates": {
+      "scope": "explicit-images",
+      "status": "complete",
+      "scanner": "Version: 0.76.2",
+      "scan_index_sha256": "d69899ef8e087867a79035e4aacfc362b606dac4189215f0352ba87bc9d52168",
+      "reports": [
+        {
+          "target": "ghcr.io/goauthentik/server:2025.12.6",
+          "status": "complete",
+          "findings": {
+            "CRITICAL": 26,
+            "HIGH": 989,
+            "LOW": 1280,
+            "MEDIUM": 4627,
+            "UNKNOWN": 42
+          },
+          "report_sha256": "fa5a1dab2b9a5fae26b66edd3c97310e24dfcd7fbf7476f1c0cc7498b88a04dd",
+          "image_id": "sha256:bd9bd1c7ce7b923dcf49c16440e0af8d4bb20f47c27964d5b4fd3043033dbf05",
+          "repo_digests": [
+            "ghcr.io/goauthentik/server@sha256:d4c1750e26bb7faa4d09e23305d75b54957ce4b81cee8e3acf4cc4bb8635d705"
+          ]
+        },
+        {
+          "target": "ghcr.io/goauthentik/server:2026.8.7",
+          "status": "complete",
+          "findings": {
+            "CRITICAL": 1,
+            "HIGH": 62,
+            "LOW": 124,
+            "MEDIUM": 108,
+            "UNKNOWN": 21
+          },
+          "report_sha256": "c326ab0a24467c00739b53f75b2e142e194f62ce808bc07932bd41d080412d05",
+          "image_id": "sha256:402efb82b350a57dd7add3621ad5ce88e33e49099d8c922c80b0c62190c1fb9c",
+          "repo_digests": [
+            "ghcr.io/goauthentik/server@sha256:1675a017c46ba7f4f15333aeafeeb64538c581673bcbcd36af872cdf7de4e7f7"
+          ]
+        },
+        {
+          "target": "netbirdio/dashboard:v2.99.0",
+          "status": "complete",
+          "findings": {
+            "HIGH": 6,
+            "LOW": 7,
+            "MEDIUM": 14
+          },
+          "report_sha256": "854be699027df73b9bba2e3748d9ebb1f0ce752abff07b940031f438728f6140",
+          "image_id": "sha256:c20307dd611ba8e1cb9275a3191223bf8cc01fc2774eec2e8880a3c03df04103",
+          "repo_digests": [
+            "netbirdio/dashboard@sha256:8005cb3bfbb1433de117af5070b27b175f10730f8acb548e398ab6d20cddf9f4"
+          ]
+        }
+      ]
+    },
+    "app-image-main": {
+      "scope": "explicit-images",
+      "status": "complete",
+      "scanner": "Version: 0.76.2",
+      "scan_index_sha256": "25e19c7364f60d385860a817b6cd1cd8301c37553581d245c292a43ce44cc3ea",
+      "reports": [
+        {
+          "target": "sha256:a171b9e11001dc5f31890844c2953b7cd4826280abbd617e3ecb2f34c42fcb87",
+          "status": "complete",
+          "findings": {
+            "CRITICAL": 21,
+            "HIGH": 675,
+            "LOW": 1731,
+            "MEDIUM": 2375,
+            "UNKNOWN": 463
+          },
+          "report_sha256": "7b35bea1f88a805be9e29a5025e97f5e181c1965c3ade340d2af0cc7fb1e5917",
+          "image_id": "sha256:a171b9e11001dc5f31890844c2953b7cd4826280abbd617e3ecb2f34c42fcb87",
+          "repo_digests": [
+            "application-ci@sha256:a171b9e11001dc5f31890844c2953b7cd4826280abbd617e3ecb2f34c42fcb87"
+          ]
+        }
+      ]
+    },
+    "app-image-final": {
+      "scope": "explicit-images",
+      "status": "complete",
+      "scanner": "Version: 0.76.2",
+      "scan_index_sha256": "e2121d9e819f9cc00b40cd033dcd9a08918589ade2bd151ea15e49f39621a872",
+      "reports": [
+        {
+          "target": "application-critical-remediation:local",
+          "status": "complete",
+          "findings": {
+            "HIGH": 75,
+            "LOW": 173,
+            "MEDIUM": 135,
+            "UNKNOWN": 15
+          },
+          "report_sha256": "dfd7c50ec1b4570063c895394cc76ad528d40d13db12e13c5a1be0599e21b6a1",
+          "image_id": "sha256:415986c11447b1d676f69b1baa834bb138c9fb582bfc8d0ca5e7cdacd059d066",
+          "repo_digests": []
+        }
+      ]
+    },
+    "app-defaults-final": {
+      "scope": "public-repository-defaults",
+      "status": "complete",
+      "scanner": "Version: 0.76.2",
+      "scan_index_sha256": "c6b79ac352b09f13523a58ae481f30dda677d1993b37233e561bf5f5e41a789e",
+      "reports": [
+        {
+          "target": "filesystem",
+          "status": "complete",
+          "findings": {
+            "HIGH": 10,
+            "LOW": 1,
+            "MEDIUM": 7
+          },
+          "report_sha256": "332a46cf36e085afc4f13d63fd2698251da4d22dbe8d6fba960d957712e99017",
+          "image_id": null,
+          "repo_digests": []
+        },
+        {
+          "target": "nginx:1.30.7-alpine@sha256:caf4e1e032a20f9c3c5e28fc7f25ffd768ad8677b4975c54193075997b3a97e3",
+          "status": "complete",
+          "findings": {
+            "HIGH": 7,
+            "LOW": 7,
+            "MEDIUM": 14
+          },
+          "report_sha256": "37071b0a73c4f8bb0b4d346465fdb6203a975b0bb2683436a62aea84a5896469",
+          "image_id": "sha256:d5f49e5ab196322ceaca86fd802279f6ace122b19c43fa67d80b029f23936f53",
+          "repo_digests": [
+            "nginx@sha256:caf4e1e032a20f9c3c5e28fc7f25ffd768ad8677b4975c54193075997b3a97e3"
+          ]
+        },
+        {
+          "target": "nginx:stable-alpine",
+          "status": "complete",
+          "findings": {
+            "HIGH": 6,
+            "LOW": 3,
+            "MEDIUM": 7
+          },
+          "report_sha256": "5ceb5c5f52960ecf274f4a45879f009585922e40889e1fc27165fa2265db06e6",
+          "image_id": "sha256:0f08911480c0dd1430bf13985cd24b372c3d7e4a5e2e81856e8cfdc6f420a60f",
+          "repo_digests": [
+            "nginx@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3"
+          ]
+        },
+        {
+          "target": "node:24.22.3-trixie-slim@sha256:4d00acb4bcc42c454c4eb801526f7ad7f772ea3bd4fd168c5cc2e384abcbb9d4",
+          "status": "complete",
+          "findings": {
+            "HIGH": 57,
+            "LOW": 77,
+            "MEDIUM": 83,
+            "UNKNOWN": 15
+          },
+          "report_sha256": "cdbeef0cef2547409a51668fd7e50e8a34084172265ab775daeb6619bbbf233b",
+          "image_id": "sha256:4166461ed3baf198a60ea4b7b00f19dbad59ecbc31e9918f345083b51d3d9799",
+          "repo_digests": [
+            "node@sha256:4d00acb4bcc42c454c4eb801526f7ad7f772ea3bd4fd168c5cc2e384abcbb9d4"
+          ]
+        }
+      ]
+    },
+    "hou4-final": {
+      "scope": "public-repository-defaults",
+      "status": "complete",
+      "scanner": "Version: 0.76.2",
+      "scan_index_sha256": "0d7d1c89a4b08e2f638c676a93fa6c54b68ff895575811ca7cb6efcd9dc9f57a",
+      "reports": [
+        {
+          "target": "filesystem",
+          "status": "complete",
+          "findings": {},
+          "report_sha256": "4f7933ca979384201fb313d20182660690fdfbbc9c0d7c474ad0032cfdd2c116",
+          "image_id": null,
+          "repo_digests": []
+        },
+        {
+          "target": "grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101",
+          "status": "complete",
+          "findings": {
+            "HIGH": 15,
+            "LOW": 5,
+            "MEDIUM": 49,
+            "UNKNOWN": 4
+          },
+          "report_sha256": "e1ba67847fd45e61a885c9a4d96abf485e0e4a7fec6dba4c1d55b36552641f8e",
+          "image_id": "sha256:a9f7f54e0003e765d8f78f74681a6e37af63104e1c8d1b2e17a0ee72d5035238",
+          "repo_digests": [
+            "grafana/grafana@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101"
+          ]
+        },
+        {
+          "target": "nginx:1.31.10-alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae",
+          "status": "complete",
+          "findings": {
+            "HIGH": 6,
+            "LOW": 3,
+            "MEDIUM": 7
+          },
+          "report_sha256": "bf219b395b152bb7b420561538797eeb33b0772bb4ee323c5cd03bae09d07ef1",
+          "image_id": "sha256:ad0c3809e9f90cc9fd46313d8580b6d41c776ffb54861dab70bc4737c839daa2",
+          "repo_digests": [
+            "nginx@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae"
+          ]
+        },
+        {
+          "target": "prom/alertmanager:v0.35.1@sha256:4e3d029e69c7f61dd53a2b31a3dc427a2b81736cffca185c0854075e07969e36",
+          "status": "complete",
+          "findings": {
+            "HIGH": 2,
+            "MEDIUM": 2,
+            "UNKNOWN": 2
+          },
+          "report_sha256": "ec7f956cef80f633d97ea02d35f3d0cfd63f1c03a5744ac70e5fc544ce0f6d0e",
+          "image_id": "sha256:c14aca9b65c86309c47748a2f3645ec1379a50c91878963c90f62125376cb256",
+          "repo_digests": [
+            "prom/alertmanager@sha256:4e3d029e69c7f61dd53a2b31a3dc427a2b81736cffca185c0854075e07969e36"
+          ]
+        },
+        {
+          "target": "prom/blackbox-exporter:v0.29.1@sha256:ea1c7aa3ef3f307cd03e85f34abb604478ccb90b567fc690da0cd9776da76b13",
+          "status": "complete",
+          "findings": {
+            "HIGH": 1,
+            "MEDIUM": 2,
+            "UNKNOWN": 1
+          },
+          "report_sha256": "e62b3dcab47201b073b43e2c9d5b8c4a7e90c921dcfa3010b6e9d95eb86f4d27",
+          "image_id": "sha256:e6f02b1a6c427e2a771fb33b42cb167dde3e5e8b3625e55e55aa20aaa018946d",
+          "repo_digests": [
+            "prom/blackbox-exporter@sha256:ea1c7aa3ef3f307cd03e85f34abb604478ccb90b567fc690da0cd9776da76b13"
+          ]
+        },
+        {
+          "target": "prom/node-exporter:v1.13.1@sha256:7296504d4ada44b7d7ab4431e27e9f9900d8488f8d55842f4b12ae2704e16dfe",
+          "status": "complete",
+          "findings": {
+            "UNKNOWN": 1
+          },
+          "report_sha256": "39fe94599c852a2e8c2ef36f938704f57e64859ba7f4c52d5db75a3b9989e482",
+          "image_id": "sha256:03c2e491248dc920f130c074c75c2aa7509ec36b82012b61fcf7636d664fafc8",
+          "repo_digests": [
+            "prom/node-exporter@sha256:7296504d4ada44b7d7ab4431e27e9f9900d8488f8d55842f4b12ae2704e16dfe"
+          ]
+        },
+        {
+          "target": "prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06",
+          "status": "complete",
+          "findings": {
+            "HIGH": 2,
+            "MEDIUM": 4,
+            "UNKNOWN": 2
+          },
+          "report_sha256": "9518c55d39879c1f30693fd31726d7559ab160d7d24ed245f33c79c788cc42fc",
+          "image_id": "sha256:9bd9cbec4bd4f33bb6ccedf8c25a5132f8e7b2fb158c9a223a54485e4332e962",
+          "repo_digests": [
+            "prom/prometheus@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06"
+          ]
+        },
+        {
+          "target": "python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7",
+          "status": "complete",
+          "findings": {
+            "HIGH": 59,
+            "LOW": 82,
+            "MEDIUM": 81,
+            "UNKNOWN": 15
+          },
+          "report_sha256": "0044bd2e315105b1f7a9eed3654522a96836e9c28a33471783d37a2a31fb970b",
+          "image_id": "sha256:1027b00b5e347f838a953a6788820eaa24d51a61a13570020011bb85b86ae598",
+          "repo_digests": [
+            "python@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7"
+          ]
+        }
+      ]
+    }
+  }
+}

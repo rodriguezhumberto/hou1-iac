@@ -1,7 +1,7 @@
 # NetBird and Authentik compatibility
 
 The pinned components are `netbirdio/netbird-server:0.82.0` and
-`netbirdio/dashboard:v2.96.0`. NetBird's embedded Dex provider remains enabled
+the digest-pinned `netbirdio/dashboard:v2.99.0`. NetBird's embedded Dex provider remains enabled
 and issues dashboard/API tokens at `https://<netbird-host>/oauth2`.
 
 Authentik is an external identity provider registered through
@@ -10,6 +10,11 @@ the supported combined-server configuration. The [legacy cutover helper](archive
 conflicts with this contract.
 
 ## Validation
+
+The dashboard security update passes isolated startup, native Nginx configuration
+and runtime OIDC-input substitution tests. It has no critical findings in the
+recorded Trivy scan. This does not replace the full login/peer rehearsal below;
+historical acceptance for the older dashboard applies only to that older pair.
 
 The [isolated compatibility probe](probes/netbird-oidc-spike.md) covers pinned
 images, discovery/JWKS, PKCE initiation and API access. Full validation also

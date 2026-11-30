@@ -336,6 +336,27 @@ class HostRecoveryPreparationTest(unittest.TestCase):
                 prepare.prepare(cfg, payload, bundle, images, root / 'escaped')
             self.assertFalse((root / 'escaped').exists())
 
+    def test_saved_stack_without_retired_monitoring_and_unknown_services(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            cfg, payload, bundle, images = self.fixture(root)
+            saved = payload / 'app-config/docker-compose.yml'
+            app = yaml.safe_load(saved.read_text())
+            del app['services']['uptime-kuma']
+            app['volumes'] = {'uptime-kuma-data': {}}
+            saved.write_text(yaml.safe_dump(app))
+            output = root / 'without-monitoring'
+            self.assertTrue(prepare.prepare(cfg, payload, bundle, images, output)['prepared'])
+            rendered = json.loads((output / 'app.compose.json').read_text())
+            self.assertEqual(set(rendered['services']), {'astro-app', 'nginx'})
+            self.assertIn('uptime-kuma-data', rendered['volumes'])
+            app['services']['unexpected'] = {'image': 'fixture'}
+            saved.write_text(yaml.safe_dump(app))
+            rejected = root / 'unexpected'
+            with self.assertRaises(ValueError):
+                prepare.prepare(cfg, payload, bundle, images, rejected)
+            self.assertFalse(rejected.exists())
+
     def test_recovery_of_a_restored_netbird_requires_the_exact_locked_digest(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
