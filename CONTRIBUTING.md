@@ -31,6 +31,48 @@ Use the Makefile targets for repository validation:
 - `make lint`: Run the configured static checks.
 - `make test-shard SHARD=1 SHARDS=4`: Reproduce one CI test shard locally.
 
+### Writing tests
+
+Add Python tests in `tests/test_<area>.py` using `unittest.TestCase` and
+`test_` methods. Discovery includes new modules automatically; do not add a
+module list or shard assignment to the workflow. Keep each module focused on a
+coherent behavior. CI assigns whole modules to runners, so a large module can
+eventually limit parallelism; split independent areas when that becomes useful.
+
+Every runner imports the full suite before selecting its shard. Keep imports
+free of process launches, network requests and resource creation. Create fixtures
+inside tests or setup methods, and keep tests independent of module execution
+order and files left by earlier runs. Restore patches and environment changes.
+Use temporary directories, unique Compose project names and dynamically allocated
+local ports; register cleanup with `addCleanup`, context managers or `finally`,
+including cleanup after failed assertions.
+
+Exercise maintained code and real task/template sources with disposable inputs.
+Assert outputs, state changes and the absence of side effects on rejection;
+include relevant retry, idempotence and removal cases. Replace privileged or
+remote effects at the fixture boundary. Ordinary tests must not use private
+controller configuration, deployment credentials or managed hosts.
+
+Reuse [the Ansible helpers](tests/helpers.py) (`run_play`, `run_plays`,
+`guard_play`) and [Compose fixture adapters](tests/compose_fixtures.py) where
+applicable. Batch independent, stateless guard scenarios into one Ansible run
+with `guard_play` and `run_plays`, as in
+[the scheduler tests](tests/test_controller_tls_schedule.py), to avoid repeated
+process startup. A rejection must identify the intended guard; an unrelated
+Ansible error is not a pass. Preserve the order and assertions in stateful
+recovery, interruption and resume scenarios.
+
+Run a focused module while developing, then the relevant broader checks:
+
+```bash
+make test TEST_ARGS='discover -s tests -p test_controller_tls_schedule.py -v'
+```
+
+Declare new native or browser prerequisites in CI setup and document how to
+provide them locally. Keep missing-tool skips explicit; a skip does not validate
+the behavior. Browser contracts run in the static job; live deployment and
+migration rehearsals retain their separate, explicit entry points.
+
 ### CI parallelism and caches
 
 CI runs syntax, lint and the login browser check alongside four test jobs, each
@@ -49,6 +91,15 @@ the workload changes substantially. To inspect a shard without executing it:
 ```bash
 .venv/bin/python scripts/validate.py test-shard --shard 1 --shards 4 --list
 ```
+
+To rebalance, use successful GitHub shard logs from comparable runners. Update
+`module_seconds` in `.github/test-durations.json` with positive elapsed-second
+estimates keyed by Python module name, and set `source` to the measured run URL.
+The `Module timings (seconds)` log line sums individual test times; account for
+expensive class/module setup separately because it is outside that timer. Keep
+estimates based on CI rather than controller-machine speed. Inspect all four
+assignments after changing weights; assignment changes must not drop tests or
+split stateful scenarios. Timing weights affect scheduling, not test coverage.
 
 CI caches Python package downloads, then installs the pinned tools into a fresh
 virtual environment. Ansible collections use an exact cache key containing the
