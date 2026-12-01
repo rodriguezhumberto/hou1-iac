@@ -5,14 +5,44 @@ on:
     branches: [main]
 permissions:
   contents: read
+# New PR commits replace obsolete work; main runs retain their own receipts.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
-  validate:
+  static:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+      - uses: ./.github/actions/validation-tools
+      - name: Check source syntax and lint
+        run: make syntax lint
+      - name: Load reviewed CI dependency versions
+        run: python3 scripts/ci_dependencies.py >> "$GITHUB_ENV"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
-          python-version: '3.12'
+          node-version: '26'
+      - name: Install the login browser checker
+        run: npm install --prefix "$RUNNER_TEMP/authentik-browser" --no-audit --no-fund "playwright-core@$PLAYWRIGHT_VERSION"
+      - name: Check branded login navigation and native fallbacks
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/authentik-browser/node_modules/playwright-core
+        run: |
+          export CHROMIUM_BIN="$(command -v google-chrome || command -v chromium)"
+          node tests/authentik_login_browser.cjs
+
+  tests:
+    name: tests (${{ matrix.shard }}/4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/validation-tools
       - name: Load reviewed CI dependency versions
         run: python3 scripts/ci_dependencies.py >> "$GITHUB_ENV"
       - name: Install the native DNS test resolver
@@ -59,20 +89,22 @@ jobs:
           chmod +x "$RUNNER_TEMP/nginx-validator"
           echo "NGINX_BIN=$RUNNER_TEMP/nginx-validator" >> "$GITHUB_ENV"
       - run: docker compose version
-      - name: Install pinned validation dependencies
-        run: |
-          make setup
-          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with:
-          node-version: '26'
-      - name: Install the login browser checker
-        run: npm install --prefix "$RUNNER_TEMP/authentik-browser" --no-audit --no-fund "playwright-core@$PLAYWRIGHT_VERSION"
-      - name: Check branded login navigation and native fallbacks
+      - name: Run balanced test shard
         env:
-          PLAYWRIGHT_MODULE: ${{ runner.temp }}/authentik-browser/node_modules/playwright-core
+          SHARD: ${{ matrix.shard }}
+        run: make test-shard SHARD="$SHARD" SHARDS=4
+
+  # Preserve the required check name and fail closed on skipped/cancelled jobs.
+  validate:
+    if: always()
+    needs: [static, tests]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require all validation jobs to pass
+        env:
+          STATIC_RESULT: ${{ needs.static.result }}
+          TEST_RESULT: ${{ needs.tests.result }}
         run: |
-          export CHROMIUM_BIN="$(command -v google-chrome || command -v chromium)"
-          node tests/authentik_login_browser.cjs
-      - name: Run local syntax, lint and offline tests
-        run: make check
+          test "$STATIC_RESULT" = success
+          test "$TEST_RESULT" = success

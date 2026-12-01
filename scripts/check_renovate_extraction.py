@@ -80,7 +80,8 @@ def expected(root=ROOT):
             records.add(key('ansible/inventory/group_vars/all/vars.yml', 'github-releases', 'netbirdio/netbird', value))
         else:
             records.add(key(dep['source'], 'docker', name, value, digest if separator else None))
-    for path in (root / '.github/workflows').glob('*.yml'):
+    action_files = (root / '.github/actions').rglob('action.y*ml')
+    for path in [*(root / '.github/workflows').glob('*.yml'), *action_files]:
         source, text = str(path.relative_to(root)), path.read_text()
         for name, ref in re.findall(r'uses:\s*([\w/-]+)@([\w.-]+)', text):
             if re.fullmatch('[a-f0-9]{40}', ref):
