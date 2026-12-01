@@ -39,7 +39,7 @@ class CiDependenciesTest(unittest.TestCase):
 
     def test_release_checksums_guard_both_installations(self):
         workflow = yaml.safe_load((ROOT / '.github/workflows/validate.yml').read_text())
-        step = next(step for step in workflow['jobs']['validate']['steps']
+        step = next(step for step in workflow['jobs']['tests']['steps']
                     if step.get('name') == 'Install SOPS/age test tools')
         for damaged in [None, 'age', 'sops']:
             with self.subTest(damaged=damaged), tempfile.TemporaryDirectory() as directory:

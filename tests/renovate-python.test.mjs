@@ -19,6 +19,11 @@ const { filterVersions } = await import(pathToFileURL(join(renovateRoot, 'dist/w
 const { api: npmVersioning } = await import(pathToFileURL(join(renovateRoot, 'dist/modules/versioning/npm/index.js')));
 const { parse } = createRequire(join(renovateRoot, 'package.json'))('yaml');
 const config = JSON.parse(readFileSync(new URL('../renovate.json', import.meta.url), 'utf8'));
+const ciFiles = [
+  '.github/workflows/dependencies.yml',
+  '.github/workflows/validate.yml',
+  '.github/actions/validation-tools/action.yml',
+];
 
 function effective(manager, packageFile, depName, datasource = 'pypi') {
   return applyPackageRules({ ...config, manager, packageFile, depName, packageName: depName, datasource });
@@ -50,12 +55,14 @@ test('tooling releases use the same filter, while missing Python metadata still 
 test('the Python baseline agrees with all CI interpreter declarations', async () => {
   const dependency = await effective('pip_requirements', 'requirements-dev.txt', 'ansible-core');
   const interpreters = [];
-  for (const filename of ['dependencies.yml', 'validate.yml']) {
-    const workflow = parse(readFileSync(new URL(`../.github/workflows/${filename}`, import.meta.url), 'utf8'));
-    for (const job of Object.values(workflow.jobs)) {
-      for (const step of job.steps ?? []) {
-        if (step.uses?.startsWith('actions/setup-python@')) interpreters.push(step.with['python-version']);
-      }
+  for (const packageFile of ciFiles) {
+    const document = parse(readFileSync(new URL(`../${packageFile}`, import.meta.url), 'utf8'));
+    const steps = [
+      ...Object.values(document.jobs ?? {}).flatMap(job => job.steps ?? []),
+      ...(document.runs?.steps ?? []),
+    ];
+    for (const step of steps) {
+      if (step.uses?.startsWith('actions/setup-python@')) interpreters.push(step.with['python-version']);
     }
   }
   assert.ok(interpreters.length > 0);
@@ -65,11 +72,10 @@ test('the Python baseline agrees with all CI interpreter declarations', async ()
 test('native CI Python extraction permits baseline patches and excludes newer interpreter minors', async () => {
   const baseline = (await effective('pip_requirements', 'requirements-dev.txt', 'ansible-core')).constraints.python;
   let interpreters = 0;
-  for (const filename of ['dependencies.yml', 'validate.yml']) {
-    const packageFile = `.github/workflows/${filename}`;
+  for (const packageFile of ciFiles) {
     const content = readFileSync(new URL(`../${packageFile}`, import.meta.url), 'utf8');
     const extracted = await extractPackageFile(content, packageFile, {});
-    for (const dependency of extracted.deps.filter(dep => dep.packageName === 'actions/python-versions')) {
+    for (const dependency of (extracted?.deps ?? []).filter(dep => dep.packageName === 'actions/python-versions')) {
       interpreters++;
       const rules = await applyPackageRules({ ...config, ...dependency, manager: 'github-actions', packageFile });
       assert.equal(dependency.currentValue, baseline);
