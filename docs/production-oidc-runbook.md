@@ -43,7 +43,7 @@ HOU4_REF=<40 lowercase hex monitoring commit SHA>
 APP_IMAGE=<private GHCR repository@sha256:digest>
 PREVIOUS_STAFF_REF=<previous validated application commit>
 PREVIOUS_APP_IMAGE=<previous retained GHCR digest>
-NETBIRD_REF=<official 0.82.0 image digest and configuration revision>
+NETBIRD_REF=<official 0.84.0 image digest and configuration revision>
 TEST_REHEARSAL=<reviewed evidence path and SHA256>
 OIDC_TESTS=<reviewed security evidence path and SHA256>
 BACKUP_ID=<production manifest.id>
@@ -168,7 +168,7 @@ in later deployments to avoid recreating legacy backup cron jobs.
 
 Do not run the legacy `netbird-authentik-cutover.yml` as a routine production step:
 its direct-issuer template conflicts with the supported external-provider contract.
-See [the discrepancy](archive/netbird-authentik-cutover.md). NetBird stays pinned at 0.82.0.
+See [the discrepancy](archive/netbird-authentik-cutover.md). NetBird stays pinned at 0.84.0.
 
 Stop on a failed prerequisite; preserve the first error and protected logs.
 Record explicitly authorized troubleshooting separately. Do not erase failure

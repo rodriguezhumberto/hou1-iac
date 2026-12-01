@@ -145,7 +145,7 @@ class BindingTests(unittest.TestCase):
                 api.assert_not_called()
 
     def test_static_release_checks_survive_outage_but_refuse_mismatch(self):
-        state = {'staff_environment': 'test', 'netbird_image': 'netbirdio/netbird-server:0.82.0'}
+        state = {'staff_environment': 'test', 'netbird_image': 'netbirdio/netbird-server:0.84.0'}
 
         def inspect(command):
             self.assertEqual(command[:2], ['docker', 'inspect'])
@@ -158,6 +158,8 @@ class BindingTests(unittest.TestCase):
             return [{'Config': {'Image': image}}]
 
         with patch.object(worker, 'run', side_effect=inspect):
+            self.assertTrue(worker.capabilities(REMOTE_CONFIG)['persistent_subject_blocking'])
+            state['netbird_image'] = 'netbirdio/netbird-server:0.82.0'
             self.assertTrue(worker.capabilities(REMOTE_CONFIG)['persistent_subject_blocking'])
             state['netbird_image'] = 'netbirdio/netbird-server:untested'
             with self.assertRaisesRegex(worker.Failure, 'untested_netbird_release'):
@@ -190,6 +192,9 @@ class BindingTests(unittest.TestCase):
                     with self.assertRaisesRegex(worker.Failure, error):
                         worker.capabilities(config)
                     images[service] = LOCKED_IMAGES[service]
+            images['netbird-server'] = 'netbirdio/netbird-server:0.82.0'
+            with self.assertRaisesRegex(worker.Failure, 'untested_netbird_release'):
+                worker.capabilities(config)
 
     def test_release_approval_validated_on_controller_and_worker(self):
         approved = {**CONFIG, 'release_images': LOCKED_IMAGES}

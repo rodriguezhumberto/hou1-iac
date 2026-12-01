@@ -357,6 +357,20 @@ class HostRecoveryPreparationTest(unittest.TestCase):
                 prepare.prepare(cfg, payload, bundle, images, rejected)
             self.assertFalse(rejected.exists())
 
+    def test_current_netbird_release_is_accepted_without_changing_saved_images(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            cfg, payload, bundle, images = self.fixture(root)
+            saved = payload / 'netbird-files/compose.yaml'
+            vpn = yaml.safe_load(saved.read_text())
+            vpn['services']['netbird-server']['image'] = 'netbirdio/netbird-server:0.84.0'
+            saved.write_text(yaml.safe_dump(vpn))
+            output = root / 'current'
+            self.assertTrue(prepare.prepare(cfg, payload, bundle, images, output)['prepared'])
+            self.assertEqual(json.loads((output / 'netbird.compose.json').read_text())[
+                'services']['netbird-server']['image'], json.loads(images.read_text())['netbird-server'])
+            self.assertEqual(yaml.safe_load(saved.read_text()), vpn)
+
     def test_recovery_of_a_restored_netbird_requires_the_exact_locked_digest(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -628,6 +642,38 @@ class HostRecoveryRuntimeTest(unittest.TestCase):
                 with self.assertRaises(sqlite3.OperationalError):
                     restore.reset_peer_connections(Path(temp) / 'missing.db')
                 self.assertFalse((Path(temp) / 'missing.db').exists())
+
+    def test_current_peer_connection_holders_are_released_offline_and_idempotently(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / 'store.db'
+            with sqlite3.connect(path) as db:
+                db.executescript("""CREATE TABLE peers (id TEXT, key TEXT, peer_status_connected INTEGER,
+                    peer_status_login_expired INTEGER);
+                    INSERT INTO peers VALUES ('lost', 'key-a', 1, 1), ('retained', 'key-b', 0, 0);
+                    CREATE TABLE peer_connections (peer_id TEXT PRIMARY KEY, account_id TEXT NOT NULL,
+                        instance_id TEXT, session_started_at INTEGER NOT NULL DEFAULT 0, last_seen TEXT);
+                    INSERT INTO peer_connections VALUES ('lost', 'account', 'saved-instance', 42, '2026-11-09'),
+                        ('retained', 'account', 'saved-instance', 93, '2026-11-08'),
+                        ('offline', 'account', NULL, 16, '2026-11-07');
+                    CREATE TABLE group_peers (group_id TEXT, peer_id TEXT);
+                    INSERT INTO group_peers VALUES ('admins', 'retained');""")
+            with patch.object(restore, 'run', return_value=b'live-server'):
+                with self.assertRaisesRegex(ValueError, 'Stop restored NetBird'):
+                    restore.reset_peer_connections(path)
+            with sqlite3.connect(path) as db:
+                self.assertEqual(db.execute('SELECT count(*) FROM peer_connections '
+                                            'WHERE instance_id IS NOT NULL').fetchone(), (2,))
+            with patch.object(restore, 'run', return_value=b''):
+                self.assertEqual(restore.reset_peer_connections(path), 2)
+                self.assertEqual(restore.reset_peer_connections(path), 0)
+            with sqlite3.connect(path) as db:
+                self.assertEqual(db.execute('SELECT * FROM peers ORDER BY id').fetchall(),
+                    [('lost', 'key-a', 0, 1), ('retained', 'key-b', 0, 0)])
+                self.assertEqual(db.execute('SELECT * FROM peer_connections ORDER BY peer_id').fetchall(), [
+                    ('lost', 'account', None, 43, '2026-11-09'),
+                    ('offline', 'account', None, 16, '2026-11-07'),
+                    ('retained', 'account', None, 94, '2026-11-08')])
+                self.assertEqual(db.execute('SELECT * FROM group_peers').fetchall(), [('admins', 'retained')])
 
     def test_live_writers_refused_and_real_sqlite_sessions_revoked(self):
         with tempfile.TemporaryDirectory() as temp:

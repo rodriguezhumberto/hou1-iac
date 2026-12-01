@@ -28,7 +28,7 @@ The default run does not change remote provider configuration. It checks exact
 image tags, discovery/JWKS, PKCE authorization initiation and PAT API access;
 it does not complete an authenticated browser exchange. `SPIKE_APPLY_IDP=1`
 adds a provider create/delete round trip. After failure, inspect for the created
-`spike-authentik-0-82-0` provider and remove only that test object.
+`spike-authentik-0-84-0` provider and remove only that test object.
 
 `grpcurl` and `websocat` enable optional probes. The script uses insecure TLS for
 those probes; its WebSocket result records an attempted connection and ignores

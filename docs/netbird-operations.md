@@ -1,7 +1,7 @@
 # NetBird operations
 
 Use the private production inventory and pinned SSH keys described in the
-[production runbook](production-oidc-runbook.md). NetBird remains at 0.82.0.
+[production runbook](production-oidc-runbook.md). NetBird is pinned to 0.84.0.
 Management actions require an authorized NetBird owner/administrator account.
 
 ## Users, groups and devices

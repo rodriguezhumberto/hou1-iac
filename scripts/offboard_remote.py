@@ -23,7 +23,7 @@ AUDIT_BASE = Path('/var/lib/hou1-operations')
 AUDIT_OWNER = 0
 REASONS = {'departure', 'role-removal', 'security-incident', 'test-drill'}
 RELEASE_IMAGES = {'authentik-server': 'ghcr.io/goauthentik/server:2026.8.7@sha256:1675a017c46ba7f4f15333aeafeeb64538c581673bcbcd36af872cdf7de4e7f7',
-                  'netbird-server': 'netbirdio/netbird-server:0.82.0'}
+                  'netbird-server': 'netbirdio/netbird-server:0.84.0'}
 
 
 class Failure(Exception):
@@ -120,7 +120,8 @@ def capabilities(c, live=False):
     require(image == images['authentik-server'], 'untested_authentik_release')
     suffix = 'test' if c['environment'] == 'test' else 'prod'
     image = run(['docker', 'inspect', 'hou1-netbird-' + suffix + '-netbird-server-1'])[0]['Config']['Image']
-    require(image == images['netbird-server'], 'untested_netbird_release')
+    require(image == images['netbird-server'] or ('release_images' not in c and
+            image == 'netbirdio/netbird-server:0.82.0'), 'untested_netbird_release')
     return {'schema': 1, 'persistent_subject_blocking': True}
 
 

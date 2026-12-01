@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Reproducible NetBird 0.82.0/AuthentiK compatibility spike.
+# Reproducible NetBird 0.84.0/AuthentiK compatibility spike.
 # This script intentionally tests Authentik as an external provider configured
 # through NetBird's API. The combined server's embedded IdP remains enabled.
 set -Eeuo pipefail
@@ -10,10 +10,10 @@ set -Eeuo pipefail
 : "${AUTHENTIK_CLIENT_ID:?Set AUTHENTIK_CLIENT_ID to the test management client ID}"
 : "${AUTHENTIK_CLIENT_SECRET:?Set AUTHENTIK_CLIENT_SECRET to the test management client secret}"
 
-NETBIRD_SERVER_IMAGE="${NETBIRD_SERVER_IMAGE:-netbirdio/netbird-server:0.82.0}"
-NETBIRD_DASHBOARD_IMAGE="${NETBIRD_DASHBOARD_IMAGE:-netbirdio/dashboard:v2.99.0@sha256:8005cb3bfbb1433de117af5070b27b175f10730f8acb548e398ab6d20cddf9f4}"
-[[ "$NETBIRD_SERVER_IMAGE" == netbirdio/netbird-server:0.82.0 ]] || { echo 'server image must remain 0.82.0' >&2; exit 2; }
-[[ "$NETBIRD_DASHBOARD_IMAGE" == netbirdio/dashboard:v2.99.0@sha256:8005cb3bfbb1433de117af5070b27b175f10730f8acb548e398ab6d20cddf9f4 ]] || { echo 'dashboard image must remain the reviewed v2.99.0 digest' >&2; exit 2; }
+NETBIRD_SERVER_IMAGE="${NETBIRD_SERVER_IMAGE:-netbirdio/netbird-server:0.84.0}"
+NETBIRD_DASHBOARD_IMAGE="${NETBIRD_DASHBOARD_IMAGE:-netbirdio/dashboard:v2.100.0@sha256:0b06599c1ce9b91448faf3fae682fe66603c67034b2bd093dc66165283d031cd}"
+[[ "$NETBIRD_SERVER_IMAGE" == netbirdio/netbird-server:0.84.0 ]] || { echo 'server image must remain 0.84.0' >&2; exit 2; }
+[[ "$NETBIRD_DASHBOARD_IMAGE" == netbirdio/dashboard:v2.100.0@sha256:0b06599c1ce9b91448faf3fae682fe66603c67034b2bd093dc66165283d031cd ]] || { echo 'dashboard image must remain the reviewed v2.100.0 digest' >&2; exit 2; }
 
 for command in curl jq openssl docker; do command -v "$command" >/dev/null || { echo "missing required command: $command" >&2; exit 2; }; done
 
@@ -107,17 +107,17 @@ status_ok "$api_code" || { echo "NetBird API health probe returned HTTP $api_cod
 check 'NetBird management API is reachable with the test PAT'
 
 # Creating and deleting a provider is opt-in to keep the default probe read-only.
-# On the isolated test environment this exercises the exact 0.82.0 provider API.
+# On the isolated test environment this exercises the exact 0.84.0 provider API.
 if [[ "${SPIKE_APPLY_IDP:-0}" == 1 ]]; then
   payload=$(jq -nc --arg issuer "$issuer" --arg client "$AUTHENTIK_CLIENT_ID" --arg secret "$AUTHENTIK_CLIENT_SECRET" \
-    '{type:"authentik",name:"spike-authentik-0-82-0",issuer:$issuer,client_id:$client,client_secret:$secret}')
+    '{type:"authentik",name:"spike-authentik-0-84-0",issuer:$issuer,client_id:$client,client_secret:$secret}')
   response=$(curl --fail --silent --show-error --max-time 20 -X POST \
     -H "Authorization: Token $NETBIRD_PAT" -H 'Content-Type: application/json' \
     --data "$payload" "${NETBIRD_URL%/}/api/identity-providers")
   id=$(jq -er '.id' <<<"$response")
   curl --fail --silent --show-error --max-time 20 -X DELETE \
     -H "Authorization: Token $NETBIRD_PAT" "${NETBIRD_URL%/}/api/identity-providers/$id" >/dev/null
-  check 'NetBird 0.82.0 Authentik provider create/delete API round trip'
+  check 'NetBird 0.84.0 Authentik provider create/delete API round trip'
 else
   skipped 'provider create/delete (set SPIKE_APPLY_IDP=1 on isolated test only)'
 fi
@@ -136,4 +136,4 @@ else
   skipped 'WebSocket probe (install websocat for the test environment)'
 fi
 
-printf 'RESULT NetBird 0.82.0 compatible for Authentik as an external provider; embedded IdP retained (passed=%d skipped=%d)\n' "$pass" "$skip"
+printf 'RESULT NetBird 0.84.0 compatible for Authentik as an external provider; embedded IdP retained (passed=%d skipped=%d)\n' "$pass" "$skip"
