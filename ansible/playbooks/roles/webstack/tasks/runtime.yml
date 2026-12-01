@@ -17,6 +17,27 @@
   ansible.builtin.template:
     src: app.env.j2
     dest: "{{ app_directory }}/.env"
+    owner: root
+    group: root
     mode: '0600'
   no_log: true
   when: not (webstack_preserve_runtime_environment | default(false) | bool)
+
+- name: Render the application-only care environment
+  ansible.builtin.template:
+    src: care.env.j2
+    dest: '{{ app_directory }}/.care.env'
+    owner: root
+    group: root
+    mode: '0600'
+  no_log: true
+  when: care_enabled | bool
+
+- name: Remove the care environment when disabled
+  ansible.builtin.file:
+    path: '{{ app_directory }}/.care.env'
+    state: absent
+  when:
+    - not care_enabled | bool
+    - not (webstack_preserve_runtime_environment | default(false) | bool)
+    - not (webstack_bootstrap_ingress_only | default(false) | bool)

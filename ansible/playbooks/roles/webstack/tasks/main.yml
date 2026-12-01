@@ -1,4 +1,7 @@
 ---
+- name: Validate private care inputs before modifying the deployment
+  ansible.builtin.import_tasks: care.yml
+
 - name: Verify and configure the selected application
   ansible.builtin.import_tasks: application.yml
 

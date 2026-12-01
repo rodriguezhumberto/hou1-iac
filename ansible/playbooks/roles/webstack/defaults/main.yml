@@ -10,3 +10,11 @@ cms_backup_retention_days: 30
 cms_backup_schedule_minute: "25"
 cms_backup_schedule_hour: "2"
 cms_upload_max_bytes: 10485760
+
+# Private care is opt-in. Credentials are decrypted only on the controller.
+care_enabled: false
+care_secret_source: ''
+care_controller_age_key_file: ''
+care_data_key_id: v1
+care_time_zone: America/Chicago
+care_public_availability: false

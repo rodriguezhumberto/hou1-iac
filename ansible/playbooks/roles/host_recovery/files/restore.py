@@ -209,7 +209,15 @@ def install(cfg):
             command += ['--build-arg', key]
         run(*command, str(APP), env={**os.environ, **{key: env.get(key, '') for key in keys}}, timeout=1200)
     # Runtime secret files never enter the application build context.
-    for name in ['.env']:
+    environments = ['.env']
+    care_env = payload / 'app-config/.care.env'
+    if care_env.is_symlink():
+        raise ValueError('Care environment must be a private regular file')
+    if care_env.exists():
+        if not care_env.is_file() or care_env.stat().st_mode & 0o077:
+            raise ValueError('Care environment must be a private regular file')
+        environments.append('.care.env')
+    for name in environments:
         shutil.copyfile(payload / 'app-config' / name, APP / name)
         (APP / name).chmod(0o600)
     override = ROOT / 'app.override.json'

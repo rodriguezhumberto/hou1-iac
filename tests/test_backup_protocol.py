@@ -41,6 +41,10 @@ class BackupProtocolTest(unittest.TestCase):
             receipt = dict(schema=1, image='ghcr.io/rodriguezhumberto/pearland-paws/app@sha256:' + 'b' * 64,
                            revision=revision, platform='linux/amd64', image_id='sha256:' + 'c' * 64)
             (Path(config['app']['root']) / 'application-image.json').write_text(json.dumps(receipt))
+            care_env = Path(config['app']['root']) / '.care.env'
+            care_env.write_text('CARE_DATA_KEY_ID=fixture\n')
+            care_env.chmod(0o600)
+
             def command(argv, output=None, timeout=300):
                 if '--format' in argv: return writer_status()
                 if 'ps' in argv: return b'authentik-server\nauthentik-worker\nastro-app\nnetbird-server\n'
@@ -57,6 +61,8 @@ class BackupProtocolTest(unittest.TestCase):
             recovery.verify(archive, manifest, key, output, 'test')
             self.assertEqual(json.loads((output / 'recovery.json').read_text())['application_image'], receipt)
             self.assertEqual(json.loads((output / 'app-config/application-image.json').read_text()), receipt)
+            self.assertEqual((output / 'app-config/.care.env').read_text(), care_env.read_text())
+
 
     def fixture(self,root):
         app,auth,data,netbird=[root/p for p in ['app','auth','authdata','netbird']]

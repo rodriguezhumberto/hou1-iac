@@ -158,6 +158,12 @@ def snapshot(config, work):
         files = ['.env', 'docker-compose.yml', 'docker-compose.override.yml', 'certbot/conf']
         if application_image is not None:
             files.append('application-image.json')
+        care_env = Path(app['root']) / '.care.env'
+        if os.path.lexists(care_env):
+            info = care_env.lstat()
+            if not stat.S_ISREG(info.st_mode) or info.st_mode & 0o077:
+                raise ValueError('Care environment must be a private regular file')
+            files.append('.care.env')
         archive_tree(work / 'app-config.tar.gz', app['root'], files)
     # Copy while stopped, then compress after restart. Integrated relays also stop
     # with this container, so preparation runs locally, independently of SSH.
