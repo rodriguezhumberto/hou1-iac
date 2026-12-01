@@ -120,7 +120,7 @@ def main():
     report = {'environment': 'test', 'issuer': args.issuer, 'audience': args.audience,
               'automated_failure_modes': failures, 'failure_mode_target': 'synthetic_local_model',
               'security_readiness_established': False, 'live_checks': live, 'drills': drills,
-              'refs': {'netbird_version': '0.82.0', 'test_client': os.environ.get('OIDC_TEST_CLIENT_ID', 'netbird-test'),
+              'refs': {'netbird_version': '0.84.0', 'test_client': os.environ.get('OIDC_TEST_CLIENT_ID', 'netbird-test'),
                        'certificate_ref': os.environ.get('OIDC_TEST_CERT_REF', 'recorded-out-of-band'),
                        'secret_ref': os.environ.get('OIDC_TEST_SECRET_REF', 'sops-age-test')},
               'recorded_at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}

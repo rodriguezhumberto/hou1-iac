@@ -13,7 +13,7 @@ later lab acceptance and remaining recovery gates.
 | --- | --- |
 | Staff application | Authentik OIDC, signed subject and explicit staff-role groups |
 | Grafana | Dedicated Authentik OIDC client and monitoring groups |
-| NetBird 0.82.0 | Embedded issuer retained; Authentik is an external identity provider |
+| NetBird 0.84.0 | Embedded issuer retained; Authentik is an external identity provider |
 | SSH | Approved device network access plus an authorized operating-system key |
 
 Google verifies upstream identity. Authentik admits active users through a
@@ -31,7 +31,7 @@ discovery; they are not necessarily children of the per-provider issuer path.
 
 The pinned NetBird combined server retains its own `/oauth2` issuer and registers
 Authentik through `/api/identity-providers`. A direct Authentik replacement of
-`server.auth.issuer` is not the supported 0.82.0 design. The
+`server.auth.issuer` is not the supported 0.84.0 design. The
 [compatibility guide](netbird-authentik-compatibility.md) explains this; the
 [legacy cutover helper](archive/netbird-authentik-cutover.md) still conflicts with it.
 
