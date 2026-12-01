@@ -31,7 +31,9 @@
     group: root
     mode: '0600'
   no_log: true
-  when: care_enabled | bool
+  when:
+    - care_enabled | bool
+    - not (webstack_preserve_runtime_environment | default(false) | bool)
 
 - name: Remove the care environment when disabled
   ansible.builtin.file:

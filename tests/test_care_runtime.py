@@ -47,6 +47,17 @@ class CareRuntimeTest(unittest.TestCase):
             self.assertIn('CARE_PUBLIC_AVAILABILITY=true', target.read_text())
             target.unlink()
 
+            # The metadata-only deployment path validates the retained files
+            # but must not reopen encrypted inputs or rewrite the care key.
+            preflight_tasks = tasks[:1] + [{'ansible.builtin.assert': {'that': 'care_decrypted is not defined'}}]
+            preserved = run_play({
+                **variables, 'cms_environment': 'test', 'webstack_preserve_runtime_environment': True,
+                'care_secret_source': str(root / 'missing-care.enc.json'),
+            }, preflight_tasks)
+            self.assertEqual(preserved.returncode, 0, preserved.stdout + preserved.stderr)
+            self.assertFalse(target.exists())
+
+
             for changes in ({'cms_environment': 'production'},
                             {'cms_environment': 'test', 'care_data_key_id': 'missing'}):
                 rejected = run_play({**variables, **changes}, tasks)

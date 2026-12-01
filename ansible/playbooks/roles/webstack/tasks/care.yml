@@ -5,7 +5,6 @@
       - care_enabled is boolean
       - care_public_availability is boolean
       - not care_public_availability or care_enabled
-      - not care_enabled or not (webstack_preserve_runtime_environment | default(false) | bool)
       - not care_enabled or not (webstack_bootstrap_ingress_only | default(false) | bool)
       - not care_enabled or care_secret_source is match('^/')
       - not care_enabled or care_controller_age_key_file is match('^/')
@@ -13,10 +12,13 @@
       - not care_enabled or care_time_zone is match('^[A-Za-z_+-]+(?:/[A-Za-z0-9_+.-]+)+$')
       - not care_enabled or staff_oidc_issuer | default('') is match('^https://')
       - not care_enabled or hou1_backup_enabled | default(false) | bool
-    fail_msg: Care needs explicit encrypted inputs, OIDC, encrypted recovery, and a full runtime configuration update.
+    fail_msg: Care needs explicit encrypted inputs, OIDC, and encrypted recovery.
+  when: not (webstack_preserve_runtime_environment | default(false) | bool)
 
 - name: Decrypt and validate the environment-bound care key ring on the controller
-  when: care_enabled | bool
+  when:
+    - care_enabled | bool
+    - not (webstack_preserve_runtime_environment | default(false) | bool)
   no_log: true
   block:
     - name: Load the care secret bundle without target-side decryption
