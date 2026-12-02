@@ -38,7 +38,8 @@ class LabInventoryTest(unittest.TestCase):
             repository = Path(host['repository'])
             common = repository / 'ansible/inventory/group_vars/all/vars.yml'
             common.parent.mkdir(parents=True)
-            common.write_text('shared_marker: repository-value\nansible_python_interpreter: /usr/bin/python3\n')
+            common.write_text('shared_marker: repository-value\nansible_python_interpreter: /usr/bin/python3\n'
+                              'netbird_version: 0.84.0\n')
             fixture.git('-C', str(repository), 'add', '.')
             fixture.git('-C', str(repository), '-c', 'user.name=Fixture', '-c',
                         'user.email=fixture@example.invalid', 'commit', '-qm', 'shared fixture variables')
@@ -83,6 +84,7 @@ class LabInventoryTest(unittest.TestCase):
             self.assertEqual(variables['shared_marker'], 'environment-value')
             self.assertEqual(variables['scoped_marker'], 'explicit-source')
             self.assertEqual(variables['ansible_host'], host['ssh_host_ip'])
+            self.assertEqual(variables['netbird_version'], '0.84.0')
             self.assertIs(variables['node_bootstrap'], False)
             bootstrap, = self.hostvars(config, service, 'bootstrap-inventory.yml').values()
             self.assertEqual(bootstrap['ansible_host'], self.declaration['hosts'][service]['bootstrap_address'])
@@ -109,6 +111,28 @@ class LabInventoryTest(unittest.TestCase):
             with self.subTest(key=key), self.assertRaises(ValueError): self.render()
             self.assertFalse((self.root / 'snapshot').exists())
         self.assertFalse(list(self.root.glob('.lab-render-*')))
+
+    def test_hou4_render_rejects_stale_versions_in_every_plaintext_source(self):
+        selected = self.declaration['hosts']['hou4']
+        declared = json.loads(self.template.read_text())
+        extra_vars = self.root / 'hou4-extra.yml'
+        extra_vars.write_text('{}\n')
+        extra_vars.chmod(0o600)
+        declared['hosts']['hou4']['inputs'] = [str(extra_vars)]
+        self.template.write_text(json.dumps(declared))
+        paths = [(Path(selected['variables']), 'all'), (Path(selected['variables']), 'environment'),
+                 (Path(selected['group_vars']['test_env.yml']), None), (extra_vars, None)]
+        for path, scope in paths:
+            original = path.read_text()
+            variables = yaml.safe_load(original)
+            target = variables[scope] if scope else variables
+            target['netbird_version'] = '0.82.0'
+            path.write_text(yaml.safe_dump(variables))
+            with self.subTest(scope=scope, file=path.name), self.assertRaisesRegex(ValueError, 'stale HOU4'):
+                self.render()
+            path.write_text(original)
+            self.assertFalse((self.root / 'snapshot').exists())
+        self.render()
 
     def test_failed_render_leaves_no_partial_snapshot_or_active_changes(self):
         before = self.template.read_bytes()

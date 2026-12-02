@@ -53,6 +53,16 @@ def bindings(config, service, host):
     return values
 
 
+class ClientVersionError(ValueError):
+    """A rendered input conflicts with the HOU4 package target."""
+
+
+def check_hou4_client_version(values, target):
+    if 'netbird_version' in values and values['netbird_version'] != target:
+        raise ClientVersionError(
+            'Remove the stale HOU4 netbird_version override; the selected repository owns the client target')
+
+
 def render(source, destination):
     source = private_file(source)
     declaration = json.loads(source.read_text())
@@ -120,6 +130,15 @@ def render(source, destination):
             shared = Path(host['repository']) / 'ansible/inventory/group_vars/all/vars.yml'
             require(shared.is_file(), 'The selected repository shared-variable source is missing')
             sources[str(shared)] = digest(shared)
+            if service == 'hou4':
+                target_version = yaml.safe_load(shared.read_text()).get('netbird_version')
+                require(isinstance(target_version, str) and re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', target_version),
+                        'The selected HOU4 checkout must declare its NetBird client target')
+                for scope in (all_vars, environment_vars):
+                    check_hou4_client_version(scope, target_version)
+                    scope.pop('netbird_version', None)
+                for source_path in host['inputs']:
+                    check_hou4_client_version(read_mapping(source_path), target_version)
             # Live references preserve the repository owner; copied defaults would
             # become hidden overrides on every later repository update.
             target = root / 'group_vars/all/00-repository.yml'
@@ -133,6 +152,8 @@ def render(source, destination):
                 require(re.fullmatch(r'test_env(?:\.sops)?\.(?:json|ya?ml)', name),
                         'Only scoped test_env group-variable references are supported')
                 private_file(path); sources[str(path)] = digest(path)
+                if service == 'hou4' and '.sops.' not in name:
+                    check_hou4_client_version(read_mapping(path), target_version)
                 # Keep ciphertext at the plugin's exact sibling filename. The
                 # regular vars plugin reads every YAML file inside group dirs.
                 target = (root / 'group_vars' / name if '.sops.' in name else
@@ -145,6 +166,10 @@ def render(source, destination):
                 connection = {'ansible_host': bootstrap if initial else host['ssh_host_ip'],
                               'node_bootstrap': initial}
                 if initial: connection['ansible_user'] = selected['bootstrap_user']
+                if service == 'hou4':
+                    # Host precedence also prevents encrypted group capability
+                    # inputs from overriding the selected client release.
+                    connection['netbird_version'] = target_version
                 inventory = {'all': {'children': {'test_env': {
                     'children': {group: {'hosts': {alias: connection}}}}}}}
                 if service == 'hou1':
@@ -247,7 +272,7 @@ def main(argv=None):
             print('Generated workflow: ' + str(render(args.config, args.output)))
         else:
             handoff(args.snapshot, args.active)
-    except workflow.WorkflowError as error:
+    except (workflow.WorkflowError, ClientVersionError) as error:
         print(str(error), file=sys.stderr)
         return 1
     except (OSError, ValueError, KeyError, TypeError, yaml.YAMLError, subprocess.SubprocessError):
