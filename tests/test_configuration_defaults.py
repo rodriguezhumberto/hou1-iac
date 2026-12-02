@@ -78,11 +78,13 @@ class ConfigurationDefaultsTest(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_standalone_component_roles_load_their_own_defaults(self):
+        dashboard_image = yaml.safe_load((ROLES / 'netbird_control_plane/defaults/main.yml').read_text())[
+            'netbird_dashboard_image']
         scenarios = [
             ('webstack', "cms_storage_owner == '100'"),
             ('authentik', "authentik_image == 'ghcr.io/goauthentik/server:2026.8.7@sha256:1675a017c46ba7f4f15333aeafeeb64538c581673bcbcd36af872cdf7de4e7f7'"),
             ('authentik_policy', 'authentik_min_vcpus == 2'),
-            ('netbird_control_plane', "netbird_dashboard_image == 'netbirdio/dashboard:v2.99.0@sha256:8005cb3bfbb1433de117af5070b27b175f10730f8acb548e398ab6d20cddf9f4'"),
+            ('netbird_control_plane', f"netbird_dashboard_image == {dashboard_image!r}"),
             ('netbird_client', "netbird_enrollment_marker == '/etc/netbird/ansible-enrollment.json'"),
             ('netbird_dns', "netbird_dns_upstreams == ['1.1.1.1', '9.9.9.9']"),
             ('security', "ssh_bootstrap_fallback_delay == '180s'"),

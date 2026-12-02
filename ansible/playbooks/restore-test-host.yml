@@ -27,7 +27,7 @@
           - app_directory is match('^/opt/[a-zA-Z0-9_-]+$')
           - "'test' in (app_directory | basename)"
           - authentik_environment == 'test'
-          - netbird_version == '0.82.0'
+          - netbird_version in ['0.82.0', '0.84.0']
           - not ansible_check_mode
           - ansible_run_tags | list == ['all']
           - ansible_skip_tags | length == 0

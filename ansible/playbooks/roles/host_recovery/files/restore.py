@@ -150,10 +150,22 @@ def reset_peer_connections(database):
     with sqlite3.connect(database.as_uri() + '?mode=rw', uri=True) as db:
         if db.execute('PRAGMA integrity_check').fetchall() != [('ok',)]:
             raise ValueError('Restored NetBird SQLite integrity failed')
-        count = db.execute('SELECT count(*) FROM peers WHERE peer_status_connected <> 0').fetchone()[0]
+        stale = {row[0] for row in db.execute('SELECT id FROM peers WHERE peer_status_connected <> 0')}
+        # 0.83+ derives liveness from instance ownership in peer_connections.
+        # Retain peer identities, expiry and last-seen; advance session fences
+        # when releasing holders. Older backup schemas have no such table.
+        connections = db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='peer_connections'").fetchone()
+        if connections:
+            stale.update(row[0] for row in db.execute(
+                'SELECT peer_id FROM peer_connections WHERE instance_id IS NOT NULL'))
+            db.execute('UPDATE peer_connections SET instance_id = NULL, session_started_at = session_started_at + 1 '
+                       'WHERE instance_id IS NOT NULL')
+            if db.execute('SELECT count(*) FROM peer_connections WHERE instance_id IS NOT NULL').fetchone()[0]:
+                raise ValueError('Saved NetBird connection holders remain')
         db.execute('UPDATE peers SET peer_status_connected = 0 WHERE peer_status_connected <> 0')
         if db.execute('SELECT count(*) FROM peers WHERE peer_status_connected <> 0').fetchone()[0]:
             raise ValueError('Saved NetBird connection flags remain')
+        count = len(stale)
     return count
 
 

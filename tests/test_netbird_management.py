@@ -81,7 +81,10 @@ sys.exit(255)
         address = 'Require a declared server address in the account subnet'
         scenarios = [
             (nb, None),
+            ({**nb, 'netbird_version': '0.82.0'}, None),
+            ({**nb, 'netbird_version': '0.84.0'}, None),
             ({**nb, 'netbird_version': '0.83.0'}, config),
+            ({**nb, 'netbird_version': '0.85.0'}, config),
             ({**nb, 'netbird_ip': ''}, address),
             ({**nb, 'netbird_ip': '100.90.0.0'}, address),
             ({**nb, 'netbird_ip': '100.90.255.254'}, address),

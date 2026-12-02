@@ -1,0 +1,27 @@
+name: Validation tools
+description: Install pinned Python tools and restore exactly matching Ansible collections
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+      with:
+        python-version: '3.12'
+        cache: pip
+        cache-dependency-path: |
+          requirements-dev.txt
+          requirements-tooling.txt
+    - name: Restore pinned Ansible collections
+      id: collections
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: .ansible/collections
+        key: ansible-collections-v1-${{ runner.os }}-${{ runner.arch }}-py3.12-${{ hashFiles('ansible/requirements.yml', 'requirements-dev.txt', 'requirements-tooling.txt') }}
+    - name: Install pinned Python tools
+      shell: bash
+      run: |
+        make setup-python
+        echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+    - name: Install pinned Ansible collections on cache miss
+      if: steps.collections.outputs.cache-hit != 'true'
+      shell: bash
+      run: make setup-collections

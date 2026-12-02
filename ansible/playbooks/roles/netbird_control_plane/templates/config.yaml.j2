@@ -1,4 +1,4 @@
-# Schema from the NetBird 0.82.0 combined-server installer.
+# Schema from the NetBird 0.82.0 combined-server installer; retained for 0.84.0.
 server:
 {% if cms_environment | default('prod') == 'test' and rehearsal_controller_managed_tls | default(false) | bool %}
   disableGeoliteUpdate: true

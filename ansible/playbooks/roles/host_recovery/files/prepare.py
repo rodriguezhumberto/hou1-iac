@@ -217,7 +217,7 @@ def prepare(request, payload, source_bundle, image_lock, output):
     if (set(auth['services']) != {'postgresql', 'authentik-server', 'authentik-worker'}
             or set(vpn['services']) != {'netbird-server', 'dashboard'}
             or vpn['services']['netbird-server']['image'] not in (
-                'netbirdio/netbird-server:0.82.0', lock['netbird-server'])
+                'netbirdio/netbird-server:0.82.0', 'netbirdio/netbird-server:0.84.0', lock['netbird-server'])
             or set(web['services']) not in ({'astro-app', 'nginx'},
                                             {'astro-app', 'nginx', 'uptime-kuma'})):
         raise ValueError('Unexpected saved services or NetBird release')

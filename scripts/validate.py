@@ -45,7 +45,9 @@ if __name__ == "__main__":
         os.environ["ANSIBLE_CONFIG"] = str(config)
         if sys.argv[1:2] == ["test"]:
             run(sys.executable, "-m", "unittest", *sys.argv[2:])
+        elif sys.argv[1:2] == ["test-shard"]:
+            run(sys.executable, "scripts/test_shards.py", *sys.argv[2:])
         elif len(sys.argv) == 1:
             main()
         else:
-            sys.exit("Usage: validate.py [test <unittest arguments>]")
+            sys.exit("Usage: validate.py [test <unittest arguments> | test-shard <shard arguments>]")

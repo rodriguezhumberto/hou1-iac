@@ -13,6 +13,14 @@ SPEC.loader.exec_module(coverage)
 
 
 class RenovateExtractionTest(unittest.TestCase):
+    def test_composite_action_dependencies_are_required(self):
+        source = '.github/actions/validation-tools/action.yml'
+        required = coverage.expected()
+        composite = {record for record in required if record[0] == source}
+        self.assertEqual({record[2] for record in composite}, {'actions/setup-python', 'actions/cache'})
+        with self.assertRaises(ValueError):
+            coverage.check(required, required - composite)
+
     def test_missing_dependency_wrong_version_and_lost_digest_fail(self):
         required = {coverage.key('vars.yml', 'docker', 'example/component', '1', 'sha256:' + 'a' * 64)}
         for actual in [set(), {coverage.key('vars.yml', 'docker', 'example/component', '2', 'sha256:' + 'a' * 64)},

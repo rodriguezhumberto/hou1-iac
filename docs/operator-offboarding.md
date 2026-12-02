@@ -4,7 +4,8 @@
 UUID. It uses the existing private, pinned SSH/sudo management path, not a public
 HTTP endpoint. The runtime image must advertise staff-offboarding schema 1 and
 include persistent subject blocking. Authentik
-2026.8.7 and NetBird 0.82.0 are the supported releases.
+2026.8.7 and NetBird 0.84.0 are the default releases; the previously reviewed NetBird
+0.82.0 tag remains accepted for staged rollouts.
 The default checks require their existing version tags. After digest-locked
 recovery, add `release_images` to the encrypted operator configuration with
 exactly `authentik-server` and `netbird-server`, copied from the reviewed recovery
