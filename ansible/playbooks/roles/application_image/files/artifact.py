@@ -44,7 +44,8 @@ def records_require_care_key(database):
         return any(
             db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone()
             and db.execute(f'SELECT 1 FROM {table} LIMIT 1').fetchone()
-            for table in ('care_records', 'care_requests', 'care_showcase_links', 'care_intake_payloads')
+            for table in ('care_records', 'care_requests', 'care_showcase_links',
+                          'care_intake_payloads', 'care_contact_payloads')
         ) or bool(
             db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='care_questionnaire_invites'").fetchone()
             and db.execute('SELECT 1 FROM care_questionnaire_invites WHERE secret IS NOT NULL LIMIT 1').fetchone()

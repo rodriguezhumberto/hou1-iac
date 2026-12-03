@@ -1,5 +1,6 @@
 """Artifact identity, Compose migration and temporary registry credential boundaries."""
 import copy
+from contextlib import closing
 import importlib.util
 import json
 import os
@@ -51,6 +52,16 @@ def add_receipt(payload, revision):
 
 
 class CareSchemaAdmissionTest(unittest.TestCase):
+    def test_contact_only_backup_requires_the_care_key(self):
+        with tempfile.TemporaryDirectory() as directory:
+            database = Path(directory) / 'forms.db'
+            with closing(sqlite3.connect(database)) as db:
+                db.execute('CREATE TABLE care_contact_payloads (id INTEGER)')
+                self.assertFalse(artifact.records_require_care_key(database))
+                db.execute('INSERT INTO care_contact_payloads VALUES (1)')
+                db.commit()
+                self.assertTrue(artifact.records_require_care_key(database))
+
     def test_encrypted_questionnaires_or_retrievable_invites_require_the_care_key(self):
         with tempfile.TemporaryDirectory() as directory:
             database = Path(directory) / 'forms.db'
@@ -85,6 +96,10 @@ class CareSchemaAdmissionTest(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, 'database care schema'):
                         artifact.verify_care_schema(database, labels)
                 artifact.verify_care_schema(database, {'io.staff-app.care-schema-max': '7'})
+                db.executescript('INSERT INTO care_schema VALUES (8), (9);')
+                with self.assertRaisesRegex(ValueError, 'database care schema'):
+                    artifact.verify_care_schema(database, {'io.staff-app.care-schema-max': '8'})
+                artifact.verify_care_schema(database, {'io.staff-app.care-schema-max': '9'})
             finally:
                 db.close()
 
