@@ -35,6 +35,9 @@ def main():
  reset=probe('after-session-reset',setup['continuation'])
  first=probe('initial');state=first['continuation']
  results={'session_reset_setup':setup['checks'],'after_session_reset':reset['checks'],'initial':first['checks']}
+ if cfg.get('verify_care') and 'care_intake_payloads' in before['cms']:
+  m.dc('exec','-T','astro-app','node','scripts/care-maintenance.mjs','verify-recovery')
+  results['initial']['encrypted_intake_and_invitation_payloads_verified']=True
  m.dc('restart','astro-app',timeout=120)
  m.wait_ready(['postgresql','authentik-server','authentik-worker','netbird-server','dashboard','astro-app','proxy'])
  results['after_restart']=probe('after-restart',state)['checks']

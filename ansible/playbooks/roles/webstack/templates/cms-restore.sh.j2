@@ -68,7 +68,8 @@ for filename in sys.argv[1:]:
     if not path.is_file():
         continue
     with closing(sqlite3.connect(path.resolve().as_uri() + '?mode=ro', uri=True)) as db:
-        for table in ('care_records', 'care_showcase_links', 'care_showcase_media', 'care_availability_months'):
+        for table in ('care_records', 'care_showcase_links', 'care_showcase_media', 'care_availability_months',
+                      'care_intake_payloads', 'care_questionnaire_invites'):
             if (db.execute('SELECT 1 FROM sqlite_master WHERE type = ? AND name = ?', ('table', table)).fetchone()
                     and db.execute(f'SELECT 1 FROM {table} LIMIT 1').fetchone()):
                 sys.exit('Use the encrypted recovery procedure for a database with private care state.')

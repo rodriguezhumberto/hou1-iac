@@ -51,6 +51,27 @@ def add_receipt(payload, revision):
 
 
 class CareSchemaAdmissionTest(unittest.TestCase):
+    def test_encrypted_questionnaires_or_retrievable_invites_require_the_care_key(self):
+        with tempfile.TemporaryDirectory() as directory:
+            database = Path(directory) / 'forms.db'
+            db = sqlite3.connect(database)
+            try:
+                db.executescript(
+                    'CREATE TABLE care_questionnaire_invites (secret TEXT);'
+                    'INSERT INTO care_questionnaire_invites VALUES (NULL);'
+                )
+                self.assertFalse(artifact.records_require_care_key(database))
+                db.executescript("UPDATE care_questionnaire_invites SET secret = 'encrypted-fixture';")
+                self.assertTrue(artifact.records_require_care_key(database))
+                db.executescript(
+                    'DELETE FROM care_questionnaire_invites;'
+                    'CREATE TABLE care_intake_payloads (id INTEGER);'
+                    'INSERT INTO care_intake_payloads VALUES (1);'
+                )
+                self.assertTrue(artifact.records_require_care_key(database))
+            finally:
+                db.close()
+
     def test_newer_database_refuses_unlabelled_or_older_images(self):
         with tempfile.TemporaryDirectory() as directory:
             database = Path(directory) / 'forms.db'
