@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Validate the fixed application artifact and its deployed/recovery identity."""
 import argparse
+from contextlib import closing
 import json
 import os
 from pathlib import Path
 import re
+import sqlite3
 import subprocess
 
 REPOSITORY = 'ghcr.io/rodriguezhumberto/pearland-paws/app'
@@ -34,7 +36,33 @@ def run(*args):
     return subprocess.check_output(args, stderr=subprocess.DEVNULL, timeout=900)
 
 
-def verify(image, revision, pull=False):
+def records_require_care_key(database):
+    database = Path(database)
+    if not database.is_file():
+        return False
+    with closing(sqlite3.connect(database.resolve().as_uri() + '?mode=ro', uri=True)) as db:
+        return any(
+            db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone()
+            and db.execute(f'SELECT 1 FROM {table} LIMIT 1').fetchone()
+            for table in ('care_records', 'care_requests', 'care_showcase_links')
+        )
+
+
+def verify_care_schema(database, labels):
+    database = Path(database)
+    if not database.exists():
+        return
+    with closing(sqlite3.connect(database.resolve().as_uri() + '?mode=ro', uri=True)) as db:
+        if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='care_schema'").fetchone():
+            return
+        version, = db.execute('SELECT max(version) FROM care_schema').fetchone()
+    maximum = labels.get('io.staff-app.care-schema-max', '')
+    if version is not None and version >= 5 and (
+            not re.fullmatch('[0-9]{1,9}', maximum) or int(maximum) < version):
+        raise ValueError('Selected image cannot establish support for the database care schema')
+
+
+def verify(image, revision, pull=False, database=None):
     validate_reference(image, revision)
     if pull:
         run('docker', 'pull', '--platform', 'linux/amd64', image)
@@ -146,8 +174,13 @@ if __name__ == '__main__':
     parser.add_argument('--image', required=True)
     parser.add_argument('--revision', required=True)
     parser.add_argument('--pull', action='store_true')
+    parser.add_argument('--database', type=Path)
     args = parser.parse_args()
     try:
-        print(json.dumps(verify(args.image, args.revision, args.pull)))
+        print(json.dumps(verify(args.image, args.revision, args.pull, args.database)))
+    except ValueError as error:
+        if str(error) == 'Selected image cannot establish support for the database care schema':
+            parser.exit(1, str(error) + '. Select a compatible image or use a paired encrypted restore.\n')
+        parser.exit(1, 'Application artifact verification failed; no build or replacement was attempted.\n')
     except Exception:
         parser.exit(1, 'Application artifact verification failed; no build or replacement was attempted.\n')

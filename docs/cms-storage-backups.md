@@ -19,6 +19,10 @@ A SQLite file without its matching media is not a complete CMS recovery point.
 When unified backup is disabled, the old job retains local archives for 30 days;
 that is not the current off-host retention policy. Restore only a reviewed,
 compatible database/media pair, with writers stopped and current data preserved.
+The component restore can validate care archives but refuses to apply them.
+Use encrypted recovery for databases with care or consent state. During recovery
+verify that private records can be opened and reconcile later revocations,
+erasures, and publication changes before reopening the app.
 
 Legacy Directus retirement archives its database/media at the configured
 `directus_retirement_archive` path before removing matching project containers.

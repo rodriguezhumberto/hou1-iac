@@ -67,6 +67,32 @@ class RecoveryPreparationTest(unittest.TestCase):
             with tarfile.open(root / 'new-layout/bundle.tar') as archive:
                 self.assertIn('proxy_trust.py', archive.getnames())
 
+    def test_care_keys_are_required_for_private_rows_and_only_mounted_in_the_app(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            payload = self.fixture(root / 'payload')
+            db = sqlite3.connect(payload / 'cms/database/forms.db')
+            try:
+                db.executescript('CREATE TABLE care_records (id TEXT); INSERT INTO care_records VALUES ("fixture");')
+            finally:
+                db.close()
+            with self.assertRaisesRegex(ValueError, 'no care environment'):
+                prepare.prepare(request(), payload, root / 'missing')
+            care_env = payload / 'app-config/.care.env'
+            care_env.write_text('CARE_DATA_KEYS=fixture\n')
+            care_env.chmod(0o644)
+            with self.assertRaisesRegex(ValueError, 'private regular file'):
+                prepare.prepare(request(), payload, root / 'too-open')
+            care_env.chmod(0o600)
+            stage = root / 'private'
+            prepare.prepare(request(), payload, stage)
+            cfg = json.loads((stage / 'drill-input.json').read_text())
+            self.assertTrue(cfg['verify_care'])
+            services = json.loads((stage / 'compose.json').read_text())['services']
+            self.assertEqual([name for name, service in services.items()
+                              if './payload/app-config/.care.env' in service.get('env_file', [])],
+                             ['astro-app'])
+
     def test_managed_lab_fixture_names_are_supported_without_accepting_arbitrary_users(self):
         cfg={**request(),'admin_username':'lab-staff-admin','reader_username':'lab-staff-reader'}
         prepare.validate(cfg,{'environment':'test','staff_revision':cfg['staff_revision']})

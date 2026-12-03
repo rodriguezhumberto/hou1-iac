@@ -149,7 +149,8 @@ def snapshot(config, work):
             shutil.copyfile(Path(auth['root']) / name, auth_work / name)
     cms = work / 'cms'; (cms / 'database').mkdir(parents=True)
     with frozen(app, WRITERS['app'], (intent, 'app')):
-        source_root = str(artifact_module().source_directory(app['root'], app.get('source_root')))
+        artifact = artifact_module()
+        source_root = str(artifact.source_directory(app['root'], app.get('source_root')))
         application_image = application_receipt(app['root'], source_root)
         database = Path(app['database']) / 'forms.db'
         snapshot_sqlite(database, cms / 'database/forms.db')
@@ -164,6 +165,8 @@ def snapshot(config, work):
             if not stat.S_ISREG(info.st_mode) or info.st_mode & 0o077:
                 raise ValueError('Care environment must be a private regular file')
             files.append('.care.env')
+        elif artifact.records_require_care_key(cms / 'database/forms.db'):
+            raise ValueError('Private care data requires its recoverable care environment')
         archive_tree(work / 'app-config.tar.gz', app['root'], files)
     # Copy while stopped, then compress after restart. Integrated relays also stop
     # with this container, so preparation runs locally, independently of SSH.

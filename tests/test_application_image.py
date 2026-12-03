@@ -3,6 +3,7 @@ import copy
 import importlib.util
 import json
 import os
+import sqlite3
 from pathlib import Path
 import subprocess
 import sys
@@ -47,6 +48,24 @@ def add_receipt(payload, revision):
     config['services']['astro-app']['image'] = IMAGE
     compose_path.write_text(yaml.safe_dump(config))
     (payload / 'app-config/docker-compose.override.yml').write_text('services: {}\n')
+
+
+class CareSchemaAdmissionTest(unittest.TestCase):
+    def test_newer_database_refuses_unlabelled_or_older_images(self):
+        with tempfile.TemporaryDirectory() as directory:
+            database = Path(directory) / 'forms.db'
+            artifact.verify_care_schema(database, {})
+            db = sqlite3.connect(database)
+            try:
+                db.executescript('CREATE TABLE care_schema (version INTEGER); INSERT INTO care_schema VALUES (4);')
+                artifact.verify_care_schema(database, {})
+                db.executescript('INSERT INTO care_schema VALUES (5), (6), (7);')
+                for labels in ({}, {'io.staff-app.care-schema-max': '6'}):
+                    with self.assertRaisesRegex(ValueError, 'database care schema'):
+                        artifact.verify_care_schema(database, labels)
+                artifact.verify_care_schema(database, {'io.staff-app.care-schema-max': '7'})
+            finally:
+                db.close()
 
 
 class ApplicationArtifactTest(unittest.TestCase):

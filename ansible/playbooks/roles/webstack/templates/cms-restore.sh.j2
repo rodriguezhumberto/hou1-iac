@@ -54,6 +54,25 @@ if [ "$apply" != --apply ]; then
 fi
 
 cd {{ app_directory | quote }}
+if [ -e .care.env ] || [ -L .care.env ]; then
+  echo 'Use the encrypted recovery procedure for a deployment with private care.' >&2
+  exit 1
+fi
+python3 - "$tmp/database/forms.db" "$database_root/forms.db" <<'PYTHON'
+from contextlib import closing
+from pathlib import Path
+import sqlite3, sys
+
+for filename in sys.argv[1:]:
+    path = Path(filename)
+    if not path.is_file():
+        continue
+    with closing(sqlite3.connect(path.resolve().as_uri() + '?mode=ro', uri=True)) as db:
+        for table in ('care_records', 'care_showcase_links', 'care_showcase_media', 'care_availability_months'):
+            if (db.execute('SELECT 1 FROM sqlite_master WHERE type = ? AND name = ?', ('table', table)).fetchone()
+                    and db.execute(f'SELECT 1 FROM {table} LIMIT 1').fetchone()):
+                sys.exit('Use the encrypted recovery procedure for a database with private care state.')
+PYTHON
 docker compose stop astro-app
 restart=yes
 # Freeze writes before the recovery snapshot. Unique names prevent collisions.

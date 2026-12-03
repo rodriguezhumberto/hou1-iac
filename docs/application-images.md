@@ -61,7 +61,12 @@ provisioning renders declared configuration.
 
 To roll back, select the previous validated digest and matching source revision,
 then repeat deployment and acceptance. Check database compatibility first; code
-rollback does not reverse data/schema changes. See [release policy](releases.md).
+rollback does not reverse data/schema changes. On a database at care schema 5
+or newer, the deployment preflight requires the image's `io.staff-app.care-schema-max`
+label to cover the installed version. Use a compatible digest or a paired
+encrypted restore. Older images can bypass monthly publication controls, so keep
+public availability disabled for a rollback across that boundary. See
+[release policy](releases.md).
 
 ## Backup and recovery
 
