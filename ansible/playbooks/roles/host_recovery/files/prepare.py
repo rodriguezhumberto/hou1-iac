@@ -122,6 +122,9 @@ def validate_compose(request, auth, vpn, web, override):
             raise ValueError('Unexpected Compose override resource')
         for service in config.get('services', {}).values():
             for item in service.get('env_file', []):
+                if service is web['services']['astro-app'] and item == {
+                        'path': '.care.env', 'required': False}:
+                    continue
                 if item not in ('./authentik.env', './dashboard.env', '.env', './.env'):
                     raise ValueError('Unexpected saved environment file')
             if service.get('build') and service is not web['services']['astro-app']:

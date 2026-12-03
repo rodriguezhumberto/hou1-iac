@@ -65,6 +65,13 @@ directory as mode `0700`. Prepare tools with `make setup` in both repositories.
 
 Use the selected tooling Python when `VENV` is elsewhere.
 
+Use the HOU4 repository's `netbird-client-update.yml` for an enrolled HOU4
+client version change. Give it this workflow's private
+`<run_directory>/.workflow.lock` so it can exclude full reconciliation and
+managed handoff. The component update uses HOU4's identity and package target
+directly. The full workflow continues to check both inventories, the
+application release and capability fingerprints under its exclusive lock.
+
 ### Finalize a published restore
 
 After publication and private VPN reconnection, use version 2 inputs:

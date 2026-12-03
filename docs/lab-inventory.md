@@ -27,7 +27,12 @@ use the workflow's test overlay and verified host keys.
 Repository `group_vars/all/vars.yml` remains a referenced source. Reviewed `all`
 overrides are a later group-variable file; environment values retain Ansible's
 normal precedence. Scoped test variable files are explicit references, including
-SOPS ciphertext. No credentials are generated or moved between scopes.
+SOPS ciphertext. For HOU4 the generator binds the client version to the selected
+HOU4 checkout in both inventory profiles. Remove stale `netbird_version` copies
+from shared overrides, environment inputs, scoped plaintext and extra-vars
+before rendering. Keep package selectors out of scoped ciphertext. The
+application release and the declared capability files have their existing
+owners. No credentials are generated or moved between scopes.
 
 ## Render and inspect
 

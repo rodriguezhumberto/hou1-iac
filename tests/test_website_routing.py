@@ -76,10 +76,20 @@ class WebsiteRoutingTest(unittest.TestCase):
                 self.assertEqual(services['astro-app']['volumes'][0]['target'], '/var/data')
                 self.assertNotIn('build', services['astro-app'])
 
+    def runtime_fixture(self, tasks):
+        for task in tasks:
+            template = task.get('ansible.builtin.template')
+            if template is not None:
+                # Verify deployed ownership without requiring chown in a local fixture.
+                self.assertEqual(template.pop('owner'), 'root')
+                self.assertEqual(template.pop('group'), 'root')
+                template['src'] = str(ROLES / 'webstack/templates' / template['src'])
+        return tasks
+
     def test_runtime_rendering_requires_no_secondary_domain_or_certificate_when_disabled(self):
         tasks = read_task_phases('webstack')
         task = next(task for task in tasks if task['name'] == 'Inject production .env file for Astro')
-        task['ansible.builtin.template']['src'] = str(ROLES / 'webstack/templates/app.env.j2')
+        fixture_tasks = self.runtime_fixture([task])
         with tempfile.TemporaryDirectory() as directory:
             values = {**settings(), 'app_directory': directory, 'app_source_directory': directory, 'ssl_domains': [{'name': 'site.example.invalid'}],
                       'netbird_ip': '100.90.0.10', 'staff_cert_dir': 'site.example.invalid',
@@ -87,7 +97,7 @@ class WebsiteRoutingTest(unittest.TestCase):
             for name in ('public_hcaptcha_site_key', 'hcaptcha_secret_key', 'VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY',
                          'VAPID_SUBJECT', 'STAFF_PASSWORD', 'STAFF_SESSION_SECRET'):
                 values[name] = 'fixture-only-value'
-            result = run_play(values, [task])
+            result = run_play(values, fixture_tasks)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             text = (Path(directory) / '.env').read_text()
             self.assertIn('SECONDARY_HOSTNAMES=\n', text)
@@ -98,6 +108,7 @@ class WebsiteRoutingTest(unittest.TestCase):
 
     def test_runtime_template_matches_original_inline_rendering(self):
         fixture = json.loads((ROOT / 'tests/fixtures/app-env.json').read_text())
+        tasks = self.runtime_fixture(yaml.safe_load((ROLES / 'webstack/tasks/runtime.yml').read_text()))
         with tempfile.TemporaryDirectory() as directory:
             plays = []
             for case in fixture['cases']:
@@ -105,7 +116,7 @@ class WebsiteRoutingTest(unittest.TestCase):
                 destination.mkdir()
                 plays.append(dict(
                     variables={**fixture['common'], **case['variables'], 'app_directory': str(destination)},
-                    tasks=[{'ansible.builtin.import_role': {'name': 'webstack', 'tasks_from': 'runtime'}}]))
+                    tasks=tasks))
             result = run_plays(plays, extra_args=['--diff', '-vv'])
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             for case in fixture['cases']:

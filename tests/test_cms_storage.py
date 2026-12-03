@@ -239,9 +239,19 @@ class CmsStorageTest(unittest.TestCase):
             self.assertEqual((database / 'forms.db').stat().st_mode & 0o777, 0o640)
             self.assertEqual((media / 'before.txt').stat().st_mode & 0o777, 0o600)
             self.assertEqual(len(list(backup.glob('cms-*.tar.gz'))), 3)
+            # A database containing only encrypted inquiries still needs private care recovery.
+            with closing(sqlite3.connect(database / 'forms.db')) as restored:
+                restored.executescript('CREATE TABLE care_contact_payloads (id INTEGER);'
+                                       'INSERT INTO care_contact_payloads VALUES (1);')
+            log.unlink()
+            result = run('cms-restore.sh', archive, '--apply')
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('Use the encrypted recovery procedure', result.stderr)
+            self.assertFalse(log.exists())
+            with closing(sqlite3.connect(database / 'forms.db')) as restored:
+                restored.execute('DROP TABLE care_contact_payloads')
             # Failure to take a recovery snapshot leaves the DB intact and restarts Astro.
             (app / 'cms-backup.sh').write_text('#!/bin/sh\nexit 1\n')
-            log.unlink()
             result = run('cms-restore.sh', archive, '--apply')
             self.assertNotEqual(result.returncode, 0)
             self.assertEqual(log.read_text().splitlines(), ['compose stop astro-app', 'compose start astro-app'])

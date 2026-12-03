@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import stat
 import tarfile
 from urllib.parse import urlsplit
 
@@ -128,8 +129,18 @@ def prepare(request, payload, output):
             service.pop('volumes', None)
         services[name] = service
     saved_app = yaml.safe_load((payload / 'app-config/docker-compose.yml').read_text())['services']['astro-app']
+    app_env_files = ['./payload/app-config/.env']
+    care_env = payload / 'app-config/.care.env'
+    has_care_key = care_env.exists()
+    if care_env.is_symlink() or (has_care_key and (
+            not care_env.is_file() or stat.S_IMODE(care_env.stat().st_mode) & 0o077)):
+        raise ValueError('Care environment must be a private regular file')
+    if not has_care_key and artifact.records_require_care_key(payload / 'cms/database/forms.db'):
+        raise ValueError('Recovery point has private care records and no care environment')
+    if has_care_key:
+        app_env_files.append('./payload/app-config/.care.env')
     services['astro-app'] = dict(image=receipt['image'] if receipt else 'hou1-recovery-app:' + request['staff_revision'], restart='no',
-                                env_file=['./payload/app-config/.env'], environment=saved_app['environment'],
+                                env_file=app_env_files, environment=saved_app['environment'],
                                 healthcheck=saved_app['healthcheck'], networks=['recovery'], mem_limit='768m', pids_limit=256,
                                 volumes=[root + '/payload/cms/database:/var/data', root + '/payload/cms/media:/var/data/media'])
     aliases = [urlsplit(value).hostname for value in origins.values()]
@@ -159,7 +170,7 @@ def prepare(request, payload, output):
         servers.append('server { listen 443 ssl; server_name ' + host + '; ssl_certificate /etc/letsencrypt/live/' + host + '/fullchain.pem; ssl_certificate_key /etc/letsencrypt/live/' + host + '/privkey.pem; resolver 127.0.0.11 valid=2s ipv6=off; set $backend ' + backend + '; client_max_body_size 20m; ' + locations + ' }')
     proxy, mapping = certificates.rewrite_proxy('events {}\nhttp { access_log off; error_log /dev/stderr crit; ' + '\n'.join(servers) + '\n}\n', payload / 'app-config/certbot/conf')
     output.mkdir(mode=0o700, parents=True)
-    cfg = {**request, **origins, 'issuer': app['STAFF_OIDC_ISSUER']}
+    cfg = {**request, **origins, 'issuer': app['STAFF_OIDC_ISSUER'], 'verify_care': has_care_key}
     if receipt is not None:
         cfg['application_image'] = receipt
     (output / 'drill-input.json').write_text(json.dumps(cfg, indent=2) + '\n')

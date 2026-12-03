@@ -221,7 +221,23 @@ def install(cfg):
             command += ['--build-arg', key]
         run(*command, str(APP), env={**os.environ, **{key: env.get(key, '') for key in keys}}, timeout=1200)
     # Runtime secret files never enter the application build context.
-    for name in ['.env']:
+    environments = ['.env']
+    care_env = payload / 'app-config/.care.env'
+    if care_env.is_symlink():
+        raise ValueError('Care environment must be a private regular file')
+    if not care_env.exists():
+        from_artifact = ROOT / 'artifact.py'
+        if from_artifact.is_file():
+            spec = importlib.util.spec_from_file_location('application_artifact', from_artifact)
+            artifact = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(artifact)
+            if artifact.records_require_care_key(payload / 'cms/database/forms.db'):
+                raise ValueError('Recovery point has private care records and no care environment')
+    if care_env.exists():
+        if not care_env.is_file() or care_env.stat().st_mode & 0o077:
+            raise ValueError('Care environment must be a private regular file')
+        environments.append('.care.env')
+    for name in environments:
         shutil.copyfile(payload / 'app-config' / name, APP / name)
         (APP / name).chmod(0o600)
     override = ROOT / 'app.override.json'
@@ -371,8 +387,16 @@ def restore(cfg):
     dc('app', 'up', '-d', '--pull', 'never', '--wait', '--wait-timeout', '180', 'astro-app', 'nginx')
     dc('app', 'exec', '-T', 'nginx', 'nginx', '-t')
     verify_quarantine(cfg)
+    maintenance = APP / 'astro-app/scripts/care-maintenance.mjs'
+    care_verification = 'not-configured'
+    if (APP / '.care.env').is_file():
+        care_verification = 'requires-authenticated-read'
+        if maintenance.is_file() and '"verify-recovery"' in maintenance.read_text():
+            dc('app', 'exec', '-T', 'astro-app', 'node', 'scripts/care-maintenance.mjs', 'verify-recovery')
+            care_verification = 'verified'
     report = dict(passed=True, environment=cfg['environment'], staff_revision=cfg['staff_revision'], postgres_tables=tables,
                   sessions_revoked_before_writers=True, identity_bootstrap_run=False, cms_seed_run=False,
+                  care_verification=care_verification,
                   netbird_connection_flags_reset_before_server=True,
                   netbird_stale_connections_cleared=stale_connections,
                   cold_registry_pulls=True, cold_application_build='application_image' not in cfg,

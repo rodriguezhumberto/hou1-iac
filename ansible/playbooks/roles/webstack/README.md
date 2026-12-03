@@ -41,7 +41,27 @@ sources, website/staff domains and routing, VPN addresses, hCaptcha/VAPID/staff
 secrets, CMS environment/storage settings, and certificate/TLS inputs.
 Optional `staff_oidc_*` inputs add OIDC settings to the runtime file.
 
-`runtime.yml` alone owns application `.env` generation. This role also manages
+Set `care_enabled: true` with OIDC and unified encrypted backups configured.
+Set `care_secret_source` and `care_controller_age_key_file` to absolute paths
+in the controller’s private inventory. The SOPS bundle contains
+`CARE_ENVIRONMENT` matching `cms_environment` and a `CARE_DATA_KEYS` mapping
+from key IDs to 64-character hexadecimal keys. Use independent keys per
+environment. `care_data_key_id` selects the write key, `care_time_zone` selects
+business hours, and `care_public_availability` opts in to the coarse public
+view. A normal deployment renders the application-only `.care.env` as root
+mode `0600`. Keep care inputs in every subsequent deployment of the enabled
+environment. Use image-only mode when deliberately preserving installed
+configuration. Nginx receives only the existing shared runtime environment.
+
+The encrypted recovery point includes `.care.env` alongside the SQLite
+snapshot. The recovery code reinstalls the file with mode `0600`. Keep the
+controller-side encrypted key bundle and its recovery identity protected
+independently. Before adding real data, verify host-volume encryption,
+backup restoration, account access and key custody. Google sync requires
+separate account credentials, a read-only application mount, and approved
+egress and scheduling.
+
+`runtime.yml` owns `.env` and `.care.env` generation. This role also manages
 the separate `app_source_directory` checkout, runtime source-asset manifest,
 regular ingress assets and base Compose image selection, CMS directories,
 backup/restore commands and legacy backup cron, Certbot resources, the artifact

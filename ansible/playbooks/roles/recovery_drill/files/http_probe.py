@@ -1,4 +1,4 @@
-import base64,hashlib,http.cookiejar,json,socket,struct,sys,urllib.error,urllib.parse,urllib.request,zlib
+import base64,hashlib,http.cookiejar,json,socket,struct,sys,urllib.error,urllib.parse,urllib.request,uuid,zlib
 s=json.load(sys.stdin)
 AUTH=s['auth_origin'];STAFF=s['staff_origin'];NETBIRD=s['netbird_origin'];PUBLIC=s['public_origin'];checks={}
 class Redirects(urllib.request.HTTPRedirectHandler):
@@ -71,6 +71,14 @@ def probe():
   checks['reader_write_denied']=denied(STAFF+'/api/staff/cms/pets',reader_cookie,403,{'name':'denied'})
   logout(reader,reader_cookie);checks['reader_logout_revoked_session']=True
   admin,_,redirect,cookie=login(s['admin_username'],'TEST_ADMIN_PASSWORD');checks['restored_admin_login_and_read']=True
+  if s.get('verify_care'):
+   care=STAFF+'/api/staff/care/households'
+   # The listing opens existing private records without including them in the report.
+   assert request(admin,care).status==200
+   fixture={'name':'Recovery drill household','status':'prospect'}
+   created=json.load(request(admin,care,fixture,{'Idempotency-Key':str(uuid.uuid4())}))['data']
+   assert json.load(request(admin,care+'?id='+created['id']))['data']['name']==fixture['name']
+   checks['restored_private_care_read_write']=True
   existing=json.load(request(admin,STAFF+'/api/staff/cms/pets'));assert existing['data']==[];checks['empty_snapshot_content_preserved']=True
   def chunk(t,data):return struct.pack('!I',len(data))+t+data+struct.pack('!I',zlib.crc32(t+data)&0xffffffff)
   png=b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('!IIBBBBB',2,2,8,2,0,0,0))+chunk(b'IDAT',zlib.compress((b'\0'+b'\x20\x80\x40'*2)*2))+chunk(b'IEND',b'')
@@ -100,6 +108,9 @@ def probe():
   admin,_,_,cookie=login(s['admin_username'],'TEST_ADMIN_PASSWORD')
   assert json.load(request(admin,STAFF+'/api/staff/cms/pets'))['data']==[]
   checks['snapshot_content_restored_after_rollback']=True
+  if s.get('verify_care'):
+   assert request(admin,STAFF+'/api/staff/care/households').status==200
+   checks['private_care_read_after_rollback']=True
   try:request(admin,PUBLIC+state['media_url'])
   except urllib.error.HTTPError as e:assert e.code==404
   else:raise AssertionError('Post-snapshot fixture media survived rollback')

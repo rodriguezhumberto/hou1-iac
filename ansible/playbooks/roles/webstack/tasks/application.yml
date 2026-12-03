@@ -5,6 +5,13 @@
     apply:
       tags: [deploy, webstack, ssl]
 
+- name: Require a compatible image before touching application configuration
+  ansible.builtin.command:
+    argv: ['{{ ansible_python_interpreter }}', /usr/local/libexec/hou1-application-artifact.py,
+           --image, '{{ application_image_reference }}', --revision, '{{ application_image_revision }}',
+           --database, '{{ cms_database_directory }}/forms.db']
+  changed_when: false
+
 - name: Refresh the declared isolated test source before selecting its checkout
   ansible.builtin.include_role:
     name: test_application_source
