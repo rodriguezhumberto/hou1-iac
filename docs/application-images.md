@@ -53,14 +53,15 @@ expire even if that cleanup is interrupted.
 
 ## Updates and rollback
 
-An image-only update may set `webstack_preserve_runtime_environment: true` to keep
-an existing regular `.env` unchanged. It cannot initialize a host or apply new
-configuration. For an isolated ingress-only run,
+On established production, use the [deployment command](production-oidc-runbook.md#established-host-deployment)
+with `--mode image-only` to retain the installed runtime files or `--mode reconcile`
+to render them. Image-only requires an existing regular `.env`. For an isolated ingress-only run,
 `webstack_bootstrap_ingress_only: true` limits the selected services; ordinary
 provisioning renders declared configuration.
 
 To roll back, select the previous validated digest and matching source revision,
-then repeat deployment and acceptance. Check database compatibility first; code
+then repeat deployment and acceptance. Production uses the retained snapshot via
+`--rollback-inputs`. Check database compatibility first; code
 rollback does not reverse data/schema changes. On a database at care schema 5
 or newer, the deployment preflight requires the image's `io.staff-app.care-schema-max`
 label to cover the installed version. Use a compatible digest or a paired
