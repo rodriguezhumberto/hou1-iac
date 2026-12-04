@@ -22,6 +22,67 @@ verified the updated recovery materials, without executing a replacement control
 That execution test remains [#77](https://github.com/rodriguezhumberto/hou1-iac/issues/77).
 Exact refs, counts, timings, failures and cleanup are retained in the linked evidence.
 
+## Preserve a pre-cutover rollback point
+
+Before a schema-changing release, select the exact complete production point
+captured with the previous release. Copy its ID-named directory with
+`recovery.age`, `manifest.json` and `receipt.json` through the existing pinned
+operator access while the point is still retained. A newer collection on the
+same UTC day can displace it. Keep a dedicated, operator-owned mode-0700 store on
+a private Linux filesystem outside the HOU4 repository and outside either VPS.
+Use a separate private mode-0700 scratch directory on encrypted local storage
+with room for decrypted extraction. Keep the offline identity separate from
+both the source point and the store.
+
+Run locally with the controller tools, age and Git. Set the release values
+from the reviewed **pre-upgrade** release record, including the full application
+image reference with its registry digest. Use the standalone source bundle
+with `refs/heads/recovery` and the
+[seven-entry runtime image lock](probes/clean-host-recovery.md#before-wiping-hou1).
+
+```bash
+.venv/bin/python scripts/production-rollback-point.py preserve \
+  --store "$ROLLBACK_STORE" --scratch "$PRIVATE_SCRATCH" \
+  --source "$COPIED_POINTS/$POINT_ID" --point-id "$POINT_ID" \
+  --identity "$OFFLINE_IDENTITY" --source-bundle "$STAFF_BUNDLE" \
+  --image-lock "$IMAGE_LOCK" --infrastructure-revision "$PREVIOUS_INFRA_COMMIT" \
+  --staff-revision "$PREVIOUS_APP_COMMIT" --application-image "$PREVIOUS_APP_DIGEST"
+```
+
+The command checks the collector receipt and authenticates the archive locally.
+It compares the saved application revision and image receipt with the selected
+release, checks the bundle and image lock, then publishes the encrypted point and
+its binding together under `$ROLLBACK_STORE/$POINT_ID`. Record the returned
+`binding_sha256` with the point ID, release and rollback window in the private
+release record outside the store. An exact retry returns the same binding.
+Different inputs for a stored ID fail. After a hard interruption, retry with the
+same inputs. With local jobs stopped, remove any abandoned `.incoming-*` under
+the store and `hou1-rollback-*` under scratch. Scratch may contain plaintext.
+
+Before using the point for rollback, check the copy against the digest from the
+private release record:
+
+```bash
+.venv/bin/python scripts/production-rollback-point.py check \
+  --store "$ROLLBACK_STORE" --point-id "$POINT_ID" --binding-sha256 "$BINDING_SHA256"
+```
+
+Use the bound infrastructure checkout and set `deploy_ref` and
+`host_recovery_request.staff_revision` to the bound application commit. Supply
+`recovery.age`, `manifest.json`, `staff.bundle` and `image-lock.json` from that
+same stored directory to the recovery inputs below. The production restore still
+authenticates the archive and applies its restore and publication gates.
+Preservation checks local artifacts. Keep the bound infrastructure commit and
+image digests accessible and recover the registry credential independently.
+Review post-point writes and authorization changes before reopening service.
+
+Keep the point through release acceptance and the rollback window recorded for
+the cutover. Extend retention if rollback or incident review is open. Once the
+window closes, verify a newer usable production point and record the removal
+decision against the exact point ID and binding digest. With no recovery using it,
+remove only that directory from the operator store. The tool has no scheduled
+expiry and HOU4's daily and weekly retention cannot remove this copy.
+
 ## Before the replacement
 
 Use pinned infrastructure/application refs and a complete **production** recovery

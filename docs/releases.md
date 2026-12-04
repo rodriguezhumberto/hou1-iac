@@ -37,6 +37,7 @@ repeat deployment and acceptance. Do not rebuild or rely on a mutable image tag.
 Check schema/data compatibility first: source rollback does not undo migrations,
 CMS writes, uploads, sessions or identity changes.
 
+Before a schema cutover, [preserve a verified pre-upgrade point with its matching release](production-host-recovery.md#preserve-a-pre-cutover-rollback-point).
 For lost storage, use [production replacement recovery](production-host-recovery.md)
 with a complete encrypted point. For website traffic rollback, reconcile writes
 made after cutover before reopening the old site. Historical release tags are
