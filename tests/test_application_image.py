@@ -1,4 +1,5 @@
 """Artifact identity, Compose migration and temporary registry credential boundaries."""
+import base64
 import copy
 from contextlib import closing
 import importlib.util
@@ -38,15 +39,40 @@ def image_info():
                     'io.pearlandpaws.staff-offboarding-schema': '1'}))
 
 
-def add_receipt(payload, revision):
+def signed_receipt(root, revision=REVISION, image=IMAGE, **changes):
+    key = root / 'fixture-release-private.pem'
+    message = root / 'fixture-release-statement.json'
+    if not key.exists():
+        subprocess.run(['openssl', 'genpkey', '-algorithm', 'ED25519', '-out', str(key)], check=True)
+    public = subprocess.check_output(['openssl', 'pkey', '-in', str(key), '-pubout', '-outform', 'DER'])
+    selected = {**receipt(revision), 'image': image}
+    statement = dict(schema=1, image=selected['image'], revision=revision, platform='linux/amd64',
+                     repository=artifact.SOURCE.removeprefix('https://github.com/'),
+                     workflow='.github/workflows/validate.yml', ref='refs/heads/main',
+                     event='workflow_dispatch', run_id='123', run_attempt='1')
+    statement.update(changes)
+    message.write_text(json.dumps(statement, sort_keys=True, separators=(',', ':')))
+    signature = subprocess.check_output(['openssl', 'pkeyutl', '-sign', '-rawin', '-inkey', str(key),
+                                        '-in', str(message)])
+    return ({**selected, 'schema': 2, 'provenance': {'statement': statement, 'signature':
+             'vault:v1:' + base64.b64encode(signature).decode()}},
+            {'v1': base64.b64encode(public[-32:]).decode()})
+
+
+def write_saved_receipt(payload, selected):
     metadata = json.loads((payload / 'recovery.json').read_text())
-    metadata['application_image'] = receipt(revision)
+    metadata['application_image'] = selected
     (payload / 'recovery.json').write_text(json.dumps(metadata))
-    (payload / 'app-config/application-image.json').write_text(json.dumps(receipt(revision)))
+    (payload / 'app-config/application-image.json').write_text(json.dumps(selected))
+
+
+def add_receipt(payload, revision, selected=None):
+    selected = receipt(revision) if selected is None else selected
+    write_saved_receipt(payload, selected)
     compose_path = payload / 'app-config/docker-compose.yml'
     config = yaml.safe_load(compose_path.read_text())
     config['services']['astro-app'].pop('build', None)
-    config['services']['astro-app']['image'] = IMAGE
+    config['services']['astro-app']['image'] = selected['image']
     compose_path.write_text(yaml.safe_dump(config))
     (payload / 'app-config/docker-compose.override.yml').write_text('services: {}\n')
 
@@ -105,6 +131,77 @@ class CareSchemaAdmissionTest(unittest.TestCase):
 
 
 class ApplicationArtifactTest(unittest.TestCase):
+    def test_signed_production_releases_verify_offline_and_can_rollback(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            current, keys = signed_receipt(root)
+            previous_revision = 'e' * 40
+            previous, _ = signed_receipt(root, previous_revision, IMAGE.replace('b' * 64, 'e' * 64), run_id='122')
+            for selected in (current, previous):
+                info = image_info()
+                info['RepoDigests'] = [selected['image']]
+                info['Config']['Labels']['org.opencontainers.image.revision'] = selected['revision']
+                info['Id'] = 'sha256:' + 'f' * 64
+                with patch.object(artifact, 'run', return_value=json.dumps([info]).encode()) as docker:
+                    self.assertEqual(artifact.verify_saved(selected, selected['revision'], keys=keys,
+                                                          pull=True, require_provenance=True),
+                                     {**selected, 'image_id': info['Id']})
+                    docker.assert_any_call('docker', 'pull', '--platform', 'linux/amd64', selected['image'])
+
+            lab, _ = signed_receipt(root, ref='refs/heads/test-release/fixture')
+            wrong_workflow, _ = signed_receipt(root, workflow='.github/workflows/other.yml')
+            wrong_repo, _ = signed_receipt(root, repository='owner/other')
+            changed = copy.deepcopy(current)
+            changed['provenance']['statement']['run_id'] = '999'
+            for selected, trust in [(receipt(), keys), (lab, keys), (wrong_workflow, keys), (wrong_repo, keys),
+                                    (changed, keys), (current, {}), (current, {'v1': 'A' * 43 + '='})]:
+                with self.subTest(selected=selected, trust=trust), patch.object(artifact, 'run') as docker:
+                    with self.assertRaises(ValueError):
+                        artifact.verify_saved(selected, REVISION, pull=True, keys=trust, require_provenance=True)
+                    docker.assert_not_called()
+            proof = current['provenance']
+            for image, revision in [(IMAGE.replace('b' * 64, 'c' * 64), REVISION), (IMAGE, previous_revision)]:
+                with self.assertRaises(ValueError):
+                    artifact.verify_provenance(proof, keys, image, revision)
+
+    def test_production_ansible_guard_rejects_unsigned_lab_receipts(self):
+        role = ROLES / 'application_image'
+        tasks = yaml.safe_load((role / 'tasks/main.yml').read_text())
+        guard = next(task for task in tasks if task['name'] == 'Verify signed release proof before requesting registry access')
+        retain = next(task for task in tasks if task['name'] == 'Retain only the verified nonsecret artifact identity')
+        with tempfile.TemporaryDirectory() as directory:
+            signed, keys = signed_receipt(Path(directory))
+            base = dict(role_path=str(role), application_image_reference=IMAGE, application_image_revision=REVISION,
+                        application_image_provenance_keys=keys,
+                        application_image_command_result={'stdout': json.dumps(receipt())})
+            accepted = {'ansible.builtin.assert': {'that': [
+                'application_image_verified.schema == 2',
+                'application_image_verified.provenance == application_image_provenance',
+            ]}}
+            unsigned = {'ansible.builtin.assert': {'that': [
+                'application_image_proof is skipped', 'application_image_verified.schema == 1',
+                'application_image_verified.provenance is undefined',
+            ]}}
+            result = run_plays([
+                dict(variables={**base, 'cms_environment': 'production', 'application_image_require_provenance': True,
+                                'application_image_provenance': signed['provenance']},
+                     tasks=[guard, retain, accepted]),
+                dict(variables={**base, 'cms_environment': 'test', 'application_image_provenance': signed['provenance']},
+                     tasks=[guard, retain, accepted]),
+                dict(variables={**base, 'cms_environment': 'test', 'application_image_require_provenance': True},
+                     tasks=[guard, retain, unsigned]),
+                dict(variables={**base, 'cms_environment': 'production'}, tasks=[guard, retain, unsigned]),
+            ])
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            for selected in [{'cms_environment': 'production', 'application_image_require_provenance': True},
+                             {'cms_environment': 'test', 'application_image_provenance': {'statement': {}}}]:
+                with self.subTest(selected=selected):
+                    rejected = run_plays([dict(variables={**base, **selected},
+                                               tasks=[guard, {'ansible.builtin.debug': {'msg': 'START REGISTRY OPERATION'}}])])
+                    self.assertNotEqual(rejected.returncode, 0)
+                    self.assertIn('Production release proof could not be verified', rejected.stdout)
+                    self.assertNotIn('START REGISTRY OPERATION', rejected.stdout)
+
     def test_recovered_single_branch_checkout_can_fetch_the_next_exact_release(self):
         task = next(task for task in read_task_phases('webstack') if 'git' in task)
         with tempfile.TemporaryDirectory() as directory:
@@ -305,6 +402,21 @@ class ApplicationArtifactTest(unittest.TestCase):
             (payload / 'app-config/docker-compose.override.yml').write_text('services:\n  astro-app:\n    build: .\n')
             with self.assertRaises(ValueError):
                 artifact.saved(payload, REVISION)
+
+    def test_component_recovery_requires_trust_for_a_signed_point(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            payload = drill.RecoveryPreparationTest().fixture(root / 'payload')
+            signed, keys = signed_receipt(root)
+            add_receipt(payload, REVISION, signed)
+            output = root / 'prepared'
+            with self.assertRaisesRegex(ValueError, 'not in the trusted key ring'):
+                drill.prepare.prepare(drill.request(), payload, output)
+            self.assertFalse(output.exists())
+            drill.prepare.prepare({**drill.request(), 'application_image_provenance_keys': keys}, payload, output)
+            staged = json.loads((output / 'drill-input.json').read_text())
+            self.assertEqual(staged['application_image'], signed)
+            self.assertEqual(staged['application_image_provenance_keys'], keys)
 
     def test_digest_component_phase_pulls_the_saved_image_without_any_build(self):
         with tempfile.TemporaryDirectory() as directory:

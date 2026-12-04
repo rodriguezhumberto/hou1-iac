@@ -77,6 +77,7 @@ def prepare(request, payload, output):
     metadata = json.loads((payload / 'recovery.json').read_text())
     validate(request, metadata)
     receipt = artifact.saved(payload, request['staff_revision'])
+    artifact.verify_receipt_provenance(receipt, request.get('application_image_provenance_keys'))
     if resources.profile(request) == 'constrained' and receipt is None:
         raise ValueError('Constrained recovery requires the saved CI image; no source build')
     if output.exists():

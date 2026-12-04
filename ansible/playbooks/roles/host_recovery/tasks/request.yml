@@ -55,6 +55,7 @@
     that:
       - host_recovery_request.id == host_recovery_id
       - host_recovery_request.environment == cms_environment
+      - application_image_require_provenance | default(false) is boolean
       - host_recovery_quarantine is boolean
       - host_recovery_request.quarantine | default(false) == host_recovery_quarantine
       - not host_recovery_quarantine or cms_environment == 'test'

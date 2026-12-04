@@ -31,6 +31,10 @@ GHCR pull access. A test recovery point cannot seed production. Keep the owner's
 age identity off both servers; use owner-local decryption or an explicitly scoped
 temporary grant on the controller. Nightly backups retain the owner's recipient.
 
+With [production provenance enforcement](application-images.md#production-provenance)
+enabled, select a point with its signed image receipt and supply the trusted
+public key ring through controller inputs for restore and publication.
+
 Confirm independent provider-console access to both nodes before losing the
 NetBird control plane. HOU4 remains intact and will need VPN reconnection after
 the restored control plane starts. Preserve its SSH host key and the owner's

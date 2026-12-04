@@ -53,6 +53,17 @@
         that: (host_recovery_saved_request.content | b64decode | from_json)[item.key] == item.value
       loop: '{{ host_recovery_request | dict2items }}'
       no_log: true
+    - name: Verify retained production image proof against current controller trust
+      ansible.builtin.command:
+        argv: ['{{ ansible_playbook_python }}', '{{ playbook_dir }}/roles/application_image/files/artifact.py',
+               --image, "{{ recovery_image.get('image', '') }}", --revision, '{{ host_recovery_request.staff_revision }}', --provenance-only]
+        stdin: "{{ {'provenance': recovery_image.get('provenance'), 'keys': application_image_provenance_keys | default({})} | to_json }}"
+      vars:
+        recovery_image: "{{ (host_recovery_saved_request.content | b64decode | from_json).get('application_image', {}) }}"
+      delegate_to: localhost
+      become: false
+      changed_when: false
+      when: application_image_require_provenance | default(false) or 'provenance' in recovery_image
   tasks:
     - name: Publish and restore management through shared recovery tasks
       ansible.builtin.include_tasks: roles/host_recovery/tasks/publish.yml

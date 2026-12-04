@@ -97,7 +97,7 @@
       ansible.builtin.copy:
         dest: "{{ recovery_drill_staging.path }}/request.json"
         mode: '0600'
-        content: "{{ {'environment': 'test', 'project': recovery_drill_project, 'root': recovery_drill_root, 'staff_revision': recovery_drill_staff_ref, 'test_suffix': recovery_drill_test_suffix, 'app_source': recovery_drill_app_source, 'primary_containers': recovery_drill_primary_containers, 'admin_username': recovery_drill_admin_username, 'reader_username': recovery_drill_reader_username, 'resource_profile': recovery_drill_resource_profile} | to_nice_json }}"
+        content: "{{ {'environment': 'test', 'project': recovery_drill_project, 'root': recovery_drill_root, 'staff_revision': recovery_drill_staff_ref, 'test_suffix': recovery_drill_test_suffix, 'app_source': recovery_drill_app_source, 'primary_containers': recovery_drill_primary_containers, 'admin_username': recovery_drill_admin_username, 'reader_username': recovery_drill_reader_username, 'resource_profile': recovery_drill_resource_profile, 'application_image_provenance_keys': application_image_provenance_keys | default({})} | to_nice_json }}"
       delegate_to: localhost
       become: false
 

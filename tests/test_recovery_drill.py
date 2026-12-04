@@ -106,7 +106,8 @@ class RecoveryPreparationTest(unittest.TestCase):
             cfg = {**request(), 'resource_profile': 'constrained'}
             with self.assertRaisesRegex(ValueError, 'saved CI image'):
                 prepare.prepare(cfg, payload, root / 'no-artifact')
-            receipt = {'image': 'ghcr.io/example/staff@sha256:' + 'b' * 64}
+            receipt = dict(schema=1, image=prepare.artifact.REPOSITORY + '@sha256:' + 'b' * 64,
+                           revision=cfg['staff_revision'], platform='linux/amd64', image_id='sha256:' + 'c' * 64)
             with patch.object(prepare.artifact, 'saved', return_value=receipt):
                 prepare.prepare(cfg, payload, root / 'bounded')
             compose = json.loads((root / 'bounded/compose.json').read_text())

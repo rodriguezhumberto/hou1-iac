@@ -41,7 +41,11 @@
       ansible.builtin.copy:
         dest: '{{ host_recovery_staging.path }}/request.json'
         mode: '0600'
-        content: "{{ host_recovery_request | to_nice_json }}"
+        content: >-
+          {{ host_recovery_request |
+             combine({'application_image_provenance_keys': application_image_provenance_keys | default({}),
+                      'application_image_require_provenance': application_image_require_provenance | default(false)}) |
+             to_nice_json }}
       delegate_to: localhost
       become: false
 

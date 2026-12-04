@@ -30,6 +30,12 @@ if not _trust_path.exists():
 spec = importlib.util.spec_from_file_location('host_recovery_proxy_trust', _trust_path)
 proxy_trust = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(proxy_trust)
+_artifact_path = Path(__file__).resolve().with_name('artifact.py')
+if not _artifact_path.exists():
+    _artifact_path = Path(__file__).resolve().parents[2] / 'application_image/files/artifact.py'
+spec = importlib.util.spec_from_file_location('host_recovery_application_artifact', _artifact_path)
+artifact = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(artifact)
 
 
 def configure(cfg):
@@ -191,9 +197,18 @@ def install(cfg):
     if run('docker', 'ps', '-aq').strip() or run('docker', 'image', 'ls', '-aq').strip():
         raise ValueError('Cold-host recovery requires empty container and image stores')
     payload = ROOT / 'payload'
+    receipt = cfg.get('application_image')
+    if receipt is not None:
+        receipt = artifact.verify_saved(receipt, cfg['staff_revision'], pull=True,
+                                        keys=cfg.get('application_image_provenance_keys'),
+                                        require_provenance=artifact.production_provenance_required(cfg))
+        cfg['application_image'] = receipt
+        write('request.json', cfg)
     # CI-backed recovery pulls the saved application artifact; legacy archives
     # retain their explicitly recorded source-build recovery method.
     for image in sorted(set(cfg['image_lock'].values())):
+        if receipt and image == receipt['image']:
+            continue
         run('docker', 'pull', '--platform', 'linux/amd64', image, timeout=900)
     run('git', 'clone', '--branch', 'recovery', '--single-branch', str(ROOT / 'staff.bundle'), str(APP))
     run('git', '-C', str(APP), 'checkout', '--detach', cfg['staff_revision'])
@@ -202,14 +217,7 @@ def install(cfg):
     for path in [APP, *APP.rglob('*')]:
         if not path.is_symlink() and '.git' not in path.relative_to(APP).parts:
             path.chmod(0o755 if path.is_dir() or path.stat().st_mode & 0o111 else 0o644)
-    receipt = cfg.get('application_image')
-    if receipt is not None:
-        spec = importlib.util.spec_from_file_location('application_artifact', ROOT / 'artifact.py')
-        artifact = importlib.util.module_from_spec(spec); spec.loader.exec_module(artifact)
-        receipt = artifact.verify_saved(receipt, cfg['staff_revision'])
-        cfg['application_image'] = receipt
-        write('request.json', cfg)
-    else:
+    if receipt is None:
         env = saved_environment(payload / 'app-config/.env')
         keys = ['PUBLIC_HCAPTCHA_SITE_KEY', 'PUBLIC_VAPID_PUBLIC_KEY', 'PUBLIC_SITE_ORIGIN',
                 'STAFF_OIDC_ISSUER', 'STAFF_OIDC_CLIENT_ID', 'STAFF_OIDC_REDIRECT_URI',
@@ -579,10 +587,16 @@ def main(action):
     if action == 'publish' and cfg.get('quarantine', False):
         raise ValueError('Quarantined replacement cannot be published; use a separate reviewed handoff')
     configure(cfg)
-    if cfg['environment'] == 'production' and not cfg.get('application_image'):
-        raise ValueError('Production recovery requires a CI artifact')
     if action == 'recover-publication':
         return recover_publication(cfg)
+    receipt = cfg.get('application_image')
+    if cfg['environment'] == 'production' and not receipt:
+        raise ValueError('Production recovery requires a CI artifact')
+    if action == 'publish':
+        if receipt is not None:
+            artifact.validate_receipt(receipt, cfg['staff_revision'])
+        artifact.verify_receipt_provenance(receipt, cfg.get('application_image_provenance_keys'),
+                                           required=artifact.production_provenance_required(cfg))
     try:
         return {'restore': restore, 'publish': publish}[action](cfg)
     except Exception as error:

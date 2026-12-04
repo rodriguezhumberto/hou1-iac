@@ -2,6 +2,11 @@
 # Copy image and revision from the CI image-release.json receipt.
 application_image_reference: ''
 application_image_revision: ''
+# Supply CI provenance and independently pinned OpenBao public Ed25519 keys.
+application_image_provenance: {}
+application_image_provenance_keys: {}
+# Activate in trusted production inputs after validating signed deployment and recovery.
+application_image_require_provenance: false
 # CI deployments require a SOPS JSON bundle with GHCR_USERNAME and a dedicated
 # read:packages GHCR_TOKEN. Legacy source-built recovery may omit both inputs.
 application_image_registry_secret_source: ''

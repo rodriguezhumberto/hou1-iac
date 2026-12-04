@@ -1,4 +1,5 @@
 """Production recovery uses explicit destinations and rejects rehearsal state."""
+import base64
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -43,7 +44,9 @@ def fixture(root):
     metadata = json.loads((payload / 'recovery.json').read_text())
     metadata.update(environment='production', recovery_files=[cfg['runtime_age_path']])
     (payload / 'recovery.json').write_text(json.dumps(metadata))
-    images.add_receipt(payload, cfg['staff_revision'])
+    selected, cfg['application_image_provenance_keys'] = images.signed_receipt(root, cfg['staff_revision'])
+    cfg['application_image_require_provenance'] = True
+    images.add_receipt(payload, cfg['staff_revision'], selected)
     lock = json.loads(lock_path.read_text()); lock.pop('node'); lock['astro-app'] = images.IMAGE
     lock_path.write_text(json.dumps(lock))
     values = dict(staff_vpn_subnet=cfg['netbird_subnet'], HOU1_VPN_IP='100.90.0.10',
@@ -115,7 +118,8 @@ class ProductionRecoveryTest(unittest.TestCase):
             saved = json.loads((output / 'request.json').read_text())
             self.assertEqual(saved['environment'], 'production')
             self.assertEqual(saved['deployment'], cfg['deployment'])
-            self.assertEqual(saved['application_image'], images.receipt(cfg['staff_revision']))
+            expected = json.loads((payload / 'app-config/application-image.json').read_text())
+            self.assertEqual(saved['application_image'], expected)
             self.assertFalse((output / 'Dockerfile.recovery').exists())
             self.assertFalse((output / 'isolation.py').exists())
             proxy = (output / 'authentik.conf').read_text()
@@ -171,6 +175,48 @@ class ProductionRecoveryTest(unittest.TestCase):
             metadata_path.write_text(json.dumps(metadata))
             with self.assertRaisesRegex(ValueError, 'requires a saved CI'):
                 host.prepare.prepare(cfg, payload, bundle, lock, root / 'legacy')
+
+    def test_production_recovery_rejects_an_unsigned_point_or_missing_trusted_key(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            cfg, payload, bundle, lock = fixture(root)
+            with self.assertRaisesRegex(ValueError, 'not in the trusted key ring'):
+                host.prepare.prepare({**cfg, 'application_image_provenance_keys': {}}, payload, bundle, lock, root / 'no-key')
+            images.write_saved_receipt(payload, images.receipt(cfg['staff_revision']))
+            self.assertTrue(host.prepare.prepare({**cfg, 'application_image_require_provenance': False},
+                                                 payload, bundle, lock, root / 'rollout')['prepared'])
+            with self.assertRaisesRegex(ValueError, 'requires a signed application image'):
+                host.prepare.prepare(cfg, payload, bundle, lock, root / 'unsigned')
+            self.assertFalse((root / 'no-key').exists())
+            self.assertFalse((root / 'unsigned').exists())
+
+    def test_publication_uses_current_controller_policy_and_keys(self):
+        play = yaml.safe_load((ROOT / 'ansible/playbooks/publish-production-recovery.yml').read_text())[0]
+        guard = next(task for task in play['pre_tasks'] if task.get('name') ==
+                     'Verify retained production image proof against current controller trust')
+        argv = guard['ansible.builtin.command']['argv']
+        argv[1] = argv[1].replace('{{ playbook_dir }}/roles', str(ROLES))
+        finished = {'ansible.builtin.debug': {'msg': 'START PUBLICATION'}}
+        with tempfile.TemporaryDirectory() as directory:
+            signed, keys = images.signed_receipt(Path(directory))
+            for receipt, policy, trust, accepted in [
+                (signed, True, keys, True),
+                (signed, True, {}, False),
+                (images.receipt(), True, keys, False),
+                (images.receipt(), False, keys, True),
+            ]:
+                with self.subTest(schema=receipt['schema'], policy=policy, trust=bool(trust)):
+                    staged = dict(application_image=receipt, application_image_require_provenance=False,
+                                  application_image_provenance_keys=keys)
+                    variables = dict(host_recovery_saved_request={
+                        'content': base64.b64encode(json.dumps(staged).encode()).decode()},
+                        host_recovery_request={'staff_revision': images.REVISION},
+                        application_image_require_provenance=policy, application_image_provenance_keys=trust)
+                    result = run_plays([dict(variables=variables, tasks=[guard, finished])])
+                    self.assertEqual(result.returncode == 0, accepted, result.stdout + result.stderr)
+                    self.assertEqual('START PUBLICATION' in result.stdout, accepted)
+                    if not accepted:
+                        self.assertIn('Production release proof could not be verified', result.stdout)
 
     def test_paths_and_external_networks_cannot_escape_the_contract(self):
         with tempfile.TemporaryDirectory() as directory:

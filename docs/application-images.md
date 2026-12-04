@@ -19,6 +19,48 @@ schema before deployment. It retains the matching source for Compose/Nginx and
 optional static content, replaces the build definition, then runs Compose with
 `--no-build`. `application-image.json` beside Compose records the result.
 
+## Production provenance
+
+Supply the decoded CI `image-provenance.json` object as
+`application_image_provenance` along with the digest and revision from the
+same artifact. The OpenBao administrator owns the nonexportable signing key
+and its rotation. The HOU1 operator owns the public key ring in trusted
+controller inputs, independently of releases and backups:
+
+```yaml
+application_image_provenance_keys:
+  v1: "<raw base64 Ed25519 public_key from the signer administrator>"
+```
+
+The controller verifies the signature offline using OpenSSL 3 before requesting
+registry credentials or changing application configuration. It checks the
+selected image digest, commit, source repository, platform, and protected
+`main` workflow identity. Isolated test deployments can use unsigned lab
+receipts or exercise the same verifier by supplying a signed production
+candidate. A supplied proof must verify even before enforcement is enabled.
+
+1. Configure and land the protected publisher described under Production
+   signing in the application repository's `docs/releases.md`.
+   Dispatch it to produce a signed candidate and a distinct signed rollback
+   release with a compatible database and configuration.
+2. Pin the public keys and run the normal deployment and recovery playbooks
+   with this verifier while `application_image_require_provenance` is false.
+   Validate the candidate in isolation, rehearse rollback with the second signed
+   release, and capture and rehearse restoring a matching encrypted production
+   recovery point that carries its signed receipt. Record both immutable release
+   identities, trusted key versions and the verified recovery point.
+3. After those checks pass, set `application_image_require_provenance: true`
+   in trusted production inputs for deployment, rollback, cold-host restore
+   and publication. All of those production operations then require a valid
+   signature, including publication of a previously staged recovery. Keep
+   the setting with the controller policy and public keys, outside individual
+   release receipts and recovery archives.
+
+Pass the same key ring to the cold-host recovery and component drill playbooks
+when restoring signed points. The controller and recovery hosts need OpenSSL 3.
+Keep older public keys for retained signed rollback releases and recovery points.
+Admission and recovery verify offline.
+
 ## Source and runtime ownership
 
 `app_source_directory` defaults to the sibling `{{ app_directory }}-source`.
@@ -59,8 +101,9 @@ configuration. For an isolated ingress-only run,
 `webstack_bootstrap_ingress_only: true` limits the selected services; ordinary
 provisioning renders declared configuration.
 
-To roll back, select the previous validated digest and matching source revision,
-then repeat deployment and acceptance. Check database compatibility first; code
+To roll back, select the previous validated digest, matching source revision
+and its matching signed proof when production enforcement is active. Then repeat
+deployment and acceptance. Check database compatibility first; code
 rollback does not reverse data/schema changes. On a database at care schema 5
 or newer, the deployment preflight requires the image's `io.staff-app.care-schema-max`
 label to cover the installed version. Use a compatible digest or a paired
@@ -79,6 +122,11 @@ checkout layout and moves source on the next application reconciliation.
 The encrypted point includes that receipt; contradictions stop capture/recovery.
 It excludes registry credentials and the offline owner key. The manifest digest
 is portable; local Docker `image_id` values may differ across storage engines.
+New signed receipts retain the production provenance in the encrypted point.
+Production cold recovery checks it against independently supplied trust keys.
+Older unsigned points remain readable for inventory, data recovery and isolated
+rehearsal under their existing environment rules. Once production enforcement
+is enabled, cold restore and publication require signed points.
 
 Recovery pulls the saved digest and checks runtime labels, never substituting a
 build or another image on failure. Digest-backed image locks use `astro-app`

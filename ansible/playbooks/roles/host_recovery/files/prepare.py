@@ -211,6 +211,8 @@ def prepare(request, payload, source_bundle, image_lock, output):
     origins = validate(request, metadata, lock, app, netbird)
     original_netbird_secrets = netbird_secrets(netbird, payload / 'netbird-files')
     receipt = artifact.saved(payload, request['staff_revision'])
+    artifact.verify_receipt_provenance(receipt, request.get('application_image_provenance_keys'),
+                                       required=artifact.production_provenance_required(request))
     auth = yaml.safe_load((payload / 'authentik/compose.yaml').read_text())
     vpn = yaml.safe_load((payload / 'netbird-files/compose.yaml').read_text())
     web = yaml.safe_load((payload / 'app-config/docker-compose.yml').read_text())

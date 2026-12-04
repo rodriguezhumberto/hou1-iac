@@ -5,9 +5,24 @@
       - application_image_reference is match('^ghcr\.io/rodriguezhumberto/pearland-paws/app@sha256:[a-f0-9]{64}$')
       - application_image_revision is match('^[a-f0-9]{40}$')
       - (deploy_ref | default(application_image_revision)) == application_image_revision
+      - application_image_require_provenance is boolean
+      - application_image_provenance is mapping
       - application_image_registry_secret_source is match('^/')
       - application_image_registry_age_key_file is match('^/')
     fail_msg: Supply the CI digest and matching revision, plus private controller SOPS inputs for read-only GHCR access.
+
+- name: Verify signed release proof before requesting registry access
+  ansible.builtin.command:
+    argv: ['{{ ansible_playbook_python }}', '{{ role_path }}/files/artifact.py',
+           --image, '{{ application_image_reference }}', --revision, '{{ application_image_revision }}', --provenance-only]
+    stdin: "{{ {'provenance': application_image_provenance, 'keys': application_image_provenance_keys} | to_json }}"
+  delegate_to: localhost
+  become: false
+  changed_when: false
+  register: application_image_proof
+  when: >-
+    application_image_provenance != {} or
+    (application_image_require_provenance and (cms_environment != 'test' or inventory_hostname in groups.get('prod_env', [])))
 
 - name: Ensure the root-owned helper directory exists
   ansible.builtin.file:
@@ -32,4 +47,7 @@
 
 - name: Retain only the verified nonsecret artifact identity
   ansible.builtin.set_fact:
-    application_image_verified: '{{ application_image_command_result.stdout | from_json }}'
+    application_image_verified: >-
+      {{ (application_image_command_result.stdout | from_json) |
+         combine({} if application_image_proof is skipped else
+                 {'schema': 2, 'provenance': application_image_proof.stdout | from_json}) }}
