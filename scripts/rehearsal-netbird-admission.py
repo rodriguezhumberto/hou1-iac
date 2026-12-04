@@ -57,17 +57,28 @@ def unique(items, key, value):
     return matches[0]
 
 
-STAFF_ROLES = ('reader', 'editor', 'admin')
+STAFF_ROLES = ('reader', 'editor', 'admin', 'sitter')
 
 
-def validate_assignments(assignments, emails):
+def staff_roles(assignment, allowed):
+    roles = assignment.get('roles') if 'roles' in assignment else [assignment.get('role')]
+    if (('role' in assignment and 'roles' in assignment)
+            or not isinstance(roles, list) or not roles
+            or any(not isinstance(role, str) or role not in allowed for role in roles)
+            or len(set(roles)) != len(roles)):
+        raise ValueError('Declare unique allowlisted users and explicit application/VPN permissions')
+    return roles
+
+
+def validate_assignments(assignments, emails, allowed_roles=STAFF_ROLES):
     if (not isinstance(assignments, list)
             or any(not isinstance(user, dict) or user.get('email') not in emails
-                   or user.get('role') not in STAFF_ROLES
                    or user.get('vpn_group', 'staff') not in ('staff', 'administrators')
                    or user.get('netbird_role', 'user') not in ('user', 'admin') for user in assignments)
             or len({user['email'] for user in assignments}) != len(assignments)):
         raise ValueError('Declare unique allowlisted users and explicit application/VPN permissions')
+    for user in assignments:
+        staff_roles(user, allowed_roles)
 
 
 def provision_base_users(assignments, users, auth):
@@ -125,7 +136,8 @@ def configure_staff_access(assignments, users, provider, auth, netbird, role_gro
         user = unique(matches, 'email', assignment['email'])
         if not user['is_active'] or user['path'] != 'goauthentik.io/sources/google':
             raise ValueError('Staff assignment requires an active Google-source identity')
-        desired = sorted((set(user.get('groups', [])) - set(role_ids.values())) | {role_ids[assignment['role']]})
+        desired_roles = {role_ids[role] for role in staff_roles(assignment, role_ids)}
+        desired = sorted((set(user.get('groups', [])) - set(role_ids.values())) | desired_roles)
         if sorted(user.get('groups', [])) != desired:
             auth('PATCH', 'core/users/' + str(user['pk']) + '/', {'groups': desired})
         actual = auth('GET', 'core/users/' + str(user['pk']) + '/')
@@ -165,7 +177,7 @@ def configure(config, auth, netbird, profile):
     if not emails or any(e != e.lower() or e.count('@') != 1 or '*' in e or any(c.isspace() for c in e) for e in emails):
         raise ValueError('Supply explicit lowercase Google account addresses')
     assignments = config.get('staff_users', [])
-    validate_assignments(assignments, emails)
+    validate_assignments(assignments, emails, profile['role_groups'])
     if type(config.get('provision_users', False)) is not bool:
         raise ValueError('provision_users must be a boolean')
     users = auth_results(auth, 'core/users/?page_size=1000')

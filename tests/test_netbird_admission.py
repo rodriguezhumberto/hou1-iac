@@ -180,6 +180,14 @@ class AdmissionTest(unittest.TestCase):
         self.assertTrue(evaluate(expression, self.users[0]))
         self.assertTrue(evaluate(expression, self.users[1]))
 
+    def test_undeclared_sitter_assignment_fails_before_api_calls(self):
+        self.config['staff_users'] = [{'email': self.users[0]['email'], 'roles': ['sitter', 'editor']}]
+        with patch.object(self, 'auth') as auth, patch.object(self, 'netbird') as netbird:
+            with self.assertRaisesRegex(ValueError, 'explicit application/VPN permissions'):
+                m.configure(self.config, auth, netbird, self.profile)
+            auth.assert_not_called()
+            netbird.assert_not_called()
+
     def test_refuses_unknown_environment_or_unbounded_google_admission(self):
         for overrides in [{'environment': 'staging'}, {'google_emails': []}, {'google_emails': ['*@gmail.com']}, {'fixture_users': ['allowed']}, {'staff_users': [{'email': 'other@gmail.com', 'role': 'admin'}]}, {'staff_users': [{'email': 'allowed@gmail.com', 'role': 'owner'}]}]:
             self.setUp()
@@ -429,6 +437,19 @@ class StaffAccessTest(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 m.validate_assignments([{**base, **change}], [base['email']])
 
+    def test_sitter_and_editor_roles_are_additive_and_must_be_declared(self):
+        email = 'base@example.invalid'
+        base = {'email': email, 'roles': ['sitter', 'editor']}
+        m.validate_assignments([base], [email], {'sitter', 'editor'})
+        for assignment, roles in [
+            (base, {'editor'}),
+            ({**base, 'role': 'admin'}, {'admin', 'sitter', 'editor'}),
+            ({**base, 'roles': ['sitter', 'sitter']}, {'sitter'}),
+            ({**base, 'roles': []}, {'sitter'}),
+        ]:
+            with self.subTest(assignment=assignment), self.assertRaises(ValueError):
+                m.validate_assignments([assignment], [email], roles)
+
     def test_scheduled_reconcile_skips_a_busy_controller_lock_before_loading_secrets(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'operation.lock'
@@ -442,9 +463,10 @@ class StaffAccessTest(unittest.TestCase):
                 load.assert_not_called()
                 self.assertEqual(json.loads(output.getvalue()), {'skipped': 'managed operation active'})
 
-    def test_app_admin_gets_staff_network_access_without_network_admin_privileges(self):
+    def test_staff_roles_reconcile_without_network_admin_privileges(self):
         user = {'pk': 7, 'email': 'allowed@gmail.com', 'is_active': True,
                 'path': 'goauthentik.io/sources/google', 'groups': ['unrelated', 'reader']}
+        role_groups = {**identity_names()['role_groups'], 'sitter': 'fixture-staff-sitter'}
         nb_user = {'id': 'human', 'email': user['email'], 'idp_id': 'connector',
                    'role': 'user', 'is_blocked': False, 'pending_approval': False,
                    'auto_groups': ['existing']}
@@ -453,7 +475,7 @@ class StaffAccessTest(unittest.TestCase):
 
         def auth(method, path, body=None):
             if path.startswith('core/groups/?'):
-                return {'results': [{'pk': role, 'name': name} for role, name in identity_names()['role_groups'].items()]}
+                return {'results': [{'pk': role, 'name': name} for role, name in role_groups.items()]}
             if path == 'core/users/7/':
                 if method == 'PATCH': user.update(body);updates.append(('auth', copy.deepcopy(body)))
                 return copy.deepcopy(user)
@@ -470,16 +492,28 @@ class StaffAccessTest(unittest.TestCase):
                 return nb_user
             raise AssertionError((method, path))
 
-        args = ([{'email': user['email'], 'role': 'admin'}], [user], {'id': 'connector'}, auth, netbird, identity_names()['role_groups'])
-        report = m.configure_staff_access(*args)
+        args = ([user], {'id': 'connector'}, auth, netbird, role_groups)
+        admin = [{'email': user['email'], 'role': 'admin'}]
+        report = m.configure_staff_access(admin, *args)
         self.assertEqual(report, {'staff_users_configured': 1, 'staff_users_awaiting_first_login': 0})
         self.assertEqual(user['groups'], ['admin', 'unrelated'])
         self.assertEqual(nb_user['auto_groups'], ['existing', 'staff-group'])
         self.assertEqual(nb_user['role'], 'user')
         self.assertNotIn('administrators', nb_user['auto_groups'])
         self.assertEqual(len(updates), 2)
-        m.configure_staff_access(*args)
+        m.configure_staff_access(admin, *args)
         self.assertEqual(len(updates), 2)
+
+        for assignment, groups in [({'roles': ['sitter', 'editor']}, ['editor', 'sitter', 'unrelated']),
+                                   ({'role': 'sitter'}, ['sitter', 'unrelated']),
+                                   ({'role': 'reader'}, ['reader', 'unrelated'])]:
+            with self.subTest(assignment=assignment):
+                updates.clear()
+                assignments = [{'email': user['email'], **assignment}]
+                self.assertEqual(m.configure_staff_access(assignments, *args), report)
+                self.assertEqual(user['groups'], groups)
+                m.configure_staff_access(assignments, *args)
+                self.assertEqual(updates, [('auth', {'groups': groups})])
 
     def test_unknown_identity_waits_without_granting_any_role_or_network_access(self):
         def auth(method, path, body=None):

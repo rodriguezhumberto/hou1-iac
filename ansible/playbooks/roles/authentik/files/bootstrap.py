@@ -108,8 +108,10 @@ def resolve_profile(public_profile, names):
         raise ValueError('Identity names belong to a different environment')
     if any(key in public_profile['staff'] for key in ('client_id', 'application_name')):
         raise ValueError('Staff identity names must come from SOPS, not the public profile')
+    required_roles = {'reader', 'editor', 'admin'}
+    role_keys = set(names['role_groups'])
     if (set(names['staff']) != {'client_id', 'application_name'}
-            or set(names['role_groups']) != {'reader', 'editor', 'admin'}
+            or not required_roles <= role_keys <= required_roles | {'sitter'}
             or set(names['scope_mapping_names']) != {'profile', 'groups', 'audience'}):
         raise ValueError('Supply the complete private identity naming contract')
     for key in ('role_groups', 'scope_mapping_names'):
