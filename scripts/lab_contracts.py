@@ -101,10 +101,13 @@ def source_roles(config):
         mapping = ast.literal_eval(tree)
     except (SyntaxError, ValueError):
         raise ValueError('The application role mapping must use supported string literals') from None
-    require(isinstance(mapping, dict) and len(tree.keys) == len(mapping) == 3
+    required = {'reader', 'editor', 'admin'}
+    require(isinstance(mapping, dict) and len(tree.keys) == len(mapping)
             and all(isinstance(key, str) and key.strip() for key in mapping)
-            and set(mapping.values()) == {'reader', 'editor', 'admin'},
-            'The application must declare three distinct staff role groups')
+            and all(isinstance(value, str) for value in mapping.values())
+            and len(mapping) == len(set(mapping.values()))
+            and required <= set(mapping.values()) <= required | {'sitter'},
+            'The application must declare distinct names for the supported staff roles')
     return {role: group for group, role in mapping.items()}
 
 
@@ -119,7 +122,8 @@ def validate_identity(config, selected, roles, env):
             and profile['netbird_url'] == config['management_url']
             and profile['issuer_host'] == 'auth-test.' + config['namespace'],
             'The identity profile must select the lab issuer and VPN account')
-    require(profile['role_groups'] == roles, 'Identity role groups differ from the selected application release')
+    require(all(roles.get(role) == group for role, group in profile['role_groups'].items()),
+            'Identity role groups differ from the selected application release')
     client = profile['staff']['client_id']
     require(selected['staff_client_id'] == client
             and selected['staff_issuer'] == 'https://' + profile['issuer_host'] + '/application/o/' + client + '/'
@@ -134,7 +138,7 @@ def validate_identity(config, selected, roles, env):
     for user in users:
         groups = user.get('groups', [])
         require(isinstance(groups, list) and all(isinstance(group, str) for group in groups)
-                and set(groups) <= set(roles.values()), 'Staff users reference an undeclared role group')
+                and set(groups) <= set(profile['role_groups'].values()), 'Staff users reference an undeclared role group')
 
 
 def validate_backups(config, selections, env):

@@ -440,6 +440,13 @@ class AuthentikBootstrapTest(unittest.TestCase):
         self.assertEqual(resolved, identity_profile('prod'))
         self.assertNotIn('client_id', public['staff'])
         self.assertNotIn('role_groups', public)
+        names_with_sitter = identity_names('prod')
+        names_with_sitter['role_groups']['sitter'] = 'fixture-staff-sitter'
+        sitter_profile = bootstrap.resolve_profile(public, names_with_sitter)
+        sitter_manifest = identity_manifest('prod', profile=sitter_profile)
+        bootstrap.validate_manifest(sitter_manifest, 'prod', sitter_profile)
+        self.assertIn('fixture-staff-sitter', next(
+            scope['expression'] for scope in sitter_manifest['scope_mappings'] if scope['scope_name'] == 'groups'))
         with self.assertRaises(ValueError):
             bootstrap.resolve_profile(public, identity_names('test'))
         with self.assertRaises(ValueError):
@@ -448,6 +455,12 @@ class AuthentikBootstrapTest(unittest.TestCase):
             names = identity_names('prod')
             names[key] = {}
             with self.subTest(key=key), self.assertRaises(ValueError):
+                bootstrap.resolve_profile(public, names)
+        for extra_roles in ({'sitter': names_with_sitter['role_groups']['reader']},
+                            {'unknown': 'fixture-staff-unknown'}):
+            names = identity_names('prod')
+            names['role_groups'].update(extra_roles)
+            with self.subTest(extra_roles=extra_roles), self.assertRaises(ValueError):
                 bootstrap.resolve_profile(public, names)
         for target in ('group', 'scope'):
             manifest = identity_manifest('prod')
