@@ -9,21 +9,8 @@
       - application_image_registry_age_key_file is match('^/')
     fail_msg: Supply the CI digest and matching revision, plus private controller SOPS inputs for read-only GHCR access.
 
-- name: Ensure the root-owned helper directory exists
-  ansible.builtin.file:
-    path: /usr/local/libexec
-    state: directory
-    owner: root
-    group: root
-    mode: '0755'
-
-- name: Install the artifact verification helper
-  ansible.builtin.copy:
-    src: artifact.py
-    dest: /usr/local/libexec/hou1-application-artifact.py
-    owner: root
-    group: root
-    mode: '0755'
+- name: Install the application artifact verifier
+  ansible.builtin.import_tasks: install-verifier.yml
 
 - name: Pull and verify the application before changing deployment configuration
   ansible.builtin.include_tasks: registry-command.yml
