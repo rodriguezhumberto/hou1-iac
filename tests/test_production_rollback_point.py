@@ -51,6 +51,9 @@ class ProductionRollbackPointTest(unittest.TestCase):
         self.images = recovery.lock()
         self.images.pop('node')
         self.images['astro-app'] = self.image
+        self.auth_compose = Path(self.config['authentik']['root']) / 'compose.yaml'
+        postgres = self.images['postgresql'].replace('postgres@', 'postgres:18.7-alpine@')
+        self.auth_compose.write_text(json.dumps({'services': {'postgresql': {'image': postgres}}}))
         self.lock = self.root / 'image-lock.json'
         self.lock.write_text(json.dumps(self.images))
         self.source = self.capture(CREATED)
@@ -202,3 +205,18 @@ class ProductionRollbackPointTest(unittest.TestCase):
         self.assertEqual(first.returncode, 0, stderr)
         self.assertEqual(json.loads(stdout), self.assert_success(second))
         self.assertEqual(list(self.store.iterdir()), [final])
+
+    def test_rejects_postgresql_digest_mismatch_against_authenticated_compose(self):
+        self.lock.write_text(json.dumps({**self.images, 'postgresql': 'postgres@sha256:' + 'c' * 64}))
+        self.assert_rejected(self.cli(*self.preserve_args()), 'PostgreSQL image lock differs from the authenticated backup')
+        self.assertEqual(list(self.store.iterdir()), [])
+        self.lock.write_text(json.dumps(self.images))
+        report = self.assert_success(self.cli(*self.preserve_args()))
+        self.assert_success(self.check(report['binding_sha256']))
+
+    def test_rejects_backup_without_a_postgresql_digest(self):
+        self.auth_compose.write_text(json.dumps({'services': {'postgresql': {'image': 'postgres:18.7-alpine'}}}))
+        point = self.capture(CREATED + 60)
+        self.assert_rejected(self.cli(*self.preserve_args(source=point, point_id=point.name)),
+                             'Authenticated backup must record a digest-pinned PostgreSQL image')
+        self.assertEqual(list(self.store.iterdir()), [])

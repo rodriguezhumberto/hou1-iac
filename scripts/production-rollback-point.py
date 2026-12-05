@@ -16,6 +16,8 @@ import stat
 import subprocess
 import tempfile
 
+import yaml
+
 from lab_backup_runtime import POINT_FILES, point_files
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -102,8 +104,18 @@ def verify_payload(stage, scratch, identity, release):
         receipt = prepare.artifact.saved(payload, revision)
         require(receipt is not None and receipt['image'] == release['application_image'],
                 'Authenticated point has a different application image')
-        prepare.validate_image_lock(json.loads((stage / 'image-lock.json').read_bytes()), receipt, revision,
-                                    production=True)
+        image_lock = json.loads((stage / 'image-lock.json').read_bytes())
+        prepare.validate_image_lock(image_lock, receipt, revision, production=True)
+        try:
+            saved_compose = yaml.safe_load((payload / 'authentik/compose.yaml').read_bytes())
+            saved_postgres = saved_compose['services']['postgresql']['image']
+        except (KeyError, TypeError, yaml.YAMLError):
+            saved_postgres = None
+        match = re.fullmatch(r'(?:docker\.io/library/)?postgres(?::[A-Za-z0-9_][A-Za-z0-9_.-]{0,127})?'
+                             r'@(sha256:[a-f0-9]{64})', saved_postgres) if isinstance(saved_postgres, str) else None
+        require(match is not None, 'Authenticated backup must record a digest-pinned PostgreSQL image')
+        require(image_lock['postgresql'] == 'postgres@' + match[1],
+                'PostgreSQL image lock differs from the authenticated backup')
         prepare.source_dockerfile(stage / 'staff.bundle', work / 'source.git', revision)
 
 
