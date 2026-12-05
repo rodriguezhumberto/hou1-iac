@@ -21,8 +21,11 @@ import yaml
 from lab_backup_runtime import POINT_FILES, point_files
 
 ROOT = Path(__file__).resolve().parents[1]
-PREPARE = ROOT / 'ansible/playbooks/roles/host_recovery/files/prepare.py'
-FILES = (*POINT_FILES, 'staff.bundle', 'image-lock.json')
+ROLES = ROOT / 'ansible/playbooks/roles'
+PREPARE = ROLES / 'host_recovery/files/prepare.py'
+ARTIFACT = ROLES / 'application_image/files/artifact.py'
+IMAGE_LOCK = 'image-lock.json'
+FILES = (*POINT_FILES, 'staff.bundle', IMAGE_LOCK)
 BINDING = 'rollback-binding.json'
 POINT_ID = r'[0-9]{8}T[0-9]{6}Z-[a-f0-9]{12}'
 SHA256 = r'[a-f0-9]{64}'
@@ -59,6 +62,21 @@ def regular_file(path):
 def digest(path):
     with regular_file(path) as stream:
         return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+
+def unique_json_fields(pairs):
+    fields = {}
+    for name, value in pairs:
+        require(name not in fields, 'Duplicate field in rollback metadata')
+        fields[name] = value
+    return fields
+
+
+def verified_json(path, expected, error):
+    with regular_file(path) as stream:
+        contents = stream.read()
+    require(hashlib.sha256(contents).hexdigest() == expected, error)
+    return json.loads(contents, object_pairs_hook=unique_json_fields)
 
 
 def validate_point(path, point_id, archive_hash):
@@ -104,7 +122,7 @@ def verify_payload(stage, scratch, identity, release):
         receipt = prepare.artifact.saved(payload, revision)
         require(receipt is not None and receipt['image'] == release['application_image'],
                 'Authenticated point has a different application image')
-        image_lock = json.loads((stage / 'image-lock.json').read_bytes())
+        image_lock = json.loads((stage / IMAGE_LOCK).read_bytes(), object_pairs_hook=unique_json_fields)
         prepare.validate_image_lock(image_lock, receipt, revision, production=True)
         try:
             saved_compose = yaml.safe_load((payload / 'authentik/compose.yaml').read_bytes())
@@ -124,16 +142,27 @@ def check(store, point_id, binding_sha256):
     require(re.fullmatch(SHA256, binding_sha256), 'Specify the recorded rollback binding SHA256')
     point = private_directory(store / point_id)
     require({path.name for path in point.iterdir()} == {*FILES, BINDING}, 'Incomplete stored rollback point')
-    with regular_file(point / BINDING) as stream:
-        contents = stream.read()
-    require(hashlib.sha256(contents).hexdigest() == binding_sha256, 'Stored rollback binding differs')
-    binding = json.loads(contents)
-    require(binding['schema'] == 1 and binding['environment'] == 'production'
-            and binding['point_id'] == point_id and set(binding['files']) == set(FILES),
+    binding = verified_json(point / BINDING, binding_sha256, 'Stored rollback binding differs')
+    require(isinstance(binding, dict) and type(binding.get('schema')) is int and binding['schema'] == 1
+            and binding.get('environment') == 'production' and binding.get('point_id') == point_id
+            and isinstance(binding.get('files'), dict) and set(binding['files']) == set(FILES),
             'Invalid stored rollback binding')
+    release = binding.get('release')
+    require(isinstance(release, dict), 'Invalid stored rollback release')
+    infrastructure = release.get('infrastructure_revision')
+    require(isinstance(infrastructure, str) and re.fullmatch(REVISION, infrastructure),
+            'Invalid stored rollback infrastructure revision')
+    image = release.get('application_image')
+    load(ARTIFACT).validate_reference(image, release.get('staff_revision'))
+
+    hashes = binding['files']
+    lock = verified_json(point / IMAGE_LOCK, hashes[IMAGE_LOCK], 'Stored rollback file differs: ' + IMAGE_LOCK)
+    require(isinstance(lock, dict) and lock.get('astro-app') == image,
+            'Rollback release image differs from the stored image lock')
     for name in FILES:
-        require(digest(point / name) == binding['files'][name], 'Stored rollback file differs: ' + name)
-    validate_point(point, point_id, binding['files']['recovery.age'])
+        if name != IMAGE_LOCK:
+            require(digest(point / name) == hashes[name], 'Stored rollback file differs: ' + name)
+    validate_point(point, point_id, hashes['recovery.age'])
     return {**binding, 'binding_sha256': binding_sha256}
 
 
@@ -162,7 +191,7 @@ def preserve(args):
             'Keep the private offline age identity separate from the point and rollback store')
     require(not scratch.is_relative_to(store), 'Use private verification scratch outside rollback storage')
     inputs = {name: source / name for name in POINT_FILES}
-    inputs.update({'staff.bundle': args.source_bundle, 'image-lock.json': args.image_lock})
+    inputs.update({'staff.bundle': args.source_bundle, IMAGE_LOCK: args.image_lock})
     release = {'infrastructure_revision': args.infrastructure_revision, 'staff_revision': args.staff_revision,
                'application_image': args.application_image}
 

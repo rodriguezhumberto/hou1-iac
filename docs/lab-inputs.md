@@ -28,36 +28,14 @@ The old private assembler must not overwrite reviewed inputs.
 
 ## Checks
 
-The workflow checks both inventories locally, then:
+Use a standalone source bundle and matching CI receipt. Keep capability
+files operator-owned and mode `0600`. Add files accessed through custom
+lookups to the host's private `capabilities` list for drift detection.
 
-- Fetches the declared bundle branch into an empty temporary Git repository.
-  Incremental bundles and revisions differing from the image receipt fail.
-- Reads the selected source's static `GROUP_ROLES` object without executing
-  application code. The supported form is `const GROUP_ROLES = Object.freeze({...});`
-  with three quoted group names mapped to `reader`, `editor` and `admin`.
-  A changed representation needs an explicit adapter or a published JSON contract.
-- Validates an optional root `runtime-contract.json` from that same source revision.
-  Schema 1 declares `/api/health.json`, `/api/ready.json` and a 30-second stop grace.
-  Unknown or malformed declarations fail before host access. Releases without
-  the file keep their existing health checks. Declared releases must resolve a
-  Compose healthcheck for the application service that targets the readiness
-  endpoint, set the declared stop grace, report a defined healthy container
-  state, and return the strict readiness response from every running container.
-- Decrypts the identity naming bundle in memory, reuses the existing
-  identity-profile validator, and compares role groups, clients, issuer and user grants.
-- For legacy Authentik backups, encrypts a disposable value and decrypts it with
-  `rehearsal_host_age_key_source`. This verifies the declared self-check key, not
-  its installed copy or offline recovery. Unified backups instead require matching
-  source/receiver enablement, lab endpoints, the pinned source key and a valid recipient.
-
-Release files, the deployment identity and known referenced capability files are
-fingerprinted and rechecked before subsequent commands, alongside both repository
-refs and inventories. Each host's `capabilities`
-list declares additional files used by opaque lookups, such as HOU4's encrypted
-Grafana input. Keep all these files operator-owned and mode `0600`.
-Arbitrary custom lookups are not automatically discovered.
-Registry authorization, DNS-provider access, Google callbacks and actual backup
-recovery still require their separate checks.
+See [release and identity validation](../scripts/lab_contracts.py) for the
+accepted source role-map and optional runtime contract. Registry authorization,
+DNS-provider access, Google callbacks and service restore require separate
+acceptance.
 
 Run the checks without contacting either VM:
 

@@ -13,28 +13,50 @@ import yaml
 from helpers import ROOT, read_task_phases, run_play
 
 
+SOPS_ENVELOPE = re.compile(r'ENC\[AES256_GCM,data:[A-Za-z0-9+/=]*,iv:[A-Za-z0-9+/=]+,'
+                           r'tag:[A-Za-z0-9+/=]+,type:[a-z]+\]')
+
+
+def encrypted_leaves(value):
+    if isinstance(value, dict):
+        return all(encrypted_leaves(item) for item in value.values())
+    if isinstance(value, list):
+        return all(encrypted_leaves(item) for item in value)
+    return isinstance(value, str) and SOPS_ENVELOPE.fullmatch(value) is not None
+
+
 class SopsAgeTest(unittest.TestCase):
     def test_encrypted_files_have_no_plaintext_secret_values(self):
-        for name in ['authentik-test.enc.yaml', 'authentik-prod.enc.yaml']:
-            content = (ROOT / 'ansible/secrets' / name).read_text()
-            self.assertIn('ENC[AES256_GCM', content)
-            self.assertNotRegex(content, r'(?m)^\s*(?:AUTHENTIK_SECRET_KEY|AUTHENTIK_POSTGRES_PASSWORD|STAFF_OIDC_CLIENT_SECRET|NETBIRD_OIDC_CLIENT_SECRET):\s+[^E\n]')
+        sources = [*ROOT.glob('ansible/secrets/*.enc.*'),
+                   *ROOT.glob('ansible/inventory/group_vars/*.sops.yml')]
+        rules = yaml.safe_load((ROOT / '.sops.yaml').read_text())['creation_rules']
+        self.assertTrue(sources)
+        for source in sorted(sources):
+            relative = source.relative_to(ROOT).as_posix()
+            with self.subTest(source=relative):
+                loader = json.loads if source.suffix == '.json' else yaml.safe_load
+                try:
+                    bundle = loader(source.read_text())
+                except (json.JSONDecodeError, yaml.YAMLError):
+                    raise self.failureException('Invalid SOPS bundle syntax') from None
+                self.assertTrue(isinstance(bundle, dict), 'Invalid SOPS root object')
+                metadata = bundle.pop('sops')
+                self.assertTrue(bundle)
+                self.assertTrue(encrypted_leaves(bundle), 'SOPS payload contains a plaintext leaf')
+                matching = [rule for rule in rules if re.search(rule['path_regex'], relative)]
+                self.assertEqual(len(matching), 1)
+                recipients = {entry['recipient'] for entry in metadata['age']}
+                self.assertTrue(recipients == set(matching[0]['age'].split(',')),
+                                'SOPS recipients differ from the creation rule')
         recipients = {}
         for environment, opposite in [('test', 'PROD_'), ('prod', 'TEST_')]:
             bundle = yaml.safe_load((ROOT / f'ansible/inventory/group_vars/{environment}_env.sops.yml').read_text())
             values = {key: value for key, value in bundle.items() if key != 'sops'}
-            self.assertTrue(all(isinstance(value, str) and value.startswith('ENC[AES256_GCM,')
-                                for value in values.values()))
             self.assertFalse(any(key.startswith(opposite) for key in values))
             if environment == 'test':
                 self.assertFalse(any(key.startswith('netbird_owner_') for key in values))
             recipients[environment] = {entry['recipient'] for entry in bundle['sops']['age']}
             self.assertEqual(len(recipients[environment]), 2)
-            rules = yaml.safe_load((ROOT / '.sops.yaml').read_text())['creation_rules']
-            matching = [rule for rule in rules if re.search(rule['path_regex'],
-                        f'ansible/inventory/group_vars/{environment}_env.sops.yml')]
-            self.assertEqual(len(matching), 1)
-            self.assertEqual(set(matching[0]['age'].split(',')), recipients[environment])
         owner = yaml.safe_load((ROOT / 'ansible/secrets/authentik-prod.enc.yaml').read_text())['sops']['age'][0]['recipient']
         self.assertEqual(recipients['test'] & recipients['prod'], {owner})
 

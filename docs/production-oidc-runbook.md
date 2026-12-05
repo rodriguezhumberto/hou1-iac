@@ -151,6 +151,14 @@ existing encrypted bundles. Use `SOPS_AGE_KEY_FILE` for the deployment identity
 or pass `--input-age-key` if this bundle has a separate identity. `$INPUTS` in the
 companion playbook commands above and below remains their private extra-vars file.
 
+For care, provision OIDC and unified encrypted backups. Use absolute private
+`care_secret_source` and `care_controller_age_key_file` paths. The encrypted
+bundle supplies `CARE_ENVIRONMENT` and the `CARE_DATA_KEYS` map. Use independent
+keys per environment and select the write key with `care_data_key_id`. Confirm
+volume encryption, restored record readability and independent key custody
+before adding real records. Configure Google sync with separate account
+credentials and review its read-only mount, egress and schedule.
+
 Check the selection and compare its ciphertext SHA-256 to the reviewed record
 without contacting the host:
 

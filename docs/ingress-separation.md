@@ -1,60 +1,30 @@
 # Independent ingress migration
 
-Separate shared Nginx from the application Compose project so application
-activation and shutdown cannot stop the VPN control-plane proxy. Keep existing
-certificate, log and backend ingress paths stable.
+Separate Nginx from application lifecycle so replacing the application backend
+keeps the VPN control-plane proxy running. Use an application release with
+dynamic Docker DNS discovery and independent readiness.
 
-## Current preparation
-
-TLS, identity/VPN ingress operations and monitoring share the validated
+Set `shared_ingress_independent: true` in reviewed private inputs to activate
+the split. For explicit TLS, identity, VPN and monitoring consumers, select
 `shared_ingress_compose_directory`, `shared_ingress_compose_project` and
-`shared_ingress_compose_file` inputs. The [owning role](../ansible/playbooks/roles/shared_ingress/README.md#compose-selection)
-keeps compatible defaults for older inventories and TLS receiver configurations.
+`shared_ingress_compose_file`. Confirm the applicable defaults in the
+[role inputs](../ansible/playbooks/roles/shared_ingress/defaults/main.yml).
 
-The application release provides dynamic backend discovery and readiness without
-making Nginx wait for application startup. The infrastructure migration is
-feature gated: `shared_ingress_independent: false` keeps the combined project;
-`true` renders a separate Nginx project, backend network and recovery manifest.
+## Acceptance and rollback
 
-## Prerequisites
+1. Freeze the application image and source, infrastructure revisions and private
+   inputs. Verify a current encrypted recovery point.
+2. Validate both Compose projects and the split recovery manifest offline.
+   Record the old selectors and arm VM-local rollback. Keep console access
+   available and run the listener transfer on the host so controller SSH loss
+   cannot interrupt it.
+3. Verify VPN SSH, TLS renewal, identity and VPN endpoints, application routing
+   and monitoring before disarming rollback.
+4. Repeat with unchanged inputs. Stop and replace the application backend at a
+   different address. Verify ingress stays available and resumes routing.
+5. Rehearse rollback and recover from an encrypted point on an empty test host.
+   Record existing-host adoption and fresh-host results separately.
 
-- Give TLS renewal, Authentik, NetBird and monitoring an explicit ingress
-  directory/project/file selector. Defaults retain the current application project.
-- Publish an immutable application release whose Nginx template resolves its
-  backend through Docker DNS at runtime. Remove Nginx's application-health startup
-  dependency. Test absent, late and replaced backends without reloading ingress.
-- Preserve cold recovery. The split manifest records both Compose selectors,
-  the backend network and exact stop/start rollback commands. The installed
-  recovery validator rejects edits or incomplete selectors before activation.
-
-The selector is a preparation step; selecting another directory alone does not
-migrate containers, routing, boot recovery or backups.
-
-## Implementation and acceptance order
-
-1. Freeze the application release receipt, both infrastructure revisions and
-   private inputs. Verify input contracts and a fresh encrypted recovery point.
-2. Give shared ingress its own Compose project and Docker-only boot unit. Own its
-   backend networks explicitly and allow startup before application enrollment or
-   readiness. Preserve the environment's existing network isolation.
-3. Validate the split Compose model and recovery manifest offline. During cutover,
-   drain the legacy listener with Nginx's graceful `SIGQUIT` and 30-second stop
-   grace, then start independent Nginx. Compose's healthcheck/`--wait` gate must
-   pass before the cutover succeeds. A host-local systemd operation stops the
-   independent listener before restoring legacy if activation fails. This does
-   not change the application readiness endpoints.
-4. Record the old selectors and arm a VM-local rollback timer before production
-   use. Run the listener transfer locally on HOU1 so losing controller SSH cannot
-   interrupt it.
-5. Verify fresh VPN SSH, TLS renewal, identity/control-plane endpoints, application
-   routing and monitoring. Only then disarm rollback. Keep independent Proxmox
-   console or guest-agent access available throughout.
-6. Repeat unchanged inputs; unrelated container IDs must remain stable. Stop and
-   replace the application backend, including a changed address, and verify
-   automatic proxy recovery while ingress and administrative access stay up.
-7. Rehearse interruption and rollback, then deploy frozen inputs to clean lab
-   hosts. Record fresh-host results separately from adoption of existing hosts.
-
-Shared ingress remains a single service: stopping it still interrupts the VPN
-control-plane endpoint. Keep ingress-stop drills separate from application
-failure checks and retain their VM-local recovery timer.
+Ingress-stop drills interrupt the VPN control-plane endpoint and need their own
+local recovery timer. [Application lifecycle evidence](evidence/application-lifecycle-2026-11-17.md)
+records the application-side readiness and shutdown work.

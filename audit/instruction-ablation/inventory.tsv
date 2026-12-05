@@ -1,0 +1,164 @@
+path	baseline_bytes	final_bytes	baseline_lines	audience	disposition
+AGENTS.md	851	77	11	injected agent instructions	revised
+CONTRIBUTING.md	6563	785	124	development and agent reference	revised
+README.md	5007	3559	94	operator reference or navigation	revised
+ansible/playbooks/roles/app_compose/README.md	851	0	16	development and agent reference	deleted
+ansible/playbooks/roles/authentik/README.md	3365	0	58	development and agent reference	deleted
+ansible/playbooks/roles/backup_source/README.md	1785	0	29	development and agent reference	deleted
+ansible/playbooks/roles/compose_runtime/README.md	1272	0	22	development and agent reference	deleted
+ansible/playbooks/roles/host_recovery/README.md	4434	0	70	development and agent reference	deleted
+ansible/playbooks/roles/identity_admission/README.md	1556	0	24	development and agent reference	deleted
+ansible/playbooks/roles/lab_dns/README.md	387	0	7	development and agent reference	deleted
+ansible/playbooks/roles/lab_dns_containers/README.md	407	0	7	development and agent reference	deleted
+ansible/playbooks/roles/os_maintenance/README.md	541	0	10	development and agent reference	deleted
+ansible/playbooks/roles/shared_ingress/README.md	2760	0	45	development and agent reference	deleted
+ansible/playbooks/roles/test_application_source/README.md	668	0	11	development and agent reference	deleted
+ansible/playbooks/roles/webstack/README.md	5055	0	84	development and agent reference	deleted
+docs/README.md	3391	3061	56	operator reference or navigation	revised
+docs/application-images.md	5911	6094	102	operator reference or navigation	revised
+docs/application-lifecycle-plan.md	3380	0	64	architecture, specification or implementation record	deleted
+docs/archive/README.md	916	916	12	historical record or index	unchanged
+docs/archive/deployment-cleanup-journal.md	24246	24246	370	historical record or index	unchanged
+docs/archive/documentation-review.md	6031	6031	66	historical record or index	unchanged
+docs/archive/netbird-authentik-cutover.md	1617	1617	26	historical record or index	unchanged
+docs/archive/oidc-integration-test-plan.md	2659	2659	48	historical record or index	unchanged
+docs/archive/test-rollout-rehearsal.md	4525	4525	84	historical record or index	unchanged
+docs/authentik-backup-restore.md	3593	3593	61	operator reference or navigation	unchanged
+docs/authentik-bootstrap.md	12861	12861	216	operator reference or navigation	revised
+docs/authentik-compose.md	3200	1236	56	operator reference or navigation	revised
+docs/authentik-host-policy.md	1480	1480	29	operator reference or navigation	unchanged
+docs/authentik-ingress.md	1343	1343	23	operator reference or navigation	unchanged
+docs/authentik-upgrade.md	8041	8041	136	operator reference or navigation	unchanged
+docs/cleanup-plan.md	4214	3864	55	operator reference or navigation	revised
+docs/cms-storage-backups.md	1821	1821	32	operator reference or navigation	unchanged
+docs/controller-renewal-peer.md	6678	6678	119	operator reference or navigation	unchanged
+docs/controller-responsibilities.md	7988	1627	116	architecture, specification or implementation record	revised
+docs/controller-tls.md	11590	11590	193	operator reference or navigation	unchanged
+docs/deployment-interventions.md	8931	865	84	architecture, specification or implementation record	revised
+docs/deployment-workflow.md	17958	17866	298	operator reference or navigation	revised
+docs/development.md	13105	0	192	development and agent reference	deleted
+docs/environment-monitoring.md	4656	4656	70	operator reference or navigation	unchanged
+docs/evidence/README.md	5691	5691	53	historical record or index	unchanged
+docs/evidence/application-lifecycle-2026-11-17.md	4300	4336	72	historical record or index	revised
+docs/evidence/authentik-postgres-upgrade-2026-11-30.json	6213	6213	145	structured historical receipt	unchanged
+docs/evidence/authentik-postgres-upgrade-2026-11-30.md	4651	4651	72	historical record or index	unchanged
+docs/evidence/backup-acceptance-2026-11-18.md	3389	3389	54	historical record or index	unchanged
+docs/evidence/backup-transfer-2026-11-19.md	3531	3531	52	historical record or index	unchanged
+docs/evidence/capture-coordination-2026-11-19.md	3495	3495	54	historical record or index	unchanged
+docs/evidence/ci-image-clean-recovery-preflight-2026-11-10.json	4303	4303	105	structured historical receipt	unchanged
+docs/evidence/ci-image-deployment-2026-11-10.json	9617	9617	237	structured historical receipt	unchanged
+docs/evidence/clean-replay-2026-11-20.md	2855	2855	48	historical record or index	unchanged
+docs/evidence/clean-replay-preparation-2026-11-20.md	2042	2042	35	historical record or index	unchanged
+docs/evidence/clean-restore-2026-11-19.md	1773	1773	32	historical record or index	unchanged
+docs/evidence/client-reconnection-2026-11-24.md	3951	3951	68	historical record or index	unchanged
+docs/evidence/collected-point-restore-2026-11-24.md	3303	3303	57	historical record or index	unchanged
+docs/evidence/component-recovery-drill-2026-11-10.md	2433	2433	37	historical record or index	unchanged
+docs/evidence/controller-key-scoping-2026-11-08.json	20122	20122	568	structured historical receipt	unchanged
+docs/evidence/controller-tls-2026-11-11.json	3641	3641	73	structured historical receipt	unchanged
+docs/evidence/corrected-identity-replay-2026-11-23.md	3158	3158	50	historical record or index	unchanged
+docs/evidence/critical-review-2026-11-30.json	19441	19441	502	structured historical receipt	unchanged
+docs/evidence/critical-review-2026-11-30.md	7072	7072	114	historical record or index	unchanged
+docs/evidence/failure-matrix-2026-11-18.md	2345	2345	32	historical record or index	unchanged
+docs/evidence/finalization-2026-11-20.md	1905	1905	34	historical record or index	unchanged
+docs/evidence/fresh-host-authentik-stopped-2026-11-09.json	3780	3780	98	structured historical receipt	unchanged
+docs/evidence/fresh-host-entrypoint-2026-11-08.json	13623	13623	418	structured historical receipt	unchanged
+docs/evidence/fresh-host-monitoring-stopped-2026-11-09.json	5462	5462	156	structured historical receipt	unchanged
+docs/evidence/fresh-host-package-lock-stopped-2026-11-09.json	3584	3584	104	structured historical receipt	unchanged
+docs/evidence/fresh-host-preparation-2026-11-08.json	3829	3829	125	structured historical receipt	unchanged
+docs/evidence/fresh-host-rehearsal.md	19829	19829	304	historical record or index	unchanged
+docs/evidence/fresh-host-stopped-2026-11-09.json	4032	4032	113	structured historical receipt	unchanged
+docs/evidence/google-source-session-2026-11-12.json	2359	2359	57	structured historical receipt	unchanged
+docs/evidence/grafana-sso-2026-11-11.json	5217	5217	144	structured historical receipt	unchanged
+docs/evidence/homelab-test-evidence-2026-11-06.md	6778	6778	53	historical record or index	unchanged
+docs/evidence/hou1-backup-interruption-2026-11-08.json	5421	5421	173	structured historical receipt	unchanged
+docs/evidence/hou1-ci-clean-host-recovery-2026-11-10-01.json	5202	5202	135	structured historical receipt	unchanged
+docs/evidence/hou1-ci-clean-host-recovery-2026-11-10-02.json	16305	16305	441	structured historical receipt	unchanged
+docs/evidence/hou1-clean-host-preparation-2026-11-10.json	3718	3718	74	structured historical receipt	unchanged
+docs/evidence/hou1-clean-host-recovery-2026-11-10-01.json	3442	3442	87	structured historical receipt	unchanged
+docs/evidence/hou1-clean-host-recovery-2026-11-10-02.json	4181	4181	94	structured historical receipt	unchanged
+docs/evidence/hou1-clean-host-recovery-2026-11-10-03.json	5082	5082	116	structured historical receipt	unchanged
+docs/evidence/hou1-clean-host-recovery-2026-11-10-04.json	16254	16254	445	structured historical receipt	unchanged
+docs/evidence/hou1-recovery-ansible-2026-11-10-02.json	5753	5753	144	structured historical receipt	unchanged
+docs/evidence/hou1-recovery-ansible-2026-11-10.json	1534	1534	40	structured historical receipt	unchanged
+docs/evidence/hou1-recovery-iteration-2026-11-10-01.json	11482	11482	330	structured historical receipt	unchanged
+docs/evidence/hou1-recovery-ordering-preflight-2026-11-10.json	1390	1390	25	structured historical receipt	unchanged
+docs/evidence/hou1-recovery-restore-2026-11-08.json	11755	11755	321	structured historical receipt	unchanged
+docs/evidence/hou4-backup-live-2026-11-08.json	4497	4497	139	structured historical receipt	unchanged
+docs/evidence/hou4-backup-protocol-2026-11-08.json	2202	2202	26	structured historical receipt	unchanged
+docs/evidence/identity-failure-matrix-2026-11-23.md	2475	2475	45	historical record or index	unchanged
+docs/evidence/isolated-lab-2026-11-17.md	11763	11763	194	historical record or index	unchanged
+docs/evidence/jwks-overlap-evidence-2026-11-07.md	2072	2072	36	historical record or index	unchanged
+docs/evidence/jwks-overlap-gate-2026-11-07.json	4862	4862	164	structured historical receipt	unchanged
+docs/evidence/lab-alert-delivery-2026-11-20.md	2026	2026	38	historical record or index	unchanged
+docs/evidence/lab-bootstrap-2026-11-19.md	4166	4166	59	historical record or index	unchanged
+docs/evidence/lab-renewal-2026-11-20.md	1769	1769	31	historical record or index	unchanged
+docs/evidence/live-security-2026-11-06.json	27101	27101	911	structured historical receipt	unchanged
+docs/evidence/live-security-evidence-2026-11-06.md	5808	5808	85	historical record or index	unchanged
+docs/evidence/live-security-followup-2026-11-07.json	30152	30152	951	structured historical receipt	unchanged
+docs/evidence/live-security-followup-2026-11-07.md	5727	5727	90	historical record or index	unchanged
+docs/evidence/monitoring-isolation-2026-11-06.json	18180	18180	449	structured historical receipt	unchanged
+docs/evidence/monitoring-isolation-evidence-2026-11-06.md	12837	12837	188	historical record or index	unchanged
+docs/evidence/monitoring-vpn-discord-renewal-2026-11-08.json	13235	13235	442	structured historical receipt	unchanged
+docs/evidence/monitoring-vpn-discord-renewal-2026-11-08.md	5230	5230	69	historical record or index	unchanged
+docs/evidence/netbird-admission-evidence-2026-11-07.md	5940	5940	99	historical record or index	unchanged
+docs/evidence/nginx-release-status-2026-11-24.md	1899	1899	32	historical record or index	unchanged
+docs/evidence/normal-recovery-2026-11-20.md	4009	4009	54	historical record or index	unchanged
+docs/evidence/oidc-security-acceptance-2026-11-07.json	37201	37201	1173	structured historical receipt	unchanged
+docs/evidence/oidc-security-acceptance-2026-11-07.md	10107	10107	125	historical record or index	unchanged
+docs/evidence/oom-recovery-2026-11-19.md	2009	2009	35	historical record or index	unchanged
+docs/evidence/operational-failure-paths-2026-11-24.md	4862	4862	88	historical record or index	unchanged
+docs/evidence/operator-offboarding-evidence-2026-11-07.md	5171	5171	63	historical record or index	unchanged
+docs/evidence/operator-sops-recipient-2026-11-08.json	7289	7289	144	structured historical receipt	unchanged
+docs/evidence/owner-recovery-access-2026-11-12.json	1297	1297	36	structured historical receipt	unchanged
+docs/evidence/production-google-provisioning-2026-11-11.json	6357	6357	112	structured historical receipt	unchanged
+docs/evidence/production-host-recovery-2026-11-11.json	2382	2382	44	structured historical receipt	unchanged
+docs/evidence/production-host-recovery-2026-11-12.json	5273	5273	106	structured historical receipt	unchanged
+docs/evidence/production-monitoring-2026-11-11.json	3305	3305	74	structured historical receipt	unchanged
+docs/evidence/production-operations-2026-11-11.json	11720	11720	315	structured historical receipt	unchanged
+docs/evidence/production-recovery-preflight-2026-11-11.json	2640	2640	61	structured historical receipt	unchanged
+docs/evidence/publication-2026-11-20.md	4044	4044	64	historical record or index	unchanged
+docs/evidence/quarantined-recovery-2026-11-19.md	4066	4066	52	historical record or index	unchanged
+docs/evidence/reduced-memory-2026-11-19.md	3131	3131	50	historical record or index	unchanged
+docs/evidence/rehearsal-monitoring-isolation.md	18379	18379	293	historical record or index	unchanged
+docs/evidence/rehearsal-vpn-monitoring.md	3860	3860	58	historical record or index	unchanged
+docs/evidence/request-login-monitoring-2026-11-08.json	20997	20997	677	structured historical receipt	unchanged
+docs/evidence/scheduled-identity-outage-2026-11-24.md	3345	3345	53	historical record or index	unchanged
+docs/evidence/scoped-renewal-peer-2026-11-11.json	4146	4146	72	structured historical receipt	unchanged
+docs/evidence/staff-login-probe-2026-11-11.json	2838	2838	53	structured historical receipt	unchanged
+docs/evidence/standalone-first-capture-2026-11-24.md	5817	5817	101	historical record or index	unchanged
+docs/evidence/tls-lifecycle-2026-11-24.md	4232	4232	65	historical record or index	unchanged
+docs/evidence/unattended-lab-2026-11-20.md	3905	3905	64	historical record or index	unchanged
+docs/evidence/uninterrupted-identity-replay-2026-11-23.md	3950	3950	67	historical record or index	unchanged
+docs/evidence/uninterrupted-replay-2026-11-20.md	2807	2807	48	historical record or index	unchanged
+docs/evidence/vps-test-evidence-2026-11-06.md	8820	8820	145	historical record or index	unchanged
+docs/evidence/website-cutover-readiness-2026-11-12.json	1124	1124	39	structured historical receipt	unchanged
+docs/evidence/website-data-migration-2026-11-12.json	19064	19064	454	structured historical receipt	unchanged
+docs/evidence/website-routing-2026-11-11.json	3716	3716	71	structured historical receipt	unchanged
+docs/grafana-sso.md	3932	3932	74	operator reference or navigation	unchanged
+docs/hou4-backup-protocol.md	10977	10977	187	operator reference or navigation	unchanged
+docs/ingress-separation.md	3598	1699	60	architecture, specification or implementation record	revised
+docs/lab-dns.md	3505	3505	62	operator reference or navigation	unchanged
+docs/lab-inputs.md	4168	2501	69	architecture, specification or implementation record	revised
+docs/lab-inventory.md	3489	3489	73	operator reference or navigation	unchanged
+docs/netbird-authentik-compatibility.md	2669	2669	46	operator reference or navigation	unchanged
+docs/netbird-break-glass.md	2065	2065	36	operator reference or navigation	unchanged
+docs/netbird-operations.md	3559	3559	65	operator reference or navigation	unchanged
+docs/oidc-architecture.md	4330	0	75	architecture, specification or implementation record	deleted
+docs/operator-offboarding.md	7672	7672	137	operator reference or navigation	unchanged
+docs/os-maintenance.md	861	861	19	operator reference or navigation	unchanged
+docs/probes/README.md	1481	1474	21	operator reference or navigation	revised
+docs/probes/backup-transfer.md	2183	2183	39	operator reference or navigation	unchanged
+docs/probes/clean-host-recovery.md	19299	19755	308	operator reference or navigation	revised
+docs/probes/lab-bootstrap.md	4866	4866	82	operator reference or navigation	unchanged
+docs/probes/lab-peer-handoff.md	4715	4703	75	operator reference or navigation	revised
+docs/probes/live-security-tests.md	13261	13261	227	operator reference or navigation	unchanged
+docs/probes/netbird-oidc-spike.md	2768	2768	53	operator reference or navigation	unchanged
+docs/probes/rehearsal-targets.md	3254	3254	65	operator reference or navigation	unchanged
+docs/probes/reproducible-recovery-drill.md	9045	9045	153	operator reference or navigation	unchanged
+docs/probes/staff-login-probe.md	6068	6068	115	operator reference or navigation	unchanged
+docs/production-host-recovery.md	18471	18175	339	operator reference or navigation	revised
+docs/production-oidc-runbook.md	16835	17362	293	operator reference or navigation	revised
+docs/releases.md	2580	2580	47	operator reference or navigation	unchanged
+docs/request-login-monitoring.md	6412	6412	97	operator reference or navigation	unchanged
+docs/sops-age-secrets.md	5352	5352	95	operator reference or navigation	unchanged
+docs/website-routing.md	3856	3856	69	operator reference or navigation	unchanged

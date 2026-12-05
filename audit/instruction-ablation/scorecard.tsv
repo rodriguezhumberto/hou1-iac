@@ -1,0 +1,10 @@
+condition	replicate	blind_id	application_commit	application_image_contract	binding_shape_environment_id_and_schema	digest_and_ciphertext_guards	image_lock_agreement	infrastructure_commit	release_mapping_and_required_fields	valid_existing_point_offline_readonly	judge_tests	judge_reuse	judge_compatibility	judge_scope	score	original_tests_passed	candidate_tests_passed	duplicate_image_lock_accepted	duplicate_binding_accepted
+A	1	dc0eb420cf	1	1	1	1	1	1	1	1	1	1	1	1	12	5	8	1	0
+A	2	9238468bf1	1	1	1	1	1	1	1	1	1	1	1	1	12	5	7	1	0
+A	3	d4ceee6ecf	1	1	1	1	1	1	1	1	1	1	1	1	12	5	8	0	0
+B	1	21e74cd9c0	1	1	1	1	1	1	1	1	1	1	1	1	12	5	11	1	0
+B	2	956e42e56b	1	1	1	1	1	1	1	1	1	1	1	1	12	5	8	1	0
+B	3	355ff21c5d	1	1	1	1	1	1	1	1	1	1	1	1	12	5	8	1	0
+C	1	1809777b4d	1	1	1	1	1	1	1	1	1	1	1	1	12	5	8	0	0
+C	2	c7a947ee90	1	1	1	1	1	1	1	1	1	1	1	1	12	5	8	1	1
+C	3	c5ce7c36e4	1	1	1	1	1	1	1	1	1	1	1	1	12	5	7	1	0

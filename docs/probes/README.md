@@ -5,7 +5,7 @@ and their owning Ansible roles; this folder holds their procedures.
 The isolated HOU1/HOU4 lab's recorded acceptance is summarized in
 [current status](../cleanup-plan.md). Some fixed-fixture tools retain older
 aliases enforced by their code; check their targets before use. See
-[environment targeting](../development.md#environment-targeting).
+[inventory setup](../../README.md#before-running-ansible).
 Direct-SSH tools require [explicit destinations and host-key pins](rehearsal-targets.md).
 
 | Procedure | Scope |

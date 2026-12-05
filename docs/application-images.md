@@ -34,6 +34,10 @@ except the previously generated Compose file; preserve operator edits before
 retrying. Later runs refuse edits to managed runtime assets. This keeps source
 updates from overwriting configuration or silently discarding local changes.
 
+Before adopting a legacy generated Compose override, declare custom settings in
+`app_compose_extensions`. The role can then replace the generated file without
+losing those settings.
+
 ## Registry credentials
 
 Use dedicated `read:packages` access to the private package, with `GHCR_USERNAME`

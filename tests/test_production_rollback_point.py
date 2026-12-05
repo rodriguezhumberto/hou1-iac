@@ -125,6 +125,53 @@ class ProductionRollbackPointTest(unittest.TestCase):
         self.assertEqual(list(self.scratch.iterdir()), [])
         self.assertEqual(list(self.store.glob('.incoming-*')), [])
 
+    def test_check_rejects_invalid_bound_metadata_even_when_hashes_match(self):
+        self.assert_success(self.cli(*self.preserve_args()))
+        final = self.store / self.source.name
+        binding_path = final / 'rollback-binding.json'
+        lock_path = final / 'image-lock.json'
+        binding = json.loads(binding_path.read_bytes())
+        release = binding['release']
+        original_lock = lock_path.read_bytes()
+        self.identity.unlink()
+        shutil.rmtree(self.source)
+
+        duplicate_lock = b'{"astro-app": "unexpected",' + original_lock.lstrip()[1:]
+        conflicting_lock = json.dumps(dict(self.images, **{'astro-app': self.image[:-1] + 'f'})).encode()
+        for change, lock, expected in (
+            (dict(schema=True), original_lock, 'Invalid stored rollback binding'),
+            (dict(release=[]), original_lock, 'Invalid stored rollback release'),
+            (dict(release=dict(release, infrastructure_revision='main')), original_lock, 'infrastructure revision'),
+            (dict(release=dict(release, staff_revision='A' * 40)), original_lock, 'full source revision'),
+            (dict(release=dict(release, application_image='latest')), original_lock, 'application GHCR digest'),
+            ({}, conflicting_lock, 'differs from the stored image lock'),
+            ({}, duplicate_lock, 'Duplicate field in rollback metadata'),
+        ):
+            with self.subTest(expected=expected):
+                lock_path.write_bytes(lock)
+                hashes = dict(binding['files'], **{'image-lock.json': hashlib.sha256(lock).hexdigest()})
+                contents = json.dumps({**binding, **change, 'files': hashes}).encode()
+                binding_path.write_bytes(contents)
+                result = self.check(hashlib.sha256(contents).hexdigest())
+                self.assert_rejected(result, expected)
+                self.assertEqual(result.stdout, '')
+                self.assertEqual(binding_path.read_bytes(), contents)
+                self.assertEqual(lock_path.read_bytes(), lock)
+
+        lock_path.write_bytes(original_lock)
+        duplicate_binding = b'{"schema": 2,' + json.dumps(binding).encode()[1:]
+        binding_path.write_bytes(duplicate_binding)
+        self.assert_rejected(self.check(hashlib.sha256(duplicate_binding).hexdigest()),
+                             'Duplicate field in rollback metadata')
+
+    def test_preserve_rejects_ambiguous_image_lock_without_publishing(self):
+        lock = self.lock.read_bytes()
+        self.lock.write_bytes(b'{"astro-app": "unexpected",' + lock.lstrip()[1:])
+        self.assert_rejected(self.cli(*self.preserve_args()), 'Duplicate field in rollback metadata')
+        self.assertEqual(list(self.store.iterdir()), [])
+        self.lock.write_bytes(lock)
+        self.assert_success(self.cli(*self.preserve_args()))
+
     def test_exact_retry_and_same_day_source_removal(self):
         report = self.assert_success(self.cli(*self.preserve_args()))
         self.assertEqual(report, self.assert_success(self.cli(*self.preserve_args())))
