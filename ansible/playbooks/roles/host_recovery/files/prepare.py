@@ -32,6 +32,38 @@ REPOSITORIES = {'postgresql': 'postgres', 'authentik-server': 'ghcr.io/goauthent
                 'nginx': 'nginx', 'node': 'node'}
 
 
+def validate_image_lock(lock, receipt, revision, *, production):
+    repositories = dict(REPOSITORIES)
+    if production and receipt is None:
+        raise ValueError('Production recovery requires a saved CI application image receipt')
+    if receipt is not None:
+        artifact.validate_receipt(receipt, revision)
+        repositories.pop('node')
+        repositories['astro-app'] = artifact.REPOSITORY
+        if lock.get('astro-app') != receipt['image']:
+            raise ValueError('Image lock must preserve the saved application artifact')
+    if set(lock) != set(repositories):
+        raise ValueError('Require all runtime image digests (and the build base only for legacy recovery)')
+    for service, repo in repositories.items():
+        if not re.fullmatch(re.escape(repo) + r'@sha256:[0-9a-f]{64}', lock[service]):
+            raise ValueError('Unexpected image repository or mutable image reference')
+    if lock['authentik-server'] != lock['authentik-worker']:
+        raise ValueError('Authentik server and worker must use the same artifact')
+
+
+def source_dockerfile(bundle, repository, revision):
+    subprocess.run(['git', 'clone', '--bare', '--branch', 'recovery', str(bundle), str(repository)],
+                   capture_output=True, check=True, timeout=300)
+
+    def git(*args):
+        return subprocess.check_output(['git', '--git-dir=' + str(repository), *args],
+                                       stderr=subprocess.DEVNULL, timeout=120)
+
+    if git('rev-parse', 'refs/heads/recovery^{commit}').decode().strip() != revision:
+        raise ValueError('Source bundle does not match the saved revision')
+    return git('show', revision + ':astro-app/Dockerfile').decode()
+
+
 def validate(request, metadata, lock, app, netbird):
     contract.layout(request)
     isolation = contract.isolation(request)
@@ -65,23 +97,7 @@ def validate(request, metadata, lock, app, netbird):
             or app['HOU1_VPN_IP'] != request['server_ip']
             or ipaddress.ip_address(request['server_ip']) not in subnet):
         raise ValueError('Require the saved VPN boundary and one public bootstrap source (RFC1918 allowed for test only)')
-    repositories = dict(REPOSITORIES)
-    receipt = metadata.get('application_image')
-    if production and receipt is None:
-        raise ValueError('Production recovery requires a saved CI application image receipt')
-    if receipt is not None:
-        artifact.validate_receipt(receipt, request['staff_revision'])
-        repositories.pop('node')
-        repositories['astro-app'] = artifact.REPOSITORY
-        if lock.get('astro-app') != receipt['image']:
-            raise ValueError('Image lock must preserve the saved application artifact')
-    if set(lock) != set(repositories):
-        raise ValueError('Require all runtime image digests (and the build base only for legacy recovery)')
-    for service, repo in repositories.items():
-        if not re.fullmatch(re.escape(repo) + r'@sha256:[0-9a-f]{64}', lock[service]):
-            raise ValueError('Unexpected image repository or mutable image reference')
-    if lock['authentik-server'] != lock['authentik-worker']:
-        raise ValueError('Authentik server and worker must use the same artifact')
+    validate_image_lock(lock, metadata.get('application_image'), request['staff_revision'], production=production)
     saved = {
         'auth': app['STAFF_OIDC_ISSUER'], 'staff': app['STAFF_OIDC_REDIRECT_URI'],
         'public': app['PUBLIC_SITE_ORIGIN'], 'netbird': netbird['server']['exposedAddress'],
@@ -262,12 +278,7 @@ def prepare(request, payload, source_bundle, image_lock, output):
         secrets_path.write_text(json.dumps(original_netbird_secrets) + '\n')
         secrets_path.chmod(0o600)
         repository = output / 'source.git'
-        subprocess.run(['git', 'clone', '--bare', '--branch', 'recovery', str(source_bundle), str(repository)], capture_output=True, check=True)
-        def git(*args):
-            return subprocess.check_output(['git', '--git-dir=' + str(repository), *args], stderr=subprocess.DEVNULL)
-        if git('rev-parse', 'refs/heads/recovery').decode().strip() != request['staff_revision']:
-            raise ValueError('Source bundle does not match the saved revision')
-        dockerfile = git('show', request['staff_revision'] + ':astro-app/Dockerfile').decode()
+        dockerfile = source_dockerfile(source_bundle, repository, request['staff_revision'])
         if receipt is None and re.findall(r'^FROM (\S+)', dockerfile, re.M) != ['node:24.22.2', 'node:24.22.2']:
             raise ValueError('Review a changed build base before replacement recovery')
         if receipt is None:

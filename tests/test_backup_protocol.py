@@ -67,7 +67,7 @@ class BackupProtocolTest(unittest.TestCase):
     def fixture(self,root):
         app,auth,data,netbird=[root/p for p in ['app','auth','authdata','netbird']]
         for p in [app/'database',app/'media',auth,data/'media',data/'templates',data/'certs',data/'config',netbird/'data']:p.mkdir(parents=True,exist_ok=True)
-        with sqlite3.connect(app/'database/forms.db') as db:
+        with closing(sqlite3.connect(app/'database/forms.db')) as db, db:
             db.executescript('CREATE TABLE fixture (value text); INSERT INTO fixture VALUES ("recover-me");')
         (app/'media/photo.jpg').write_bytes(b'fixture-media')
         for p,names in [(auth,['compose.yaml','authentik.env','oidc-clients.env','secrets.enc.yaml']),(app,['.env','docker-compose.yml','docker-compose.override.yml']),(netbird,['compose.yaml','config.yaml','dashboard.env','secrets.json'])]:

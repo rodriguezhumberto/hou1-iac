@@ -71,7 +71,8 @@ class VerificationCleanupTest(unittest.TestCase):
             def stopped():
                 try:
                     return status.read_text().split()[2] == 'Z'
-                except FileNotFoundError:
+                except (FileNotFoundError, ProcessLookupError):
+                    # Linux can reap the process after the proc file is opened.
                     return True
             deadline = time.monotonic() + 5
             while not stopped() and time.monotonic() < deadline:
