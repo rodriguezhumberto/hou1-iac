@@ -17,9 +17,9 @@ staff_domain: staff.example.invalid
 Choose a compatible immutable application revision containing
 `nginx/secondary.conf.template` and canonical redirect support. Publish and select
 its matching CI image receipt through the normal digest workflow. Ansible refuses
-the new options on older application source. Changing routing requires a normal
-runtime render; do not use `webstack_preserve_runtime_environment: true` for this
-configuration change.
+the new options on older application source. Use `--mode reconcile` in the
+[production deployment command](production-oidc-runbook.md#established-host-deployment)
+to render changes to the routing configuration.
 
 When disabled, the deployment Compose file omits only the optional secondary-site
 template and static-content mounts. Its runtime hostnames and certificate directory

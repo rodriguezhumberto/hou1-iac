@@ -158,6 +158,29 @@ class LabContractsTest(unittest.TestCase):
         self.commit('invalid manifest symlink'); self.refresh_release()
         with self.assertRaises(ValueError): contracts.source_roles(self.config)
 
+    def test_release_supports_optional_sitter_group_before_it_is_provisioned(self):
+        roles = {**self.names['role_groups'], 'sitter': 'fixture-staff-sitter'}
+        self.names['role_groups']['sitter'] = roles['sitter']
+        self.encrypt_names()
+        with self.assertRaisesRegex(ValueError, 'role groups differ'):
+            self.validate()
+        del self.names['role_groups']['sitter']
+        self.encrypt_names()
+        (self.source / self.module).write_text("const GROUP_ROLES = Object.freeze(" + repr({
+            group: role for role, group in roles.items()
+        }) + ");\n")
+        self.git('-C', str(self.source), 'add', '.')
+        self.commit('sitter role'); self.refresh_release()
+        self.one['source_revision'] = self.config['application']['revision']
+        self.assertEqual(contracts.source_roles(self.config), roles)
+        self.validate()
+        self.one['staff_users'] = [{'username': 'fixture-sitter', 'groups': [roles['sitter']]}]
+        with self.assertRaisesRegex(ValueError, 'undeclared role group'):
+            self.validate()
+        self.names['role_groups']['sitter'] = roles['sitter']
+        self.encrypt_names()
+        self.validate()
+
     def test_wrong_identity_environment_client_or_unknown_user_group_is_rejected(self):
         for field, value in [('staff_client_id', 'another-client'),
                              ('staff_issuer', 'https://another.example.invalid/'),

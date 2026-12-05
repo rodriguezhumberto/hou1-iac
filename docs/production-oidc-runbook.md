@@ -132,6 +132,40 @@ or recoverability. Nightly points use only the owner recipient; a separately
 approved drill point may add a temporary recipient. Keep `hou1_backup_enabled: true`
 in later deployments to avoid recreating legacy backup cron jobs.
 
+## Current application inputs
+
+The production deployment operator owns
+`${XDG_STATE_HOME:-$HOME/.local/state}/production-application-inputs-active`.
+It contains one absolute path to the reviewed SOPS-encrypted JSON bundle for the
+next established-host deployment. Keep the pointer and bundle outside Git as
+operator-owned regular files with mode `0600`. Stage each promoted bundle at a
+new path, record its ciphertext SHA-256 with the release, and atomically replace
+the pointer on the deployment controller. Retain the previous encrypted snapshot
+for rollback. A configuration-only promotion follows the same procedure and can
+retain the image digest and source revision.
+
+The bundle declares the production environment, immutable image and matching
+`deploy_ref` / `application_image_revision`, and explicit boolean `care_enabled`
+and `care_public_availability` values. Keep required component secrets in their
+existing encrypted bundles. Use `SOPS_AGE_KEY_FILE` for the deployment identity
+or pass `--input-age-key` if this bundle has a separate identity. `$INPUTS` in the
+companion playbook commands above and below remains their private extra-vars file.
+
+Check the selection and compare its ciphertext SHA-256 to the reviewed record
+without contacting the host:
+
+```bash
+.venv/bin/python scripts/deploy-production.py --mode reconcile --check-inputs
+```
+
+For `reconcile`, the selected bundle supplies the application runtime fields
+used to render `.env`, including hCaptcha, web push, the staff session settings,
+and OIDC settings when enabled. The command reports missing or invalid field
+names before starting Ansible. Update the active bundle without the saved
+`webstack_preserve_runtime_environment` or `identity_admission_capture_admitted`
+flags. Keep retained snapshots intact and validate older bundles with
+`--mode image-only --rollback-inputs` when they rely on the installed runtime.
+
 ## Established-host deployment
 
 1. Verify refs, console/emergency access, secrets, backup and previous image.
@@ -149,17 +183,23 @@ in later deployments to avoid recreating legacy backup cron jobs.
    Preflight changes UFW; it is not read-only. Never run
    `authentik-bootstrap.yml` over restored identity data. For reviewed account or
    role changes, follow [admission reconciliation](authentik-bootstrap.md#google-admission-and-staffvpn-assignments).
-3. Deploy the selected CI image and matching configuration:
+3. Apply the current application inputs. Use `reconcile` for configuration
+   changes, including changes at the installed image digest:
 
    ```bash
-   ansible-playbook -i "$INVENTORY" ansible/playbooks/hou1.yml \
-     --limit prod_hou1 -e target_hosts=hou1_prod -e "@$INPUTS" --tags deploy
+   .venv/bin/python scripts/deploy-production.py --inventory "$INVENTORY" \
+     --mode reconcile --scope webstack
    ```
 
-   `webstack_preserve_runtime_environment: true` is for an image-only update with
-   an existing `.env`; configuration changes require normal rendering. Existing
-   production CMS data came from migration. A genuinely new site needs its own
-   initialization source; replacement recovery restores saved data without seeding.
+   The default scope runs the established `deploy` tag. Use `--scope host`
+   for full reconciliation. Choose `--mode image-only` explicitly when retaining
+   the existing runtime files. The command sets runtime preservation for that
+   invocation even if an older encrypted snapshot contains a copied preserve
+   flag. It also ignores any saved capture admission flag so the identity
+   reconciliation step acquires its own locks. `reconcile` renders `.env` and,
+   when care is enabled, `.care.env` before Compose activation. A genuinely new
+   site needs its own initialization source.
+   Replacement recovery restores saved data without seeding.
 4. Verify staff issuer/audience, PKCE, roles, protected APIs/media, logout/revocation
    and shared-password rejection using the application runbook. Confirm human
    Google login, VPN reconnection and personal-key SSH independently.
@@ -220,8 +260,11 @@ on failure. Do not fabricate status metrics to clear alerts.
 
 ## Rollback and recovery
 
-For application rollback, select `PREVIOUS_APP_IMAGE` and matching
-`PREVIOUS_STAFF_REF`, then repeat the tagged deployment and acceptance checks.
+For application rollback, check schema and runtime compatibility and pass the
+reviewed retained SOPS snapshot with `--rollback-inputs`. Its digest and revision
+must match `PREVIOUS_APP_IMAGE` and `PREVIOUS_STAFF_REF`. Choose the runtime mode
+explicitly and repeat acceptance checks. Update the current pointer to the
+accepted configuration before the next routine deployment.
 Code rollback does not reverse schema, data or identity changes. Historical
 migration evidence does not prove compatibility for a new release pair.
 

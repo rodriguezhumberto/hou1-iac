@@ -12,6 +12,20 @@
     - name: Validate inventory targeting before any connection or controller changes
       ansible.builtin.import_tasks: tasks/validate-target.yml
       tags: [always]
+    - name: Require invocation-scoped inputs for established production webstack deployments
+      ansible.builtin.assert:
+        that:
+          - inventory_hostname in groups.get('hou1_prod', [])
+          - hou1_production_deployment_mode | default('') in ['reconcile', 'image-only']
+          - webstack_preserve_runtime_environment is defined
+          - webstack_preserve_runtime_environment is boolean
+          - webstack_preserve_runtime_environment == (hou1_production_deployment_mode == 'image-only')
+          - not (webstack_bootstrap_ingress_only | default(false) | bool)
+        fail_msg: Use scripts/deploy-production.py with an explicit mode for established production webstack deployments.
+      when:
+        - inventory_hostname in groups.get('prod_env', [])
+        - not (node_bootstrap | bool)
+      tags: [deploy, webstack, ssl]
     - name: Validate host configuration for every run, including tagged runs
       ansible.builtin.import_role:
         name: netbird_common
