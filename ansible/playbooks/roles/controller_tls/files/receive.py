@@ -22,6 +22,20 @@ CONFIG = Path('/etc/hou1-tls/receiver.json')
 STATE = Path('/var/lib/hou1-tls')
 CAPTURE_LOCK = Path('/run/lock/hou1-backup-export.lock')
 WRITER_INTENT = Path('/var/lib/hou1-backup/restart-intent.json')
+RECEIVER_LOCK_TIMEOUT = 15
+
+
+def acquire_lock(lock, timeout, busy_message):
+    deadline = time.monotonic() + timeout
+    while True:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return
+        except BlockingIOError:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError(busy_message) from None
+            time.sleep(min(0.2, remaining))
 
 
 @contextmanager
@@ -32,14 +46,7 @@ def renewal_admission(timeout=900):
         info=os.fstat(lock.fileno())
         if not stat.S_ISREG(info.st_mode) or info.st_uid!=os.geteuid():
             raise PermissionError('Invalid capture lock')
-        deadline=time.monotonic()+timeout
-        while True:
-            try:
-                fcntl.flock(lock,fcntl.LOCK_EX | fcntl.LOCK_NB)
-                break
-            except BlockingIOError:
-                if time.monotonic()>=deadline:raise TimeoutError('Capture still owns renewal admission')
-                time.sleep(min(0.2,max(0,deadline-time.monotonic())))
+        acquire_lock(lock, timeout, 'Capture still owns renewal admission')
         if WRITER_INTENT.exists():raise RuntimeError('Interrupted writers require recovery before renewal')
         yield
 
@@ -357,7 +364,8 @@ def main():
     with ExitStack() as stack:
         if args==['--renew']:stack.enter_context(renewal_admission())
         lock=stack.enter_context(open(STATE/'receiver.lock','a'))
-        os.chmod(lock.name,0o600);fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        os.fchmod(lock.fileno(), 0o600)
+        acquire_lock(lock, RECEIVER_LOCK_TIMEOUT, 'Another operation still owns the TLS receiver lock')
         if args==['--metrics']:receipt=publish_status(c,data)
         elif args==['--verify']:receipt=verify_installed(c)
         else:receipt=install(c,data,bootstrap='--bootstrap' in args,prepare='--prepare' in args)

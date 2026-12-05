@@ -106,6 +106,9 @@ under `no_log`; no age identity or DNS credential is copied to HOU1.
    Gateway delivery shares the backup capture lock and rejects interrupted writer
    intent. Ansible imports rely on their caller's existing capture admission, so
    managed reconciliation does not acquire that lock twice.
+   Imports, renewal, verification and status publication wait up to 15 seconds
+   for the receiver lock. This lets a concurrent status update finish before
+   certificate work starts.
 4. Configure SSH with the pinned host key, HOU1 VPN address, `User hou1-renewal`,
    `StrictHostKeyChecking yes`, a populated `UserKnownHostsFile`, its dedicated
    `IdentityFile`, `IdentitiesOnly yes`, `BatchMode yes`, and
