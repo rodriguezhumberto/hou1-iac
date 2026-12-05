@@ -1,4 +1,5 @@
 """Renewal waits for managed deployment/capture without locking Ansible twice."""
+from concurrent.futures import ThreadPoolExecutor
 import fcntl
 import importlib.util
 import io
@@ -98,6 +99,41 @@ class TlsCoordinationTest(unittest.TestCase):
                 (root / 'capture.lock').symlink_to(root / 'intent')
                 with self.assertRaises(OSError), receiver.renewal_admission():
                     self.fail('Symlink admitted')
+
+    def test_certificate_prepare_waits_for_the_status_writer_on_the_receiver_lock(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with (root / 'receiver.lock').open('a') as status_writer, \
+                    patch.object(receiver, 'STATE', root), \
+                    patch.object(receiver, 'RECEIVER_LOCK_TIMEOUT', 2), \
+                    patch.object(receiver, 'read_config', return_value={}), \
+                    patch.object(receiver, 'install', return_value={'passed': True}) as install, \
+                    patch.object(sys, 'stdin', SimpleNamespace(buffer=io.BytesIO(b'{}'))), \
+                    patch.object(sys, 'stdout', io.StringIO()), \
+                    patch.object(sys, 'argv', ['receiver', '--prepare']), ThreadPoolExecutor() as executor:
+                fcntl.flock(status_writer, fcntl.LOCK_EX)
+                pending = executor.submit(receiver.main)
+                try:
+                    with self.assertRaises(TimeoutError):
+                        pending.result(timeout=0.2)
+                    install.assert_not_called()
+                finally:
+                    fcntl.flock(status_writer, fcntl.LOCK_UN)
+                pending.result(timeout=2)
+                install.assert_called_once_with({}, {}, bootstrap=False, prepare=True)
+
+    def test_receiver_lock_timeout_stops_verification_before_reading_certificates(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with (root / 'receiver.lock').open('a') as held, patch.object(receiver, 'STATE', root), \
+                    patch.object(receiver, 'RECEIVER_LOCK_TIMEOUT', 0), \
+                    patch.object(receiver, 'read_config', return_value={}), \
+                    patch.object(receiver, 'verify_installed') as verify, \
+                    patch.object(sys, 'argv', ['receiver', '--verify']):
+                fcntl.flock(held, fcntl.LOCK_EX)
+                with self.assertRaisesRegex(TimeoutError, 'TLS receiver lock'):
+                    receiver.main()
+                verify.assert_not_called()
 
     def test_controller_opt_out_and_timeout_leave_admission_owned(self):
         with tempfile.TemporaryDirectory() as directory:

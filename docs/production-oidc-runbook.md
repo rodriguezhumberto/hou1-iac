@@ -158,6 +158,14 @@ without contacting the host:
 .venv/bin/python scripts/deploy-production.py --mode reconcile --check-inputs
 ```
 
+For `reconcile`, the selected bundle supplies the application runtime fields
+used to render `.env`, including hCaptcha, web push, the staff session settings,
+and OIDC settings when enabled. The command reports missing or invalid field
+names before starting Ansible. Update the active bundle without the saved
+`webstack_preserve_runtime_environment` or `identity_admission_capture_admitted`
+flags. Keep retained snapshots intact and validate older bundles with
+`--mode image-only --rollback-inputs` when they rely on the installed runtime.
+
 ## Established-host deployment
 
 1. Verify refs, console/emergency access, secrets, backup and previous image.
