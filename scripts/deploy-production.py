@@ -12,6 +12,12 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 POINTER_NAME = 'production-application-inputs-active'
+RUNTIME_FIELDS = (
+    'public_hcaptcha_site_key', 'hcaptcha_secret_key',
+    'VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'VAPID_SUBJECT',
+    'STAFF_PASSWORD', 'STAFF_SESSION_SECRET',
+)
+OIDC_FIELDS = ('staff_oidc_issuer', 'staff_oidc_client_id', 'staff_oidc_client_secret')
 
 
 class InputError(Exception):
@@ -44,7 +50,7 @@ def current_bundle():
     return Path(paths[0])
 
 
-def production_inputs(ciphertext, env):
+def production_inputs(ciphertext, env, mode):
     decrypted = subprocess.run(
         ['sops', '--decrypt', '--input-type', 'json', '--output-type', 'json', '/dev/stdin'],
         input=ciphertext, capture_output=True, env=env, timeout=30,
@@ -75,7 +81,18 @@ def production_inputs(ciphertext, env):
             or values.get('deploy_ref') != revision or not isinstance(image, str)
             or not re.fullmatch(r'ghcr\.io/[^\s@]+@sha256:[a-f0-9]{64}', image)):
         raise InputError('Bundle must declare an immutable image digest and matching source revisions.')
+    if mode == 'reconcile':
+        validate_runtime_inputs(values)
     return values
+
+
+def validate_runtime_inputs(values):
+    invalid = [field for field in RUNTIME_FIELDS if not isinstance(values.get(field), str)]
+    if values['care_enabled'] or values.get('staff_oidc_issuer', '') != '':
+        invalid.extend(field for field in OIDC_FIELDS
+                       if not isinstance(values.get(field), str) or not values[field].strip())
+    if invalid:
+        raise InputError('Bundle must supply runtime settings for reconcile: ' + ', '.join(invalid) + '.')
 
 
 def main():
@@ -98,7 +115,7 @@ def main():
             if not args.input_age_key.is_absolute():
                 raise InputError('Input age identity must use an absolute path.')
             decryption_env['SOPS_AGE_KEY_FILE'] = str(args.input_age_key)
-        values = production_inputs(ciphertext, decryption_env)
+        values = production_inputs(ciphertext, decryption_env, args.mode)
         selection = 'rollback' if args.rollback_inputs else 'current'
         print(f'Validated {selection} production inputs for {args.mode}. '
               f'Bundle SHA-256 {hashlib.sha256(ciphertext).hexdigest()}.', flush=True)

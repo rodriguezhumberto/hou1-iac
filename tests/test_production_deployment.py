@@ -223,6 +223,31 @@ class ProductionDeploymentTest(unittest.TestCase):
         self.assertEqual(status, 17, output)
         self.assertNotIn('--tags', self.processes[-1][0])
 
+    def test_reconcile_preflight_rejects_incomplete_runtime_but_retained_image_only_still_works(self):
+        values = {**self.values, 'VAPID_PRIVATE_KEY': {'bad': self.fixture_secret}}
+        del values['public_hcaptcha_site_key'], values['staff_oidc_client_secret']
+        older = self.encrypt('retained.enc.json', values)
+        self.select(older)
+        for args in [('--check-inputs',), ('--inventory', str(self.inventory))]:
+            with self.subTest(args=args):
+                status, output = self.invoke('--mode', 'reconcile', *args)
+                self.assertEqual(status, 1, output)
+                self.assertIn('runtime settings for reconcile', output)
+                for field in ('public_hcaptcha_site_key', 'VAPID_PRIVATE_KEY', 'staff_oidc_client_secret'):
+                    self.assertIn(field, output)
+        self.assertEqual(self.processes, [])
+
+        args = ('--mode', 'image-only', '--rollback-inputs', str(older))
+        self.assertEqual(self.invoke(*args, '--check-inputs')[0], 0)
+        self.assertEqual(self.invoke(*args, '--inventory', str(self.inventory))[0], 17)
+        self.assertIs(self.processes[-1][1][LEGACY_FLAG], True)
+
+    def test_reconcile_without_care_or_oidc_accepts_existing_non_oidc_configuration(self):
+        values = {**self.values, 'care_enabled': False, 'care_public_availability': False}
+        del values['staff_oidc_issuer'], values['staff_oidc_client_id'], values['staff_oidc_client_secret']
+        self.select(self.encrypt('non-oidc.enc.json', values))
+        self.assertEqual(self.invoke('--mode', 'reconcile', '--check-inputs')[0], 0)
+
     def test_current_and_rollback_bundles_cannot_skip_identity_admission_locking(self):
         flag = 'identity_admission_capture_admitted'
         stale = self.encrypt('stale.enc.json', {**self.values, flag: True})
