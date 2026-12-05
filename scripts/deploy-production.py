@@ -105,11 +105,12 @@ def main():
         if args.check_inputs:
             return 0
 
-        # Existing snapshots may include the legacy boolean. Only this invocation sets it.
+        # The production wrapper holds no capture lock. Admission acquires its own.
         values.update(
             target_hosts='prod_hou1',
             hou1_production_deployment_mode=args.mode,
             webstack_preserve_runtime_environment=args.mode == 'image-only',
+            identity_admission_capture_admitted=False,
         )
         env = {**os.environ, 'ANSIBLE_HOST_KEY_CHECKING': 'True', 'ANSIBLE_HOST_PATTERN_MISMATCH': 'error'}
         env.setdefault('ANSIBLE_CONFIG', str(ROOT / 'ansible/ansible.cfg'))

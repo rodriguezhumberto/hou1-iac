@@ -222,3 +222,14 @@ class ProductionDeploymentTest(unittest.TestCase):
         status, output = self.invoke('--inventory', str(self.inventory), '--mode', 'reconcile', '--scope', 'host')
         self.assertEqual(status, 17, output)
         self.assertNotIn('--tags', self.processes[-1][0])
+
+    def test_current_and_rollback_bundles_cannot_skip_identity_admission_locking(self):
+        flag = 'identity_admission_capture_admitted'
+        stale = self.encrypt('stale.enc.json', {**self.values, flag: True})
+        self.select(stale)
+        for mode, extra_args in [('reconcile', ()),
+                                 ('image-only', ('--rollback-inputs', str(stale), '--scope', 'host'))]:
+            with self.subTest(mode=mode):
+                status, output = self.invoke('--inventory', str(self.inventory), '--mode', mode, *extra_args)
+                self.assertEqual(status, 17, output)
+                self.assertIs(self.processes[-1][1][flag], False)

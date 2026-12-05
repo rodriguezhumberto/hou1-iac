@@ -187,8 +187,10 @@ without contacting the host:
    for full reconciliation. Choose `--mode image-only` explicitly when retaining
    the existing runtime files. The command sets runtime preservation for that
    invocation even if an older encrypted snapshot contains a copied preserve
-   flag. `reconcile` renders `.env` and, when care is enabled, `.care.env` before
-   Compose activation. A genuinely new site needs its own initialization source.
+   flag. It also ignores any saved capture admission flag so the identity
+   reconciliation step acquires its own locks. `reconcile` renders `.env` and,
+   when care is enabled, `.care.env` before Compose activation. A genuinely new
+   site needs its own initialization source.
    Replacement recovery restores saved data without seeding.
 4. Verify staff issuer/audience, PKCE, roles, protected APIs/media, logout/revocation
    and shared-password rejection using the application runbook. Confirm human
