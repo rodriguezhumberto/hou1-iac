@@ -106,7 +106,9 @@ ciphertext on HOU1 for recovery. Its `IDENTITY_NAMES` object contains:
 
 - `environment`, matching the selected profile.
 - `staff.client_id` and `staff.application_name`.
-- `role_groups.reader`, `role_groups.editor`, and `role_groups.admin`.
+- `role_groups.reader`, `role_groups.editor`, and `role_groups.admin`. Add
+  `role_groups.sitter` after selecting an app release that recognizes it. Use the
+  exact application group name from the selected release's role mapping.
 - `scope_mapping_names.profile`, `.groups`, and `.audience`.
 
 Committed naming bundles authorize only the owner recipient. Grant temporary
@@ -135,9 +137,11 @@ role assignments or tokens on the command line:
 Also supply `ssh` (the SSH argument list for the selected host),
 `netbird_token_file` (a separate SOPS-encrypted, endpoint-bound API token bundle),
 `age_key_file` (its scoped identity path), `google_emails` (exact lowercase approved
-addresses), and optional `staff_users` entries with `email` and `role`
-(`reader`, `editor`, or `admin`). HTTPS origins, callback/logout lists and subnet
-syntax are validated, without prescribing hostname prefixes or DNS suffixes.
+addresses), and optional `staff_users` entries. Each entry supplies `email` and
+exactly one of `role` for a single app role or `roles` for a list, such as
+`[sitter, editor]`. Select roles from the private naming bundle. HTTPS origins,
+callback/logout lists and subnet syntax are validated, without prescribing
+hostname prefixes or DNS suffixes.
 Ports, credentials, paths, queries and fragments are refused in the management
 origin. The command discovers exactly one running Authentik container with
 `docker compose -p <profile-project> -f <profile-compose-file> ps -q <profile-service>`;
@@ -157,9 +161,7 @@ For declared base accounts, set `identity_admission_secret_source` in private
 inventory. The normal Authentik, full-stack and managed HOU1 entry points run
 [base-user reconciliation](../ansible/playbooks/roles/identity_admission/README.md).
 The encrypted manifest may set `provision_users: true` and explicitly declare
-`vpn_group` and `netbird_role` alongside each application role. Defaults retain
-staff-only connectivity and a regular NetBird user; elevated application roles
-alone never grant network administration.
+`vpn_group` and `netbird_role` alongside the application roles.
 
 Enable `identity_admission_schedule_enabled` with the controller transport and
 coordination lock to apply permissions automatically after first Google login.
@@ -174,6 +176,33 @@ permits active, allowlisted Google-source users only; the local emergency identi
 is preserved and has no rehearsal-fixture bypass. Use the
 [offboarding command](operator-offboarding.md) to revoke an existing identity and its sessions/devices; changing an allowlist
 alone does not revoke existing tokens or peers.
+
+### Sitter rollout and verification
+
+1. Confirm the deployed app release recognizes Sitter. Using the scoped age
+   identity, add its exact group name as `role_groups.sitter` in the selected
+   environment's SOPS naming bundle. Reconcile Authentik so the group and claim
+   mapping exist before assigning users.
+2. In an isolated test environment, add two approved Google accounts to the
+   encrypted allowlist and admission manifest. Assign one `role: sitter` and the
+   other `roles: [sitter, editor]`. Use regular Authentik accounts and NetBird
+   `staff`/`user` permissions. Authentik administrator membership, NetBird
+   administration and SSH access each require a separate grant. After the users'
+   first Google/NetBird login, reconcile admission and start fresh staff sessions.
+3. Copy the exact OIDC subject from each account's unlinked **My Events** page.
+   As Owner, link each subject to a different active profile in **Sitters**.
+   Assign each profile a different synthetic visit and meeting.
+4. Check both accounts in **Calendar** and **My Events**. Each should see only
+   its assignments and be able to make permitted updates to its own visits.
+   Check that direct requests for the other sitter's details or visit updates
+   are denied, and that a reassigned visit is no longer visible or writable by
+   its previous sitter. Verify the combined-role account can edit website
+   content and that both accounts are denied Owner routes and APIs. Confirm
+   staff VPN reachability and the absence of Authentik administrator, NetBird
+   administrator and SSH grants for both accounts.
+5. Record the tested release and results, remove fixture access, and verify
+   success before onboarding production sitters. Repeat the private naming and
+   admission steps with the production inventory and scoped credentials.
 
 ## Emergency identity and cleanup
 
