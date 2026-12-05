@@ -51,7 +51,10 @@ business hours, and `care_public_availability` opts in to the coarse public
 view. A normal deployment renders the application-only `.care.env` as root
 mode `0600`. Keep care inputs in every subsequent deployment of the enabled
 environment. Use image-only mode when deliberately preserving installed
-configuration. Nginx receives only the existing shared runtime environment.
+configuration. The [established production command](../../../../docs/production-oidc-runbook.md#current-application-inputs)
+resolves the operator's current encrypted input selection and sets runtime
+preservation from its invocation mode. Nginx receives only the existing shared
+runtime environment.
 
 The encrypted recovery point includes `.care.env` alongside the SQLite
 snapshot. The recovery code reinstalls the file with mode `0600`. Keep the

@@ -36,16 +36,18 @@ export ANSIBLE_HOST_KEY_CHECKING=True
 
 ## Updating a host
 
-Connect the controller to NetBird, then run:
+Connect the controller to NetBird. To reconcile the established production host
+using its [current encrypted application inputs](docs/production-oidc-runbook.md#current-application-inputs),
+run:
 
 ```bash
-ansible-playbook -i "$INVENTORY" ansible/playbooks/hou1.yml \
-  -e target_hosts=hou1_prod -e "@$INPUTS"
+.venv/bin/python scripts/deploy-production.py --inventory "$INVENTORY" \
+  --mode reconcile --scope host
 ```
 
-Use `--tags deploy` to update the app, `--tags ufw` to apply firewall/SSH settings,
-or `--skip-tags deploy` to skip the app. `deploy_ref` must match the selected
-image revision; it is not enough on its own. See [image inputs](docs/application-images.md).
+Use `--scope webstack` to update only the webstack, `hou1.yml --tags ufw` for
+firewall/SSH settings, and the [lab workflow](docs/deployment-workflow.md) for test hosts.
+See [image inputs](docs/application-images.md) for image-only updates and rollback.
 
 `netbird-control-plane.yml` and `netbird-dns.yml` manage the control plane and DNS.
 Use `hou1.yml --tags netbird` to check and update client enrollment. These also

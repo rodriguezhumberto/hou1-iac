@@ -27,13 +27,16 @@ continue to select their original source/image bindings until explicitly changed
 
 ## Deployment and rollback
 
-From the pinned infrastructure checkout, run the established-host deployment with
-the reviewed private release inputs. Verify health, login/roles, public denial and
+From the pinned infrastructure checkout, use the
+[established-host command](production-oidc-runbook.md#established-host-deployment)
+to deploy the reviewed bundle selected by the current private pointer. Verify
+health, login/roles, public denial and
 monitoring before accepting it. Keep the current and previous image and all images
 referenced by retained backups available in the registry.
 
 For code rollback, select the previous digest **and its matching revision**, then
-repeat deployment and acceptance. Do not rebuild or rely on a mutable image tag.
+repeat deployment with the retained encrypted snapshot and repeat acceptance.
+Do not rebuild or rely on a mutable image tag.
 Check schema/data compatibility first: source rollback does not undo migrations,
 CMS writes, uploads, sessions or identity changes.
 
