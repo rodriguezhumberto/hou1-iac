@@ -1,7 +1,7 @@
 # Authentik groups, claims, scopes, and isolated clients
 
 Use a private inventory for the selected environment; test deployments require an
-isolated host. See [environment targeting](development.md#environment-targeting).
+isolated host. See [inventory setup](../README.md#before-running-ansible).
 
 Run `playbooks/authentik-bootstrap.yml` only after the matching DNS/TLS ingress
 and SOPS/age secret workflow are ready:
@@ -159,7 +159,7 @@ administration alone never grants network administration.
 
 For declared base accounts, set `identity_admission_secret_source` in private
 inventory. The normal Authentik, full-stack and managed HOU1 entry points run
-[base-user reconciliation](../ansible/playbooks/roles/identity_admission/README.md).
+[admission role defaults](../ansible/playbooks/roles/identity_admission/defaults/main.yml).
 The encrypted manifest may set `provision_users: true` and explicitly declare
 `vpn_group` and `netbird_role` alongside the application roles.
 

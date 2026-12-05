@@ -1,8 +1,7 @@
 # Documentation
 
-Use the current guides below. Commands run from the repository root unless a
-guide says otherwise. [Development](development.md) maps the code and configuration;
-[contributing](../CONTRIBUTING.md) covers setup and local checks.
+Commands run from the repository root unless a guide says otherwise.
+[Contributing](../CONTRIBUTING.md) covers setup and local checks.
 
 ## Operations
 
@@ -25,23 +24,20 @@ guide says otherwise. [Development](development.md) maps the code and configurat
 
 ## Design and setup
 
-[Architecture](oidc-architecture.md), [Authentik Compose](authentik-compose.md),
+[Authentik Compose](authentik-compose.md),
 [identity/database upgrades](authentik-upgrade.md),
 [host policy](authentik-host-policy.md), [ingress](authentik-ingress.md),
 [identity bootstrap](authentik-bootstrap.md) and
 [NetBird compatibility](netbird-authentik-compatibility.md) describe supported contracts.
 The [implementation status](cleanup-plan.md) records accepted lab gates and
 remaining work; its linked archive preserves the development journal.
-The [intervention audit](deployment-interventions.md) tracks reproducibility gaps;
-the [managed lab workflow](deployment-workflow.md) coordinates existing test hosts.
+The [managed lab workflow](deployment-workflow.md) coordinates existing test hosts.
 [Lab DNS](lab-dns.md) owns opt-in bootstrap resolution and container DNS access.
 [Input contracts](lab-inputs.md) check release, identity and backup bindings locally.
 [Inventory generation](lab-inventory.md) prepares both access profiles and verifies
 the managed handoff before selecting a new snapshot.
 [Ingress separation](ingress-separation.md) records migration prerequisites and
 acceptance order.
-[Application lifecycle](application-lifecycle-plan.md) records portable health,
-storage recovery and shutdown work.
 
 ## Probes and drills
 

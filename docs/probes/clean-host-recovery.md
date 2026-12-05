@@ -37,7 +37,7 @@ For a separate fresh VM while HOU1 remains active, set
 VM's distinct LAN address. The controller source must remain one explicit `/32`;
 test restores accept a public or RFC1918 source; production requires a public
 source. Normal test restore requires its production-deny and test-address inputs,
-or the explicit test-only [provider isolation contract](../../ansible/playbooks/roles/host_recovery/README.md).
+or the explicit test-only [provider isolation contract](#provider-isolation).
 Run `restore-test-host.yml` with
 frozen point/source/image inputs and independent recovery access confirmed.
 
@@ -90,6 +90,15 @@ checkpoint. Wipe **HOU1 only**. A failure ends that clean attempt. Preserve its
 evidence before fixing the problem; a new clean attempt needs another
 operator-confirmed wipe. The operator may instead authorize the troubleshooting
 workflow below while keeping the current nodes.
+
+## Provider isolation
+
+For a LAN lab with independent isolation, use `host_recovery_isolation_mode: provider`.
+In private recovery inputs set `host_recovery_provider_isolation` with the target
+`address`, lowercase `mac`, `policy_sha256` and boolean `verified`. Set
+`verified: true` after confirming the applied provider policy for that interface
+outside the guest. Reuse the same receipt and owner when resuming. This mode
+requires a test inventory and replaces the host-isolation inputs.
 
 ## Inputs
 

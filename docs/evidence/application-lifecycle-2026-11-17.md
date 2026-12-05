@@ -2,7 +2,7 @@
 
 Application source: `b66570a`, branch `cleanup/application-readiness`.
 Infrastructure implementation: `656c49b`, branch `cleanup/environment-targeting`.
-See the [contract and work order](../application-lifecycle-plan.md).
+See [runtime validation](../lab-inputs.md#checks) and the [ingress migration](../ingress-separation.md).
 
 ## Scope and decisions
 

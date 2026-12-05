@@ -49,12 +49,8 @@ with `refs/heads/recovery` and the
   --staff-revision "$PREVIOUS_APP_COMMIT" --application-image "$PREVIOUS_APP_DIGEST"
 ```
 
-The command checks the collector receipt and authenticates the archive locally.
-It compares the saved application revision and image receipt with the selected
-release and checks the source bundle. The saved Authentik Compose configuration
-must pin a PostgreSQL digest that matches the runtime image lock. The command
-then publishes the encrypted point and its binding together under
-`$ROLLBACK_STORE/$POINT_ID`. Record the returned
+Preservation authenticates the selected backup and publishes the encrypted point
+under `$ROLLBACK_STORE/$POINT_ID`. Record the returned
 `binding_sha256` with the point ID, release and rollback window in the private
 release record outside the store. An exact retry returns the same binding.
 Different inputs for a stored ID fail. After a hard interruption, retry with the

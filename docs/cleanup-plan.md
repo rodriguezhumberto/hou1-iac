@@ -45,11 +45,5 @@ do not extend the recorded live-test scope.
   receipt. A source tag or merged PR does not change private inputs, old recovery
   points or a running node.
 
-## Design constraints retained
-
-Existing playbooks own resources and generated outputs; controller workflows
-coordinate those owners. Public entry points, variables, runtime paths and
-recovery formats stay compatible. Scoped encrypted inputs, environment guards,
-capture ordering, independent recovery access and failure journals remain part
-of the contract. Use the [intervention audit](deployment-interventions.md) for
-ownership details and [evidence index](evidence/README.md) for historical results.
+See the [intervention record](deployment-interventions.md) for external dependencies
+and the [evidence index](evidence/README.md) for historical results.

@@ -28,7 +28,7 @@ network changes.
 3. Freeze the infrastructure revisions, image lock/source bundle, encrypted
    capabilities and a final verified off-host point. Record authorization drift
    and pin the original HOU1 peer's ID/name/address from that point.
-   Use the [provider isolation contract](../../ansible/playbooks/roles/host_recovery/README.md)
+   Use the [provider isolation contract](clean-host-recovery.md#provider-isolation)
    for this lab. Freeze the independently checked applied-policy record, bind its
    digest to the replacement LAN address/MAC, and retain that owner through resume.
 4. Preserve the quarantine evidence, verified restore inputs and original HOU1

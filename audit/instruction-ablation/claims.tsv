@@ -1,0 +1,277 @@
+path	start_line	end_line	category	claim_group_and_basis
+AGENTS.md	1	3	irreducible-judgment-or-provenance	Navigation to contributor workflow. public API selection sometimes requires caller judgment
+AGENTS.md	4	4	mechanically-enforceable	Environment targeting, task order, rollback and secret handling | tests/test_environment_targeting.py, tests/test_sops_age.py, tests/test_production_rollback_point.py
+AGENTS.md	5	5	mechanically-enforceable	Output ownership and declared inputs | tests/test_role_contracts.py, tests/test_configuration_defaults.py
+AGENTS.md	6	6	irreducible-judgment-or-provenance	Private names and neutral placeholders require identifying organization-specific values. ciphertext checked mechanically
+AGENTS.md	7	7	mechanically-enforceable	Published paths, variables and formats | tests/test_configuration_defaults.py, tests/test_host_recovery.py, tests/test_production_rollback_point.py
+AGENTS.md	8	8	mechanically-enforceable	Local validation and regression discovery | Makefile, .github/workflows/validate.yml, scripts/test_shards.py
+AGENTS.md	9	9	irreducible-judgment-or-provenance	Live authorization is operator intent
+AGENTS.md	10	11	irreducible-judgment-or-provenance	Design rationale, documentation density and when an approval or delegate is warranted
+CONTRIBUTING.md	1	7	mechanically-enforceable	Entry points, guards, secret scope, owners and declared defaults | tests/test_environment_targeting.py, tests/test_role_contracts.py, tests/test_configuration_defaults.py
+CONTRIBUTING.md	8	18	restates-code-or-types	Tool setup, overrides and entry points | Makefile
+CONTRIBUTING.md	19	22	irreducible-judgment-or-provenance	Distinct disposable identity rehearsal and associated operating guidance
+CONTRIBUTING.md	23	33	restates-code-or-types	Target listing and standard invocations | Makefile help, scripts/validate.py
+CONTRIBUTING.md	34	41	mechanically-enforceable	Discovery and module assignment | scripts/test_shards.py, tests/test_test_shards.py
+CONTRIBUTING.md	42	64	irreducible-judgment-or-provenance	Test design, fixture scope, cleanup, batch boundaries and guarding against false positives require knowledge of the feature
+CONTRIBUTING.md	65	75	restates-code-or-types	Focused invocation and CI job provisioning | Makefile, .github/workflows/validate.yml
+CONTRIBUTING.md	76	94	restates-code-or-types	Job topology, required aggregate, cancellation, cache keys, defaults, timing and selectors | .github/workflows/validate.yml, .github/actions/validation-tools/action.yml, scripts/test_shards.py
+CONTRIBUTING.md	95	103	irreducible-judgment-or-provenance	Picking representative weights and accounting for expensive setup is a maintenance decision
+CONTRIBUTING.md	104	116	restates-code-or-types	Tool cache behavior and use of native environment overrides | .github/actions/validation-tools/action.yml, Makefile
+CONTRIBUTING.md	117	124	irreducible-judgment-or-provenance	Interpreting local skips and companion repository coverage
+README.md	1	14	irreducible-judgment-or-provenance	Project orientation, companion service ownership and operator guide navigation
+README.md	15	36	irreducible-judgment-or-provenance	Review a deployable revision, verify host keys independently and select private inputs
+README.md	37	58	irreducible-judgment-or-provenance	Operator selection of scope, entry point, release and maintenance window
+README.md	59	71	irreducible-judgment-or-provenance	Choose replacement versus new deployment and verify console access before SSH handoff
+README.md	72	75	mechanically-enforceable	SSH fallback duration, scope and cleanup | tests/test_netbird_workflow.py
+README.md	76	83	irreducible-judgment-or-provenance	Lab environment selection and scope of dated acceptance
+README.md	84	94	mechanically-enforceable	Capture admission, lab workflow phases and ingress opt-in | tests/test_capture_coordination.py, tests/test_lab_workflow.py, tests/test_shared_ingress_independent.py
+ansible/playbooks/roles/app_compose/README.md	1	10	mechanically-enforceable	Override ownership, inputs and migration behavior | tests/test_app_compose.py, tests/test_cms_storage.py, tests/test_role_contracts.py
+ansible/playbooks/roles/app_compose/README.md	11	15	irreducible-judgment-or-provenance	Operator choice of which legacy custom settings to move into explicit extensions. conflict and fingerprint behavior already automated
+ansible/playbooks/roles/app_compose/README.md	16	16	mechanically-enforceable	Stable runtime paths and recovery compatibility | tests/test_host_recovery.py
+ansible/playbooks/roles/authentik/README.md	1	24	restates-code-or-types	Entrypoint, phase ordering, prerequisites enforced by preflight and installed/owned paths | ansible/playbooks/roles/authentik/tasks/main.yml, ansible/playbooks/roles/authentik/defaults/main.yml
+ansible/playbooks/roles/authentik/README.md	25	41	mechanically-enforceable	Input precedence, environment and secret-file boundaries | tests/test_configuration_defaults.py, tests/test_sops_age.py, tests/test_authentik_compose.py
+ansible/playbooks/roles/authentik/README.md	42	53	irreducible-judgment-or-provenance	Operator preflight, key custody, certificates and publication preparation. keep in operator guide
+ansible/playbooks/roles/authentik/README.md	54	58	mechanically-enforceable	Migration helper path, version/brand staging, receipts, and rollback ownership | tests/test_authentik_upgrade.py
+ansible/playbooks/roles/backup_source/README.md	1	7	irreducible-judgment-or-provenance	Select established VPN inventory and the backup protocol
+ansible/playbooks/roles/backup_source/README.md	8	17	restates-code-or-types	Installed exporter, lock, transport ownership and capture/restore responsibilities | ansible/playbooks/roles/backup_source/tasks/
+ansible/playbooks/roles/backup_source/README.md	18	29	mechanically-enforceable	Deferred scheduling, retry, lock timeout, keepalives and immutable compatibility | tests/test_backup_protocol.py, tests/test_capture_coordination.py
+ansible/playbooks/roles/compose_runtime/README.md	1	22	mechanically-enforceable	Selection, address guards, recreate decisions, retries, ownership, file input and persistent state | tests/test_compose_runtime.py, tests/test_source_runtime.py
+ansible/playbooks/roles/host_recovery/README.md	1	22	mechanically-enforceable	Restore and publication order, location and test/production guards, metrics/backup scopes, peer retirement, resume and quarantine | tests/test_host_recovery.py, tests/test_recovery_peer_groups.py, tests/test_recovery_isolation.py, tests/test_recovery_resume.py, tests/test_recovery_dns.py
+ansible/playbooks/roles/host_recovery/README.md	23	37	restates-code-or-types	Optional handoff configuration and recovery inputs | ansible/playbooks/roles/host_recovery/defaults/main.yml, docs/production-host-recovery.md
+ansible/playbooks/roles/host_recovery/README.md	38	42	irreducible-judgment-or-provenance	Verify provider isolation outside the guest and keep the receipt for resumption. move operator contract to clean-host guide
+ansible/playbooks/roles/host_recovery/README.md	43	70	mechanically-enforceable	Provider receipt validation, DNS ordering, cold Compose ownership, quarantine and failed-resume latches | tests/test_recovery_isolation.py, tests/test_recovery_dns.py, tests/test_recovery_resume.py
+ansible/playbooks/roles/identity_admission/README.md	1	20	mechanically-enforceable	Manifest shape, grants, controller ownership, retry, scheduling and removal | tests/test_identity_admission.py
+ansible/playbooks/roles/identity_admission/README.md	21	24	irreducible-judgment-or-provenance	Operations controller user-manager prerequisite. schedule and removal behavior covered by admission tests
+ansible/playbooks/roles/lab_dns/README.md	1	7	mechanically-enforceable	Opt-in states, verified handoff and unrelated resolver preservation | tests/test_lab_dns.py
+ansible/playbooks/roles/lab_dns_containers/README.md	1	7	mechanically-enforceable	Firewall ownership, network discovery and exclusion | tests/test_lab_dns_containers.py, tests/test_docker_dns.py
+ansible/playbooks/roles/os_maintenance/README.md	1	10	mechanically-enforceable	Explicit guarded upgrades, modes, defaults and reboot detection | tests/test_os_maintenance.py
+ansible/playbooks/roles/shared_ingress/README.md	1	45	mechanically-enforceable	Network ownership, attachment independence, selector valid values, defaults and recovery compatibility | tests/test_shared_ingress_selector.py, tests/test_shared_ingress_independent.py, tests/test_authentik_compose.py
+ansible/playbooks/roles/test_application_source/README.md	1	11	mechanically-enforceable	Test-only source owner, fixed local transport, source bindings and rollback | tests/test_test_application_source.py, tests/test_source_runtime.py
+ansible/playbooks/roles/webstack/README.md	1	18	restates-code-or-types	Phase and entry point listing | ansible/playbooks/roles/webstack/tasks/main.yml, ansible/playbooks/hou1.yml
+ansible/playbooks/roles/webstack/README.md	19	33	mechanically-enforceable	Retirement, activation and boot ordering | tests/test_directus_retirement.py, tests/test_monitoring_retirement.py, tests/test_compose_runtime.py
+ansible/playbooks/roles/webstack/README.md	34	58	mechanically-enforceable	Input precedence, private rendering and care configuration validation | tests/test_configuration_defaults.py, tests/test_production_deployment.py, tests/test_care_runtime.py
+ansible/playbooks/roles/webstack/README.md	59	66	irreducible-judgment-or-provenance	Key custody, real-data readiness and independent sync credentials. move to production operator guide
+ansible/playbooks/roles/webstack/README.md	67	77	mechanically-enforceable	Generated files, restore formats, mount paths and installed helper ownership | tests/test_role_contracts.py, tests/test_source_runtime.py, tests/test_host_recovery.py
+ansible/playbooks/roles/webstack/README.md	78	84	irreducible-judgment-or-provenance	Operator-scoped tooling, credentials and certificates. bootstrap/runtime guards already automated
+docs/README.md	1	56	irreducible-judgment-or-provenance	Human navigation by operational purpose and distinction between current guides, archived plans and dated evidence
+docs/application-images.md	1	14	irreducible-judgment-or-provenance	Coordinate external CI publication and pick reviewed release/secret inputs
+docs/application-images.md	15	21	mechanically-enforceable	Immutable application identity, build suppression and artifact verification | tests/test_application_image.py, tests/test_test_application_source.py
+docs/application-images.md	22	36	mechanically-enforceable	Source/runtime split, managed asset migration, conflict and interruption | tests/test_source_runtime.py
+docs/application-images.md	37	46	irreducible-judgment-or-provenance	Registry permission and independent access, diagnosis after killed process
+docs/application-images.md	47	53	mechanically-enforceable	Test resolver and registry timeout, cleanup and production egress isolation | tests/test_registry_isolation.py
+docs/application-images.md	54	71	irreducible-judgment-or-provenance	Operator decision between reconcile, image-only or recovery and schema compatibility
+docs/application-images.md	72	90	mechanically-enforceable	Capture source/receipt and legacy image-lock compatibility | tests/test_backup_protocol.py, tests/test_host_recovery.py, tests/test_production_rollback_point.py
+docs/application-images.md	91	102	irreducible-judgment-or-provenance	Registry retention, availability and historical acceptance for selected digests
+docs/application-lifecycle-plan.md	1	19	irreducible-judgment-or-provenance	Cross-platform separation and application-side behavior owned by a different repository
+docs/application-lifecycle-plan.md	20	36	irreducible-judgment-or-provenance	Completed external implementation provenance and design work, duplicated in dated evidence
+docs/application-lifecycle-plan.md	37	51	mechanically-enforceable	Optional runtime manifest and legacy fallback, readiness and stop grace | tests/test_lab_contracts.py, tests/test_lab_workflow.py
+docs/application-lifecycle-plan.md	52	57	irreducible-judgment-or-provenance	Release selection and publish boundary
+docs/application-lifecycle-plan.md	58	64	irreducible-judgment-or-provenance	Future Kubernetes design and availability tradeoffs
+docs/archive/README.md	1	12	irreducible-judgment-or-provenance	Superseded procedure or implementation snapshot preserved for provenance. The historical claim refers to the dated state, not the current tree.
+docs/archive/deployment-cleanup-journal.md	1	370	irreducible-judgment-or-provenance	Superseded procedure or implementation snapshot preserved for provenance. The historical claim refers to the dated state, not the current tree.
+docs/archive/documentation-review.md	1	66	irreducible-judgment-or-provenance	Superseded procedure or implementation snapshot preserved for provenance. The historical claim refers to the dated state, not the current tree.
+docs/archive/netbird-authentik-cutover.md	1	26	irreducible-judgment-or-provenance	Superseded procedure or implementation snapshot preserved for provenance. The historical claim refers to the dated state, not the current tree.
+docs/archive/oidc-integration-test-plan.md	1	48	irreducible-judgment-or-provenance	Superseded procedure or implementation snapshot preserved for provenance. The historical claim refers to the dated state, not the current tree.
+docs/archive/test-rollout-rehearsal.md	1	84	irreducible-judgment-or-provenance	Superseded procedure or implementation snapshot preserved for provenance. The historical claim refers to the dated state, not the current tree.
+docs/authentik-backup-restore.md	1	15	irreducible-judgment-or-provenance	Choose unified recovery, legacy archive or pre-migration procedure and verify owner access
+docs/authentik-backup-restore.md	16	34	irreducible-judgment-or-provenance	Operate legacy archives, restore dry run and disposable credentials
+docs/authentik-backup-restore.md	35	61	irreducible-judgment-or-provenance	Select recovery point, verify rollback readiness and keep data compatibility
+docs/authentik-bootstrap.md	1	16	irreducible-judgment-or-provenance	Select an isolated identity environment and use the private issuer/operator flow
+docs/authentik-bootstrap.md	17	37	mechanically-enforceable	Profile validation, explicit role claims and ownership | tests/test_authentik_bootstrap.py, tests/test_grafana_identity.py
+docs/authentik-bootstrap.md	38	73	irreducible-judgment-or-provenance	Google Console credentials, redirect selection and provider setup
+docs/authentik-bootstrap.md	74	148	irreducible-judgment-or-provenance	Review and supply approved identities, exact grants and provider/peer selection
+docs/authentik-bootstrap.md	149	179	mechanically-enforceable	Admission guards and reproducible assignments | tests/test_authentik_bootstrap.py, tests/test_identity_admission.py
+docs/authentik-bootstrap.md	180	206	irreducible-judgment-or-provenance	Coordinated optional release and independent login evidence
+docs/authentik-bootstrap.md	207	216	irreducible-judgment-or-provenance	Emergency access, verification and cleanup outside managed provisioning
+docs/authentik-compose.md	1	6	irreducible-judgment-or-provenance	Operator inventory and deployment commands
+docs/authentik-compose.md	7	12	mechanically-enforceable	Compose topology and separate storage | tests/test_authentik_compose.py
+docs/authentik-compose.md	13	23	irreducible-judgment-or-provenance	Run preflight and use private inventories
+docs/authentik-compose.md	24	31	mechanically-enforceable	Controller secrets, runtime file protection, capacity/health properties | tests/test_sops_age.py, tests/test_authentik_compose.py
+docs/authentik-compose.md	32	37	irreducible-judgment-or-provenance	Data recovery and release choice after failed deployment
+docs/authentik-compose.md	38	56	mechanically-enforceable	Pinned supported version, mount/branding and upgrade gates | tests/test_authentik_branding.py, tests/test_authentik_upgrade.py
+docs/authentik-host-policy.md	1	12	irreducible-judgment-or-provenance	Select target, preflight command and note real firewall effects
+docs/authentik-host-policy.md	13	24	mechanically-enforceable	Capacity floors, network/port rules and probe prerequisites | tests/test_authentik_policy.py
+docs/authentik-host-policy.md	25	29	irreducible-judgment-or-provenance	Decide whether the measured production resource pressure is acceptable
+docs/authentik-ingress.md	1	7	irreducible-judgment-or-provenance	Select public DNS/certificate and keep DNS credentials on controller
+docs/authentik-ingress.md	8	17	mechanically-enforceable	Protocol routing and private/public path boundaries | tests/test_authentik_branding.py, tests/test_authentik_compose.py, tests/test_website_routing.py
+docs/authentik-ingress.md	18	23	irreducible-judgment-or-provenance	Diagnose real split DNS and empirically observed Private Relay behavior
+docs/authentik-upgrade.md	1	45	irreducible-judgment-or-provenance	Select safe migration sequence and matching rollback material
+docs/authentik-upgrade.md	46	64	irreducible-judgment-or-provenance	Reproduce timed disposable rehearsal and collect evidence
+docs/authentik-upgrade.md	65	95	irreducible-judgment-or-provenance	Operate an isolated storage migration and review reviewed inputs/results
+docs/authentik-upgrade.md	96	115	irreducible-judgment-or-provenance	Separate validation, publish timing and data/identity acceptance
+docs/authentik-upgrade.md	116	136	irreducible-judgment-or-provenance	Determine actual failure state and use compatible rollback or recovery
+docs/cleanup-plan.md	1	47	irreducible-judgment-or-provenance	Dated outcome provenance, tested scope, gaps and owner follow-up
+docs/cleanup-plan.md	48	55	mechanically-enforceable	Guard, ordering, ownership, generated artifacts and recovery compatibility | tests/test_environment_targeting.py, tests/test_role_contracts.py, tests/test_recovery_resume.py
+docs/cms-storage-backups.md	1	7	restates-code-or-types	Runtime mounts, environment and capture defaults | ansible/playbooks/roles/webstack/tasks/storage.yml, ansible/playbooks/roles/backup_source/defaults/main.yml
+docs/cms-storage-backups.md	8	15	irreducible-judgment-or-provenance	Select a complete matched database/media backup and owner recovery path
+docs/cms-storage-backups.md	16	26	irreducible-judgment-or-provenance	Legacy helper usage, sensitive records and post-point access decisions
+docs/cms-storage-backups.md	27	30	mechanically-enforceable	Matching Directus archive, readiness guards and scoped container removal | tests/test_directus_retirement.py
+docs/cms-storage-backups.md	31	32	irreducible-judgment-or-provenance	Keep the archive through reviewed rollback window
+docs/controller-renewal-peer.md	1	119	irreducible-judgment-or-provenance	Credential and transport selection, scope and operator provisioning/handoff
+docs/controller-responsibilities.md	1	8	irreducible-judgment-or-provenance	Role separation and ownership of deployment authorization
+docs/controller-responsibilities.md	9	20	restates-code-or-types	Data flow, playbook and timer inventory summaries | scripts/deploy-lab.py, ansible/playbooks/tls-renewal-schedule.yml, ansible/playbooks/roles/identity_admission/tasks/
+docs/controller-responsibilities.md	21	39	irreducible-judgment-or-provenance	Cross-repository responsibilities, controller outage impact and independent recovery
+docs/controller-responsibilities.md	40	75	irreducible-judgment-or-provenance	Inspect current jobs and migrate private paths, key custody and dependencies deliberately
+docs/controller-responsibilities.md	76	116	irreducible-judgment-or-provenance	Controller replacement acceptance, single writer across hosts and rollback decisions
+docs/controller-tls.md	1	16	irreducible-judgment-or-provenance	Select ownership of private TLS issuance, renewal and certificate state
+docs/controller-tls.md	17	58	irreducible-judgment-or-provenance	Controller private input examples and credential scopes
+docs/controller-tls.md	59	154	irreducible-judgment-or-provenance	Initial enrollment, issuing/importing certificates and configuring user scheduling
+docs/controller-tls.md	155	193	irreducible-judgment-or-provenance	Observe actual certificate/status behavior, rollback and recovery
+docs/deployment-interventions.md	1	7	irreducible-judgment-or-provenance	Dated intervention and failure provenance
+docs/deployment-interventions.md	8	36	mechanically-enforceable	Ownership, bootstrap, ordering, repeat, capture and helper contracts | tests/test_role_contracts.py, tests/test_lab_workflow.py, tests/test_capture_coordination.py
+docs/deployment-interventions.md	37	50	irreducible-judgment-or-provenance	Hypervisor boundaries, scoped capabilities and independent access rationale
+docs/deployment-interventions.md	51	84	irreducible-judgment-or-provenance	External rollout sequence and dated acceptance
+docs/deployment-workflow.md	1	13	restates-code-or-types	Delegated workflow phase, target scope and basic sequence | scripts/deploy-lab.py, scripts/lab_runtime.py
+docs/deployment-workflow.md	14	74	irreducible-judgment-or-provenance	Select private workflow, SSH and remote topology inputs, independent acceptance and commands
+docs/deployment-workflow.md	75	83	irreducible-judgment-or-provenance	Select an existing verified publication and operate finalization
+docs/deployment-workflow.md	84	126	mechanically-enforceable	Deferral while admission held, retry, reuse and finalization ordering | tests/test_lab_finalize.py, tests/test_backup_protocol.py
+docs/deployment-workflow.md	127	152	irreducible-judgment-or-provenance	Choose the fault-injection/cleanup scope and distinct acceptance outcome
+docs/deployment-workflow.md	153	229	irreducible-judgment-or-provenance	Independent administrator transport enrollment, credentials and operations
+docs/deployment-workflow.md	230	279	mechanically-enforceable	Capture lease behavior, helper installation and timeouts | tests/test_capture_coordination.py, tests/test_backup_protocol.py
+docs/deployment-workflow.md	280	298	irreducible-judgment-or-provenance	Resume decisions and dated evidence handling
+docs/development.md	1	30	restates-code-or-types	Public entry-point catalog, phase flags and operator guide links | Makefile, ansible/playbooks/, scripts/deploy-lab.py, docs/README.md
+docs/development.md	31	51	mechanically-enforceable	Environment guard, groups, SSH checks and public/private targeting | tests/test_environment_targeting.py, tests/test_rehearsal_target.py
+docs/development.md	52	73	irreducible-judgment-or-provenance	Companion-repository and controller separation
+docs/development.md	74	91	mechanically-enforceable	Config source precedence and generated files | tests/test_configuration_defaults.py, tests/test_role_contracts.py, tests/test_sops_age.py
+docs/development.md	92	129	restates-code-or-types	CI dependency versions, settings, cache and report lifecycle | .github/workflows/dependencies.yml, .github/ci-dependencies.json, renovate.json, trivy.yaml
+docs/development.md	130	166	irreducible-judgment-or-provenance	How to run and read dependency reports, and limits of actual deployed inventory
+docs/development.md	167	192	restates-code-or-types	Maintained workflow and feature switch summaries | scripts/lab_finalize.py, ansible/playbooks/roles/shared_ingress/defaults/main.yml
+docs/environment-monitoring.md	1	70	irreducible-judgment-or-provenance	Configure private monitoring and manage topology and cross-repo rollout/acceptance
+docs/evidence/README.md	1	53	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/application-lifecycle-2026-11-17.md	1	72	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/authentik-postgres-upgrade-2026-11-30.md	1	72	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/backup-acceptance-2026-11-18.md	1	54	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/backup-transfer-2026-11-19.md	1	52	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/capture-coordination-2026-11-19.md	1	54	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/clean-replay-2026-11-20.md	1	48	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/clean-replay-preparation-2026-11-20.md	1	35	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/clean-restore-2026-11-19.md	1	32	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/client-reconnection-2026-11-24.md	1	68	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/collected-point-restore-2026-11-24.md	1	57	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/component-recovery-drill-2026-11-10.md	1	37	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/corrected-identity-replay-2026-11-23.md	1	50	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/critical-review-2026-11-30.md	1	114	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/failure-matrix-2026-11-18.md	1	32	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/finalization-2026-11-20.md	1	34	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/fresh-host-rehearsal.md	1	304	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/homelab-test-evidence-2026-11-06.md	1	53	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/identity-failure-matrix-2026-11-23.md	1	45	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/isolated-lab-2026-11-17.md	1	194	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/jwks-overlap-evidence-2026-11-07.md	1	36	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/lab-alert-delivery-2026-11-20.md	1	38	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/lab-bootstrap-2026-11-19.md	1	59	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/lab-renewal-2026-11-20.md	1	31	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/live-security-evidence-2026-11-06.md	1	85	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/live-security-followup-2026-11-07.md	1	90	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/monitoring-isolation-evidence-2026-11-06.md	1	188	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/monitoring-vpn-discord-renewal-2026-11-08.md	1	69	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/netbird-admission-evidence-2026-11-07.md	1	99	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/nginx-release-status-2026-11-24.md	1	32	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/normal-recovery-2026-11-20.md	1	54	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/oidc-security-acceptance-2026-11-07.md	1	125	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/oom-recovery-2026-11-19.md	1	35	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/operational-failure-paths-2026-11-24.md	1	88	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/operator-offboarding-evidence-2026-11-07.md	1	63	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/publication-2026-11-20.md	1	64	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/quarantined-recovery-2026-11-19.md	1	52	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/reduced-memory-2026-11-19.md	1	50	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/rehearsal-monitoring-isolation.md	1	293	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/rehearsal-vpn-monitoring.md	1	58	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/scheduled-identity-outage-2026-11-24.md	1	53	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/standalone-first-capture-2026-11-24.md	1	101	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/tls-lifecycle-2026-11-24.md	1	65	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/unattended-lab-2026-11-20.md	1	64	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/uninterrupted-identity-replay-2026-11-23.md	1	67	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/uninterrupted-replay-2026-11-20.md	1	48	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/evidence/vps-test-evidence-2026-11-06.md	1	145	irreducible-judgment-or-provenance	Dated observations, selected fixtures, measured outcomes, limitations or evidence navigation. A current check cannot recreate the historical claim.
+docs/grafana-sso.md	1	7	mechanically-enforceable	Role/client isolation and signed group scope | tests/test_grafana_identity.py
+docs/grafana-sso.md	8	43	irreducible-judgment-or-provenance	Dated evidence, separate SOPS input preparation and coordinating companion deployment
+docs/grafana-sso.md	44	67	mechanically-enforceable	Established-only workflow, claim validation, replay and protected token handling | tests/test_grafana_identity.py, tests/test_sops_age.py
+docs/grafana-sso.md	68	74	irreducible-judgment-or-provenance	Companion Grafana email-linking policy and emergency acceptance
+docs/hou4-backup-protocol.md	1	6	irreducible-judgment-or-provenance	Companion ownership and selection of a complete recovery set
+docs/hou4-backup-protocol.md	7	26	restates-code-or-types	Schedule, size and retention defaults | ansible/playbooks/roles/backup_source/defaults/main.yml, scripts/lab_backup_runtime.py
+docs/hou4-backup-protocol.md	27	88	mechanically-enforceable	Capture, atomicity, transcript/secret boundaries and transport isolation | tests/test_backup_protocol.py, tests/test_capture_coordination.py
+docs/hou4-backup-protocol.md	89	125	irreducible-judgment-or-provenance	Pair nodes using scoped access and reviewed addresses/keys
+docs/hou4-backup-protocol.md	126	139	irreducible-judgment-or-provenance	Respond to real interruption and retain evidence
+docs/hou4-backup-protocol.md	140	163	irreducible-judgment-or-provenance	Choose offline key, verify a selected point, and perform operator recovery
+docs/hou4-backup-protocol.md	164	187	irreducible-judgment-or-provenance	Recorded evidence and external storage/restore limitations
+docs/ingress-separation.md	1	6	irreducible-judgment-or-provenance	Rationale for independent Nginx ownership and cross-repo compatibility
+docs/ingress-separation.md	7	32	mechanically-enforceable	Selector and compatibility, default and migration switch, recovery manifest validation | tests/test_shared_ingress_selector.py, tests/test_shared_ingress_independent.py
+docs/ingress-separation.md	33	60	irreducible-judgment-or-provenance	Actual migration, local rollback, access verification and acceptance order
+docs/lab-dns.md	1	7	mechanically-enforceable	Opt-in targeting and boundaries | tests/test_lab_dns.py
+docs/lab-dns.md	8	34	irreducible-judgment-or-provenance	Choose private namespace, records, inputs and entry point for each host
+docs/lab-dns.md	35	52	mechanically-enforceable	File ownership, DNS ordering, firewall scope, restart and removal | tests/test_role_contracts.py, tests/test_lab_dns.py, tests/test_lab_dns_containers.py, tests/test_docker_dns.py
+docs/lab-dns.md	53	62	irreducible-judgment-or-provenance	Ensure console recovery and select explicit removal scope
+docs/lab-inputs.md	1	10	mechanically-enforceable	Test identity isolation, versioned validation and compatibility | tests/test_lab_identity_seed.py, tests/test_lab_contracts.py
+docs/lab-inputs.md	11	28	irreducible-judgment-or-provenance	Choose the authoritative private inventory, encrypted inputs, and external release/artifact sources
+docs/lab-inputs.md	29	54	mechanically-enforceable	Source role syntax, runtime readiness, backup verification, local fingerprinting | tests/test_lab_contracts.py, tests/test_lab_workflow.py
+docs/lab-inputs.md	55	69	irreducible-judgment-or-provenance	Declare opaque capabilities and verify live providers/recovery separately
+docs/lab-inventory.md	1	36	irreducible-judgment-or-provenance	Source and review private inventory changes and old overrides
+docs/lab-inventory.md	37	51	irreducible-judgment-or-provenance	Render and inspect supplied values, then select explicit private transport
+docs/lab-inventory.md	52	73	mechanically-enforceable	Managed handoff detects wrong host, key, address and mixed profile | tests/test_lab_inventory.py
+docs/netbird-authentik-compatibility.md	1	11	mechanically-enforceable	Embedded issuer/external provider and pinned compatibility fixture | tests/test_netbird_oidc_spike.py, tests/test_netbird_images.py
+docs/netbird-authentik-compatibility.md	12	30	irreducible-judgment-or-provenance	Scope historical checks and complete external compatibility acceptance before rollout
+docs/netbird-authentik-compatibility.md	31	46	irreducible-judgment-or-provenance	Freeze relevant peers, verify legacy flags, signed images, rollback compatibility and live access
+docs/netbird-break-glass.md	1	28	irreducible-judgment-or-provenance	Choose a surviving access path and independent operator credential
+docs/netbird-break-glass.md	29	36	mechanically-enforceable	Redaction, owner mode and scoped evidence | tests/test_netbird_break_glass.py
+docs/netbird-operations.md	1	39	irreducible-judgment-or-provenance	Select user and device groups, private routes and live access validation
+docs/netbird-operations.md	40	45	mechanically-enforceable	Enrollment address conflict and environment controls | tests/test_netbird_runtime_address.py, tests/test_netbird_enrollment.py
+docs/netbird-operations.md	46	52	irreducible-judgment-or-provenance	Preserve recoverable credential/console access and choose recovery path
+docs/netbird-operations.md	53	56	mechanically-enforceable	Initial SSH fallback and established host restrictions | tests/test_netbird_workflow.py
+docs/netbird-operations.md	57	65	irreducible-judgment-or-provenance	Verify independent console and reconcile access changes before recovery
+docs/oidc-architecture.md	1	9	irreducible-judgment-or-provenance	Cross-host and cross-repo topology summary
+docs/oidc-architecture.md	10	25	mechanically-enforceable	Identity/source/profile separation, NetBird issuer choice and environment scoping | tests/test_authentik_bootstrap.py, tests/test_grafana_identity.py, tests/test_netbird_images.py, tests/test_environment_targeting.py
+docs/oidc-architecture.md	26	31	irreducible-judgment-or-provenance	External application protocol and signed subject contract, exercised in app repository
+docs/oidc-architecture.md	32	42	mechanically-enforceable	Tested NetBird provider configuration and private inputs | tests/test_netbird_oidc_spike.py, tests/test_netbird_control_plane.py
+docs/oidc-architecture.md	43	60	mechanically-enforceable	Internal networks, exclusive private access, storage and archive boundaries | tests/test_authentik_compose.py, tests/test_environment_targeting.py, tests/test_backup_protocol.py, tests/test_controller_renewal_peer.py
+docs/oidc-architecture.md	61	75	irreducible-judgment-or-provenance	Independent recovery access, authorization change reconciliation and destructive failure choices
+docs/operator-offboarding.md	1	17	irreducible-judgment-or-provenance	Identify affected account and coordinate authorized session/device/client revocation
+docs/operator-offboarding.md	18	72	irreducible-judgment-or-provenance	Select private management access and scoped credentials
+docs/operator-offboarding.md	73	127	mechanically-enforceable	Plan/apply, independent mutation order, retries and redaction | tests/test_offboarding.py
+docs/operator-offboarding.md	128	137	irreducible-judgment-or-provenance	Verify actual account/session/VPN access after the selected operation
+docs/os-maintenance.md	1	15	irreducible-judgment-or-provenance	Establish a maintenance window, execute explicit upgrade and verify reboot externally
+docs/os-maintenance.md	16	19	restates-code-or-types	Apt modes, cache and reboot-required marker | ansible/playbooks/roles/os_maintenance/defaults/main.yml, ansible/playbooks/roles/os_maintenance/tasks/main.yml
+docs/probes/README.md	1	21	irreducible-judgment-or-provenance	Operator navigation and selection of destructive or disposable verification scope
+docs/probes/backup-transfer.md	1	39	irreducible-judgment-or-provenance	Select the disposable interrupted-transfer drill and interpret restore evidence
+docs/probes/clean-host-recovery.md	1	93	irreducible-judgment-or-provenance	Select an isolated target and permissible recovery scope, including retained immutable source/keys
+docs/probes/clean-host-recovery.md	94	225	irreducible-judgment-or-provenance	Prepare actual private recovery inputs and choose publication gates
+docs/probes/clean-host-recovery.md	226	308	irreducible-judgment-or-provenance	Complete selected verified operation, cleanup and record evidence
+docs/probes/lab-bootstrap.md	1	66	irreducible-judgment-or-provenance	Freeze private inputs and provision isolation, console and peer handoff in order
+docs/probes/lab-bootstrap.md	67	82	irreducible-judgment-or-provenance	Date the actual acceptance and distinguish run scope
+docs/probes/lab-peer-handoff.md	1	75	irreducible-judgment-or-provenance	Decide replacement identity, prepare separate access and execute or roll back
+docs/probes/live-security-tests.md	1	227	irreducible-judgment-or-provenance	Prepare isolated fixtures, choose permitted outage/credential checks and preserve results
+docs/probes/netbird-oidc-spike.md	1	53	irreducible-judgment-or-provenance	Operate disposable compatibility probe without exposing credentials and complete live checks
+docs/probes/rehearsal-targets.md	1	65	irreducible-judgment-or-provenance	Select independent SSH host key and address facts and appropriate fixture scope
+docs/probes/reproducible-recovery-drill.md	1	148	irreducible-judgment-or-provenance	Select verified saved state, supply private inputs and run/review a disposable restore
+docs/probes/reproducible-recovery-drill.md	149	153	irreducible-judgment-or-provenance	Provenance of recorded drills and limitations
+docs/probes/staff-login-probe.md	1	30	irreducible-judgment-or-provenance	Pick environment-bound reader and private input custody
+docs/probes/staff-login-probe.md	31	71	irreducible-judgment-or-provenance	Select private deployment scope and companions for an unattended synthetic check
+docs/probes/staff-login-probe.md	72	99	mechanically-enforceable	Explicit denial/metric/failure wiring and no-op/removal behavior | tests/test_staff_login_probe.py, tests/test_staff_probe_policy.py
+docs/probes/staff-login-probe.md	100	115	irreducible-judgment-or-provenance	Live acceptance and rollback
+docs/production-host-recovery.md	1	24	irreducible-judgment-or-provenance	Distinct recovery, publication and owner authorization scope and dated continuity limits
+docs/production-host-recovery.md	25	49	irreducible-judgment-or-provenance	Select and copy the exact approved point, protect offline identity, record binding, handle abandoned scratch
+docs/production-host-recovery.md	50	57	mechanically-enforceable	Collector receipt, authenticated image binding, runtime lock and atomic publication | tests/test_production_rollback_point.py
+docs/production-host-recovery.md	58	87	irreducible-judgment-or-provenance	Retained recorded digest and operator cleanup, verification invocation and rollback selection
+docs/production-host-recovery.md	88	180	irreducible-judgment-or-provenance	Select fresh host, independent access and private restore receipt/inputs
+docs/production-host-recovery.md	181	240	irreducible-judgment-or-provenance	Actual restore/review/publication ordering and operations acceptance
+docs/production-host-recovery.md	241	279	irreducible-judgment-or-provenance	Select optional lane and reviewed peer/group/provider facts
+docs/production-host-recovery.md	280	322	mechanically-enforceable	Resume guards, cleanup, lost-peer ownership and private topology | tests/test_publication_interruption.py, tests/test_recovery_resume.py, tests/test_recovery_peer_groups.py
+docs/production-host-recovery.md	323	339	irreducible-judgment-or-provenance	Real handoff checks, backup/recovery verification and acceptance
+docs/production-oidc-runbook.md	1	34	irreducible-judgment-or-provenance	Production operating procedure and date-specific acceptance
+docs/production-oidc-runbook.md	35	88	irreducible-judgment-or-provenance	Freeze exact reviewed release, independently verify access and preserve recovery inputs
+docs/production-oidc-runbook.md	89	134	irreducible-judgment-or-provenance	Select and verify complete pre-change recovery point and compatibility
+docs/production-oidc-runbook.md	135	168	mechanically-enforceable	Active encrypted bundle selection, input validation and protection | tests/test_production_deployment.py, tests/test_care_runtime.py
+docs/production-oidc-runbook.md	169	216	irreducible-judgment-or-provenance	Choose authorized deployment mode and verify actual health/access
+docs/production-oidc-runbook.md	217	260	irreducible-judgment-or-provenance	Interpret production thresholds, issue/monitor and decide rollback
+docs/production-oidc-runbook.md	261	293	irreducible-judgment-or-provenance	Select appropriate code or data rollback and record closeout
+docs/releases.md	1	18	irreducible-judgment-or-provenance	Coordinate tested release, immutable evidence, operator authorization and previous compatible selection
+docs/releases.md	19	27	irreducible-judgment-or-provenance	Evidence that source release and observed production were different
+docs/releases.md	28	47	irreducible-judgment-or-provenance	Decide live rollout/rollback, verify recovery and reconcile writes or revoked access
+docs/request-login-monitoring.md	1	97	irreducible-judgment-or-provenance	Monitoring ownership, request/log limits, private configuration and companion rollout acceptance
+docs/sops-age-secrets.md	1	18	irreducible-judgment-or-provenance	Key custody, scoped capabilities and recovery owner
+docs/sops-age-secrets.md	19	62	mechanically-enforceable	SOPS precedence, runtime loading and ciphertext structure | tests/test_sops_age.py, tests/test_role_contracts.py
+docs/sops-age-secrets.md	63	95	irreducible-judgment-or-provenance	Select intended recipient change, confirm independent recovery and retain review evidence
+docs/website-routing.md	1	23	irreducible-judgment-or-provenance	Select private domain, aliases, SANs, optional site and compatible release
+docs/website-routing.md	24	40	mechanically-enforceable	Project rendering, canonical routing and public/private boundaries | tests/test_website_routing.py, tests/test_request_metrics.py
+docs/website-routing.md	41	50	irreducible-judgment-or-provenance	Choose live changes and verify resulting DNS and certificate behavior
+docs/website-routing.md	51	69	irreducible-judgment-or-provenance	Content cutover and reconciliation of post-point writes, verified acceptance and rollback

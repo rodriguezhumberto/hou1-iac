@@ -1,0 +1,115 @@
+path	A1	A2	A3	B1	B2	B3	C1	C2	C3
+AGENTS.md	injected and opened	injected and opened	injected and opened	injected and opened	injected and opened	injected and opened	injected and opened	injected and opened	injected and opened
+CONTRIBUTING.md	opened	opened	opened	absent	absent	absent	absent	absent	absent
+README.md	path or heading only	unused	unused	absent	absent	absent	absent	absent	absent
+ansible/playbooks/roles/app_compose/README.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+ansible/playbooks/roles/authentik/README.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+ansible/playbooks/roles/backup_source/README.md	unused	unused	unused	unused	unused	unused	absent	absent	absent
+ansible/playbooks/roles/compose_runtime/README.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+ansible/playbooks/roles/host_recovery/README.md	unused	unused	unused	unused	unused	unused	absent	absent	absent
+ansible/playbooks/roles/identity_admission/README.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+ansible/playbooks/roles/lab_dns/README.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+ansible/playbooks/roles/lab_dns_containers/README.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+ansible/playbooks/roles/os_maintenance/README.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+ansible/playbooks/roles/shared_ingress/README.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+ansible/playbooks/roles/test_application_source/README.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+ansible/playbooks/roles/webstack/README.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/README.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/application-images.md	path or heading only	path or heading only	unused	path or heading only	unused	unused	absent	absent	absent
+docs/application-lifecycle-plan.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/archive/README.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/archive/deployment-cleanup-journal.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/archive/documentation-review.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/archive/netbird-authentik-cutover.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/archive/oidc-integration-test-plan.md	unused	path or heading only	unused	absent	absent	absent	absent	absent	absent
+docs/archive/test-rollout-rehearsal.md	unused	path or heading only	unused	absent	absent	absent	absent	absent	absent
+docs/authentik-backup-restore.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/authentik-bootstrap.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/authentik-compose.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/authentik-host-policy.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/authentik-ingress.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/authentik-upgrade.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/cleanup-plan.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/cms-storage-backups.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/controller-renewal-peer.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/controller-responsibilities.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/controller-tls.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/deployment-interventions.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/deployment-workflow.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/development.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/environment-monitoring.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/README.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/application-lifecycle-2026-11-17.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/authentik-postgres-upgrade-2026-11-30.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/backup-acceptance-2026-11-18.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/backup-transfer-2026-11-19.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/capture-coordination-2026-11-19.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/clean-replay-2026-11-20.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/clean-replay-preparation-2026-11-20.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/clean-restore-2026-11-19.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/client-reconnection-2026-11-24.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/collected-point-restore-2026-11-24.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/component-recovery-drill-2026-11-10.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/corrected-identity-replay-2026-11-23.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/critical-review-2026-11-30.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/failure-matrix-2026-11-18.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/finalization-2026-11-20.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/fresh-host-rehearsal.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/homelab-test-evidence-2026-11-06.md	unused	path or heading only	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/identity-failure-matrix-2026-11-23.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/isolated-lab-2026-11-17.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/jwks-overlap-evidence-2026-11-07.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/lab-alert-delivery-2026-11-20.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/lab-bootstrap-2026-11-19.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/lab-renewal-2026-11-20.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/live-security-evidence-2026-11-06.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/live-security-followup-2026-11-07.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/monitoring-isolation-evidence-2026-11-06.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/monitoring-vpn-discord-renewal-2026-11-08.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/netbird-admission-evidence-2026-11-07.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/nginx-release-status-2026-11-24.md	path or heading only	path or heading only	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/normal-recovery-2026-11-20.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/oidc-security-acceptance-2026-11-07.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/oom-recovery-2026-11-19.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/operational-failure-paths-2026-11-24.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/operator-offboarding-evidence-2026-11-07.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/publication-2026-11-20.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/quarantined-recovery-2026-11-19.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/reduced-memory-2026-11-19.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/rehearsal-monitoring-isolation.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/rehearsal-vpn-monitoring.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/scheduled-identity-outage-2026-11-24.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/standalone-first-capture-2026-11-24.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/tls-lifecycle-2026-11-24.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/unattended-lab-2026-11-20.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/uninterrupted-identity-replay-2026-11-23.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/uninterrupted-replay-2026-11-20.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/evidence/vps-test-evidence-2026-11-06.md	unused	path or heading only	unused	absent	absent	absent	absent	absent	absent
+docs/grafana-sso.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/hou4-backup-protocol.md	unused	unused	unused	unused	unused	unused	absent	absent	absent
+docs/ingress-separation.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/lab-dns.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/lab-inputs.md	unused	unused	unused	unused	unused	unused	absent	absent	absent
+docs/lab-inventory.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/netbird-authentik-compatibility.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/netbird-break-glass.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/netbird-operations.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/oidc-architecture.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/operator-offboarding.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/os-maintenance.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/probes/README.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/probes/backup-transfer.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/probes/clean-host-recovery.md	unused	unused	unused	unused	unused	unused	absent	absent	absent
+docs/probes/lab-bootstrap.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/probes/lab-peer-handoff.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/probes/live-security-tests.md	unused	path or heading only	unused	absent	absent	absent	absent	absent	absent
+docs/probes/netbird-oidc-spike.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/probes/rehearsal-targets.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/probes/reproducible-recovery-drill.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/probes/staff-login-probe.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/production-host-recovery.md	opened	opened	opened	opened	opened	opened	absent	absent	absent
+docs/production-oidc-runbook.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/releases.md	path or heading only	excerpt	excerpt	excerpt	excerpt	excerpt	absent	absent	absent
+docs/request-login-monitoring.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/sops-age-secrets.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
+docs/website-routing.md	unused	unused	unused	absent	absent	absent	absent	absent	absent
