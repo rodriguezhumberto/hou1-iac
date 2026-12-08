@@ -23,7 +23,7 @@ netbird_ip: ""
 netbird_interface: wt0
 netbird_listen_port: 51821
 # Shared server/client release; the dashboard has its own version scheme.
-netbird_version: "0.84.0"
+netbird_version: "0.84.1"
 
 # Shared endpoint derives from the encrypted inventory's website domain.
 # Deployment is selected only by the dedicated playbook/inventory group.
