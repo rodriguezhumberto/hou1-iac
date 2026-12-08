@@ -198,6 +198,8 @@ class ProductionRecoveryTest(unittest.TestCase):
         play = yaml.safe_load((ROOT / 'ansible/playbooks/restore-production-host.yml').read_text())[0]
         guard = next(task for task in play['pre_tasks'] if task.get('name') ==
                      'Require the fresh production host and independent recovery access')
+        version_guard = next(task for task in play['pre_tasks'] if task.get('name') ==
+                             'Validate the shared NetBird version before recovery')
         variables = dict(cms_environment='production', authentik_environment='prod', netbird_server_group='prod-servers',
                          netbird_subnet='100.90.0.0/16', node_bootstrap=True, ansible_host='198.51.100.10',
                          prod_vps_public_ip='198.51.100.10', host_recovery_id='fixture-01', host_recovery_request=request(),
@@ -207,11 +209,14 @@ class ProductionRecoveryTest(unittest.TestCase):
                          application_image_registry_age_key_file='/private/temporary.key')
         inventory = {'all': {'children': {name: {'hosts': {'fixture': {}}} for name in
                      ['production_recovery', 'prod_env', 'hou1_prod_init']}}}
-        scenarios = [{}, {'cms_environment': 'test'}, {'node_bootstrap': False},
-                     {'host_recovery_console_confirmed': False}, {'hou1_controller_managed_tls': False},
-                     {'application_image_registry_secret_source': ''}]
-        plays = [dict(guard_play({**variables, **change}, [guard], guard['name'] if change else None), hosts='fixture')
-                 for change in scenarios]
+        scenarios = [({}, None), ({'netbird_version': '0.85.0'}, None),
+                     ({'netbird_version': 'latest'}, 'Require a stable NetBird release supported by the playbooks'),
+                     ({'cms_environment': 'test'}, guard['name']), ({'node_bootstrap': False}, guard['name']),
+                     ({'host_recovery_console_confirmed': False}, guard['name']),
+                     ({'hou1_controller_managed_tls': False}, guard['name']),
+                     ({'application_image_registry_secret_source': ''}, guard['name'])]
+        plays = [dict(guard_play({**variables, **change}, [guard, version_guard], expected), hosts='fixture')
+                 for change, expected in scenarios]
         result = run_plays(plays, inventory_source=inventory)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 

@@ -357,19 +357,21 @@ class HostRecoveryPreparationTest(unittest.TestCase):
                 prepare.prepare(cfg, payload, bundle, images, rejected)
             self.assertFalse(rejected.exists())
 
-    def test_current_netbird_release_is_accepted_without_changing_saved_images(self):
+    def test_stable_netbird_releases_restore_with_the_locked_image(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             cfg, payload, bundle, images = self.fixture(root)
             saved = payload / 'netbird-files/compose.yaml'
             vpn = yaml.safe_load(saved.read_text())
-            vpn['services']['netbird-server']['image'] = 'netbirdio/netbird-server:0.84.0'
-            saved.write_text(yaml.safe_dump(vpn))
-            output = root / 'current'
-            self.assertTrue(prepare.prepare(cfg, payload, bundle, images, output)['prepared'])
-            self.assertEqual(json.loads((output / 'netbird.compose.json').read_text())[
-                'services']['netbird-server']['image'], json.loads(images.read_text())['netbird-server'])
-            self.assertEqual(yaml.safe_load(saved.read_text()), vpn)
+            for version in ('0.84.0', '0.84.1', '0.85.0'):
+                with self.subTest(version=version):
+                    vpn['services']['netbird-server']['image'] = 'netbirdio/netbird-server:' + version
+                    saved.write_text(yaml.safe_dump(vpn))
+                    output = root / version
+                    self.assertTrue(prepare.prepare(cfg, payload, bundle, images, output)['prepared'])
+                    self.assertEqual(json.loads((output / 'netbird.compose.json').read_text())[
+                        'services']['netbird-server']['image'], json.loads(images.read_text())['netbird-server'])
+                    self.assertEqual(yaml.safe_load(saved.read_text()), vpn)
 
     def test_recovery_of_a_restored_netbird_requires_the_exact_locked_digest(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -387,7 +389,10 @@ class HostRecoveryPreparationTest(unittest.TestCase):
             for index, image in enumerate([
                 'netbirdio/netbird-server@sha256:' + 'c' * 64,
                 'foreign.invalid/netbird-server@sha256:' + 'b' * 64,
+                'foreign.invalid/netbird-server:0.85.0',
                 'netbirdio/netbird-server:0.83.0',
+                'netbirdio/netbird-server:0.85.0-rc.1',
+                'netbirdio/netbird-server:latest',
             ]):
                 with self.subTest(image=image):
                     vpn['services']['netbird-server']['image'] = image
@@ -425,13 +430,19 @@ class HostRecoveryPreparationTest(unittest.TestCase):
         plays = yaml.safe_load((FILES.parents[2] / 'restore-test-host.yml').read_text())
         guard = next(task for task in plays[0]['pre_tasks'] if task.get('name') ==
                      'Require the selected fresh Debian test host and independent HOU4 console')
+        version_guard = next(task for task in plays[0]['pre_tasks'] if task.get('name') ==
+                             'Validate the shared NetBird version before recovery')
         variables = dict(cms_environment='test', node_bootstrap=True, ansible_host='198.51.100.10',
                          test_vps_public_ip='198.51.100.10', ansible_facts={'distribution': 'Debian', 'distribution_major_version': '12', 'architecture': 'x86_64'},
                          host_recovery_console_confirmed=True, host_recovery_id='fixture-01',
                          app_directory='/opt/pearlandpaws-test', authentik_environment='test', netbird_version='0.82.0')
         inventory = {'all': {'children': {'isolated_test_vps': {'hosts': {'fixture': {}}}}}}
-        tests = [dict(guard_play({**variables, **changes}, [guard], guard['name'] if changes else None), hosts='fixture')
-                 for changes in [{}, {'node_bootstrap': False}, {'cms_environment': 'prod'}, {'host_recovery_console_confirmed': False}]]
+        scenarios = [({}, None), ({'netbird_version': '0.85.0'}, None),
+                     ({'netbird_version': 'latest'}, 'Require a stable NetBird release supported by the playbooks'),
+                     ({'node_bootstrap': False}, guard['name']), ({'cms_environment': 'prod'}, guard['name']),
+                     ({'host_recovery_console_confirmed': False}, guard['name'])]
+        tests = [dict(guard_play({**variables, **changes}, [guard, version_guard], expected), hosts='fixture')
+                 for changes, expected in scenarios]
         result = run_plays(tests, inventory_source=inventory)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 

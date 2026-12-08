@@ -77,14 +77,19 @@ sys.exit(255)
 
     def test_management_guards(self):
         nb = netbird_vars()
+        version = 'Require a stable NetBird release supported by the playbooks'
         config = 'Validate self-hosted NetBird configuration'
         address = 'Require a declared server address in the account subnet'
         scenarios = [
             (nb, None),
             ({**nb, 'netbird_version': '0.82.0'}, None),
             ({**nb, 'netbird_version': '0.84.0'}, None),
-            ({**nb, 'netbird_version': '0.83.0'}, config),
-            ({**nb, 'netbird_version': '0.85.0'}, config),
+            ({**nb, 'netbird_version': '0.84.1'}, None),
+            ({**nb, 'netbird_version': '0.85.0'}, None),
+            ({**nb, 'netbird_version': '0.83.0'}, version),
+            ({**nb, 'netbird_version': '0.85.0-rc.1'}, version),
+            ({**nb, 'netbird_version': 'latest'}, version),
+            ({**nb, 'netbird_version': None}, version),
             ({**nb, 'netbird_ip': ''}, address),
             ({**nb, 'netbird_ip': '100.90.0.0'}, address),
             ({**nb, 'netbird_ip': '100.90.255.254'}, address),
