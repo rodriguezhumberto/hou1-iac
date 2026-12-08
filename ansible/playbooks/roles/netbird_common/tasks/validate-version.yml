@@ -1,0 +1,8 @@
+---
+- name: Require a stable NetBird release supported by the playbooks
+  ansible.builtin.assert:
+    that:
+      - netbird_version | default(none) is string
+      - netbird_version is regex('(0|[1-9][0-9]*)([.](0|[1-9][0-9]*)){2}', match_type='fullmatch')
+      - netbird_version == '0.82.0' or netbird_version is version('0.84.0', '>=', version_type='semver')
+    fail_msg: Pin a stable NetBird release at or above 0.84.0, or use 0.82.0 for a legacy environment.

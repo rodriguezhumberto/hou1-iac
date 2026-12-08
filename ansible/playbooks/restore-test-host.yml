@@ -27,11 +27,15 @@
           - app_directory is match('^/opt/[a-zA-Z0-9_-]+$')
           - "'test' in (app_directory | basename)"
           - authentik_environment == 'test'
-          - netbird_version in ['0.82.0', '0.84.0']
           - not ansible_check_mode
           - ansible_run_tags | list == ['all']
           - ansible_skip_tags | length == 0
         fail_msg: Use the explicit fresh Debian 12 test inventory and independently verified recovery console.
+
+    - name: Validate the shared NetBird version before recovery
+      ansible.builtin.import_role:
+        name: netbird_common
+        tasks_from: validate-version
 
     - name: Preserve earlier controller evidence IDs
       ansible.builtin.stat:

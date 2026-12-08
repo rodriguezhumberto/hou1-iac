@@ -51,6 +51,17 @@ def validate_image_lock(lock, receipt, revision, *, production):
         raise ValueError('Authentik server and worker must use the same artifact')
 
 
+def supported_saved_netbird_image(image, locked_image):
+    if image == locked_image or image == REPOSITORIES['netbird-server'] + ':0.82.0':
+        return True
+    if not isinstance(image, str):
+        return False
+    number = r'(0|[1-9][0-9]*)'
+    repository = re.escape(REPOSITORIES['netbird-server'])
+    release = re.fullmatch(rf'{repository}:{number}\.{number}\.{number}', image)
+    return release is not None and tuple(map(int, release.groups())) >= (0, 84, 0)
+
+
 def source_dockerfile(bundle, repository, revision):
     subprocess.run(['git', 'clone', '--bare', '--branch', 'recovery', str(bundle), str(repository)],
                    capture_output=True, check=True, timeout=300)
@@ -232,8 +243,7 @@ def prepare(request, payload, source_bundle, image_lock, output):
     web = yaml.safe_load((payload / 'app-config/docker-compose.yml').read_text())
     if (set(auth['services']) != {'postgresql', 'authentik-server', 'authentik-worker'}
             or set(vpn['services']) != {'netbird-server', 'dashboard'}
-            or vpn['services']['netbird-server']['image'] not in (
-                'netbirdio/netbird-server:0.82.0', 'netbirdio/netbird-server:0.84.0', lock['netbird-server'])
+            or not supported_saved_netbird_image(vpn['services']['netbird-server']['image'], lock['netbird-server'])
             or set(web['services']) not in ({'astro-app', 'nginx'},
                                             {'astro-app', 'nginx', 'uptime-kuma'})):
         raise ValueError('Unexpected saved services or NetBird release')

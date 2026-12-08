@@ -34,11 +34,16 @@
           - hou1_controller_managed_tls is boolean and hou1_controller_managed_tls
           - application_image_registry_secret_source | length > 0
           - application_image_registry_age_key_file | length > 0
-          - netbird_version in ['0.82.0', '0.84.0']
           - not ansible_check_mode
           - ansible_run_tags | list == ['all']
           - ansible_skip_tags | length == 0
         fail_msg: Select one fresh Debian 12 production init host, pinned registry access and independent consoles for both nodes.
+      tags: [always]
+
+    - name: Validate the shared NetBird version before recovery
+      ansible.builtin.import_role:
+        name: netbird_common
+        tasks_from: validate-version
       tags: [always]
 
     - name: Bind the explicit recovery contract to production inventory

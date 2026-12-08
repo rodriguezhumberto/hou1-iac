@@ -73,8 +73,9 @@ host, not to an unpublished quarantined copy.
    `postgresql`, `authentik-server`, `authentik-worker`, `netbird-server`,
    `dashboard` and `nginx`. Retained source-built points use `node` instead of
    `astro-app`; only those need the saved Node build-base digest and recipe.
-   Keep the saved NetBird 0.82.0 or 0.84.0 release and matching client selection. Never change the saved source to make a point appear
-   compatible or transfer an unverified local image ID as a registry digest.
+   Keep the saved NetBird release and matching client selection. Recovery accepts
+   0.82.0 for legacy points and stable releases from 0.84.0 onward. Use the
+   verified registry digest for the saved image and preserve the original source.
 6. Reconcile account disables, Google admission, group/role grants, peer grants
    and API credentials since the point. Record hashes or reviewed summaries,
    never credentials or allowlist values. Pin the lost HOU1 peer's ID, name and
