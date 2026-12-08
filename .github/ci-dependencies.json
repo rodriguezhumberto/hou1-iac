@@ -15,6 +15,6 @@
     }
   },
   "npm": {
-    "playwright-core": "1.65.1"
+    "playwright-core": "1.65.2"
   }
 }
