@@ -20,6 +20,8 @@ CONFIG = Path('/etc/hou1-backup/source.json')
 TLS_ACTIVATION = Path('/var/lib/hou1-tls/activation.json')
 WRITERS = {'authentik': ['authentik-server', 'authentik-worker'],
            'app': ['astro-app'], 'netbird': ['netbird-server']}
+WRITER_READINESS_TIMEOUT = 120
+WRITER_INSPECTION_TIMEOUT = 15
 
 
 def sync_directory(path):
@@ -36,9 +38,19 @@ def atomic_json(path, payload):
     sync_directory(path.parent)
 
 
-def command(argv, output=None, timeout=300):
-    return subprocess.run(argv, stdout=output if output is not None else subprocess.PIPE,
-                          stderr=subprocess.DEVNULL, check=True, timeout=timeout).stdout
+def command(argv, *, step, output=None, timeout=300):
+    started = time.monotonic()
+    try:
+        return subprocess.run(argv, stdout=output if output is not None else subprocess.PIPE,
+                              stderr=subprocess.DEVNULL, check=True, timeout=timeout).stdout
+    except subprocess.TimeoutExpired:
+        elapsed = time.monotonic() - started
+        print(f'HOU1 backup {step} timed out after {elapsed:.1f}s (limit {timeout:.1f}s).', file=sys.stderr)
+        raise
+    except subprocess.CalledProcessError as error:
+        elapsed = time.monotonic() - started
+        print(f'HOU1 backup {step} failed after {elapsed:.1f}s (exit code {error.returncode}).', file=sys.stderr)
+        raise
 
 
 def compose(project):
@@ -47,26 +59,36 @@ def compose(project):
 
 def wait_writers(project, services):
     """Retain restart intent until every required container is running and healthy."""
-    deadline = time.monotonic() + 120
-    while time.monotonic() < deadline:
-        output = command(compose(project) + ['ps', '--all', '--format', 'json'], timeout=15).decode()
-        # Compose releases emit either a JSON array or one object per line.
-        containers = json.loads(output) if output.strip().startswith('[') else [
-            json.loads(line) for line in output.splitlines() if line.strip()]
-        if (isinstance(containers, list) and all(
-                any(item.get('Service') == service for item in containers)
-                and all(item.get('State') == 'running' and item.get('Health', '') in ('', 'healthy')
-                        for item in containers if item.get('Service') == service)
-                for service in services)):
-            return
-        time.sleep(1)
+    inspect = compose(project) + ['ps', '--all', '--format', 'json']
+    deadline = time.monotonic() + WRITER_READINESS_TIMEOUT
+    while (remaining := deadline - time.monotonic()) > 0:
+        timeout = min(WRITER_INSPECTION_TIMEOUT, remaining)
+        try:
+            output = command(inspect, step='writer inspection', timeout=timeout).decode()
+        except subprocess.TimeoutExpired:
+            pass  # A slow inspection can be retried within the readiness window.
+        else:
+            # Compose releases emit either a JSON array or one object per line.
+            containers = json.loads(output) if output.strip().startswith('[') else [
+                json.loads(line) for line in output.splitlines() if line.strip()]
+            if (isinstance(containers, list) and all(
+                    any(item.get('Service') == service for item in containers)
+                    and all(item.get('State') == 'running' and item.get('Health', '') in ('', 'healthy')
+                            for item in containers if item.get('Service') == service)
+                    for service in services)):
+                return
+        remaining = deadline - time.monotonic()
+        if remaining > 0:
+            time.sleep(min(1, remaining))
+    print(f'HOU1 backup writers were not ready after {WRITER_READINESS_TIMEOUT}s.', file=sys.stderr)
     raise RuntimeError('Writer recovery incomplete')
 
 
 @contextmanager
 def frozen(project, services, journal=None):
     base = compose(project)
-    running = command(base + ['ps', '--status', 'running', '--services']).decode().splitlines()
+    running = command(base + ['ps', '--status', 'running', '--services'],
+                      step='running writer check').decode().splitlines()
     if not set(services).issubset(running):
         raise RuntimeError('Required writer is not running')
     # Persist before stopping: ExecStopPost/boot recovery must work after SIGKILL.
@@ -75,10 +97,10 @@ def frozen(project, services, journal=None):
         atomic_json(path, {'schema': 1, 'component': component})
     # Always attempt restart, including a partially failed stop or interrupted snapshot.
     try:
-        command(base + ['stop', '--timeout', '30', *services], timeout=90)
+        command(base + ['stop', '--timeout', '30', *services], step='writer shutdown', timeout=90)
         yield
     finally:
-        command(base + ['start', *services], timeout=120)
+        command(base + ['start', *services], step='writer startup', timeout=120)
         wait_writers(project, services)
         if journal is not None:
             path.unlink(); sync_directory(path.parent)
@@ -143,7 +165,8 @@ def snapshot(config, work):
     with frozen(auth, WRITERS['authentik'], (intent, 'authentik')):
         with (auth_work / 'postgresql.sql').open('wb') as sql:
             command(compose(auth) + ['exec', '-T', 'postgresql', 'pg_dump', '-U', 'authentik', '-d',
-                                    'authentik', '--no-owner', '--format=plain'], output=sql)
+                                    'authentik', '--no-owner', '--format=plain'],
+                    step='Authentik PostgreSQL dump', output=sql)
         archive_tree(auth_work / 'persistent.tar.gz', auth['data'], ['media', 'templates', 'certs', 'config'])
         for name in ('compose.yaml', 'authentik.env', 'oidc-clients.env', 'secrets.enc.yaml'):
             shutil.copyfile(Path(auth['root']) / name, auth_work / name)
@@ -184,7 +207,7 @@ def snapshot(config, work):
         path = Path(name)
         if not path.is_file(): raise ValueError('Missing required host recovery input')
         shutil.copyfile(path, recovery / str(number))
-    revision = command(['git', '-C', source_root, 'rev-parse', 'HEAD']).decode().strip()
+    revision = command(['git', '-C', source_root, 'rev-parse', 'HEAD'], step='source revision check').decode().strip()
     metadata = {'schema': 1, 'environment': config['environment'],
         'staff_revision': revision, 'recovery_files': config['recovery_files'],
         'components': ['authentik', 'netbird', 'cms', 'app-config', 'host-recovery']}
@@ -262,7 +285,7 @@ def recover(config):
             raise ValueError('Invalid writer recovery intent')
         # Paths and service arguments come from root-owned config/code, never the journal.
         base = compose(config[component]); services = WRITERS[component]
-        command(base + ['start', *services], timeout=120)
+        command(base + ['start', *services], step='writer recovery startup', timeout=120)
         wait_writers(config[component], services)
         status(root, False)
         intent.unlink(); sync_directory(root)

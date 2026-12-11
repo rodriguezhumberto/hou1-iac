@@ -1,5 +1,5 @@
 """Consistent snapshots, offline age recovery, restart safety and narrow transport policies."""
-from contextlib import closing
+from contextlib import closing, redirect_stderr
 import base64
 import importlib.util
 import io
@@ -45,7 +45,7 @@ class BackupProtocolTest(unittest.TestCase):
             care_env.write_text('CARE_DATA_KEY_ID=fixture\n')
             care_env.chmod(0o600)
 
-            def command(argv, output=None, timeout=300):
+            def command(argv, *, step, output=None, timeout=300):
                 if '--format' in argv: return writer_status()
                 if 'ps' in argv: return b'authentik-server\nauthentik-worker\nastro-app\nnetbird-server\n'
                 if 'pg_dump' in argv: output.write(b'CREATE TABLE restored (value text);'); return b''
@@ -97,7 +97,7 @@ class BackupProtocolTest(unittest.TestCase):
     def test_snapshot_offline_encrypt_decrypt_and_sqlite_media_restore(self):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);config,key=self.fixture(root);events=[]
-            def command(argv,output=None,timeout=300):
+            def command(argv, *, step, output=None, timeout=300):
                 events.append(argv)
                 if '--format' in argv: return writer_status()
                 if argv[-4:]==['ps','--status','running','--services']:
@@ -165,7 +165,7 @@ class BackupProtocolTest(unittest.TestCase):
             for path in database.parent.iterdir():
                 path.chmod(0o400)
             database.parent.chmod(0o500)
-            def command(argv, output=None, timeout=300):
+            def command(argv, *, step, output=None, timeout=300):
                 if '--format' in argv: return writer_status()
                 if 'ps' in argv:
                     return b'authentik-server\nauthentik-worker\nastro-app\nnetbird-server\n'
@@ -249,6 +249,46 @@ class BackupProtocolTest(unittest.TestCase):
         with patch.object(source, 'command', return_value=b'{"Service":"netbird-server","State":"running","Health":""}\n'):
             source.wait_writers(project, ['netbird-server'])
 
+    def test_writer_inspection_timeout_retries_until_healthy_without_logging_command_details(self):
+        project = {'name': 'fixture', 'root': '/fixture'}
+        starting = b'{"Service":"astro-app","State":"running","Health":"starting"}\n'
+        results = [subprocess.TimeoutExpired(['private command argument'], 15, stderr=b'private stderr'),
+                   subprocess.CompletedProcess([], 0, stdout=starting),
+                   subprocess.CompletedProcess([], 0, stdout=writer_status(['astro-app']))]
+        log = io.StringIO()
+        with patch.object(source.subprocess, 'run', side_effect=results) as run, \
+                patch.object(source.time, 'sleep') as sleep, redirect_stderr(log):
+            source.wait_writers(project, ['astro-app'])
+        self.assertEqual(run.call_count, 3)
+        self.assertEqual(sleep.call_count, 2)
+        self.assertRegex(log.getvalue(), r'writer inspection timed out after \d+\.\ds \(limit 15\.0s\)')
+        self.assertNotIn('private', log.getvalue())
+
+    def test_writer_inspection_cannot_exceed_the_remaining_readiness_window(self):
+        project = {'name': 'fixture', 'root': '/fixture'}
+        timeout = subprocess.TimeoutExpired(['docker', 'compose', 'ps'], 6)
+        log = io.StringIO()
+        with patch.object(source, 'command', side_effect=timeout) as run, \
+                patch.object(source.time, 'monotonic', side_effect=[0, 114, 120, 120]), \
+                patch.object(source.time, 'sleep') as sleep, redirect_stderr(log):
+            with self.assertRaisesRegex(RuntimeError, 'Writer recovery incomplete'):
+                source.wait_writers(project, ['astro-app'])
+        run.assert_called_once_with(source.compose(project) + ['ps', '--all', '--format', 'json'],
+                                    step='writer inspection', timeout=6)
+        sleep.assert_not_called()
+        self.assertIn('writers were not ready after 120s', log.getvalue())
+
+    def test_writer_inspection_reports_nonzero_exit_and_fails_immediately(self):
+        project = {'name': 'fixture', 'root': '/fixture'}
+        error = subprocess.CalledProcessError(3, ['private command argument'], stderr=b'private stderr')
+        log = io.StringIO()
+        with patch.object(source.subprocess, 'run', side_effect=error) as run, redirect_stderr(log):
+            with self.assertRaises(subprocess.CalledProcessError):
+                source.wait_writers(project, ['astro-app'])
+        self.assertEqual(run.call_count, 1)
+        self.assertRegex(log.getvalue(), r'writer inspection failed after \d+\.\ds \(exit code 3\)')
+        self.assertNotIn('private', log.getvalue())
+
     def test_failed_preparation_preserves_previous_completed_ciphertext(self):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);ready=root/'ready.export';ready.write_bytes(b'previous-complete-point')
@@ -290,7 +330,7 @@ class BackupProtocolTest(unittest.TestCase):
             subprocess.run(['docker','exec',name,'psql','-U','authentik','-d','authentik','-c',"CREATE TABLE backup_fixture (value text); INSERT INTO backup_fixture VALUES ('recover-real-postgres');"],check=True,capture_output=True)
             with tempfile.TemporaryDirectory() as folder:
                 root=Path(folder);config,key=self.fixture(root)
-                def command(argv,output=None,timeout=300):
+                def command(argv, *, step, output=None, timeout=300):
                     if 'pg_dump' in argv:
                         return subprocess.run(['docker','exec',name,'pg_dump','-U','authentik','-d','authentik','--no-owner','--format=plain'],stdout=output,stderr=subprocess.PIPE,check=True).stdout
                     if '--format' in argv: return writer_status()
