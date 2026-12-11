@@ -54,9 +54,12 @@ Before each stop, a root-only fsynced `restart-intent.json` records the fixed
 writer group. Normal cleanup, `ExecStopPost` and the enabled boot recovery service
 restart interrupted writers. Both ordinary restart and boot recovery require
 every recorded writer to be running, and healthy when a healthcheck is declared,
-before clearing intent (bounded to 120 seconds of polling). SIGKILL or power loss cannot run Python cleanup;
-boot recovery handles recorded intent. Invalid intent or failed restart remains
-for investigation. A failed attempt removes partial files and preserves the
+before clearing intent. An individual Compose inspection timeout is retried
+within the same 120-second polling window. The backup service journal names
+failed commands by step with elapsed time and timeout or exit status.
+Boot recovery handles recorded intent when SIGKILL or power loss interrupts
+Python cleanup. Invalid intent or failed restart remains for investigation.
+A failed attempt removes partial files and preserves the
 previous `ready.export` and last-success timestamp.
 A failed first capture is retried by the next backup playbook run. An existing
 successful point does not trigger another capture during unchanged deployment.

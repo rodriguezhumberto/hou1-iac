@@ -218,7 +218,7 @@ class SourceRuntimeTest(unittest.TestCase):
             receipt = images.receipt(revision)
             (runtime / 'application-image.json').write_text(json.dumps(receipt))
             events = []
-            def command(argv, output=None, timeout=300):
+            def command(argv, *, step, output=None, timeout=300):
                 events.append(argv)
                 if '--format' in argv: return backups.writer_status()
                 if 'ps' in argv:

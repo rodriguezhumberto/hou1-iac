@@ -67,7 +67,7 @@ class ProductionRollbackPointTest(unittest.TestCase):
         source = backup.source
         snapshot = source.snapshot
 
-        def command(argv, output=None, timeout=300):
+        def command(argv, *, step, output=None, timeout=300):
             if '--format' in argv:
                 return backup.writer_status()
             if 'ps' in argv:
