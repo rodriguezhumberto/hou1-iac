@@ -197,6 +197,7 @@ class AuthentikBrandingTest(unittest.TestCase):
                 self.assertIn('/static/dist/flow/FlowInterface-2026.8.7.js', html)
                 self.assertEqual('window.ShadyDOM.force = true' in html, compatibility)
                 self.assertEqual('id="pp-login"' in html, branded)
+                self.assertEqual('data:image/webp;base64,UklGR' in html, branded)
                 self.assertEqual('Unable to enhance the login presentation.' in html, branded)
                 self.assertNotIn('Private workspace', html)
                 self.assertNotIn('Team sign-in', html)
@@ -228,7 +229,7 @@ class AuthentikBrandingTest(unittest.TestCase):
                 installed = Path(directory) / 'media/branding' / asset
                 self.assertEqual(installed.read_bytes(), (ASSETS / asset).read_bytes())
                 self.assertEqual(installed.stat().st_mode & 0o777, 0o640)
-            for asset in ['login-v3.css', 'login-v2.js']:
+            for asset in ['login-v3.css', 'login-v2.js', 'welcome-v1.b64']:
                 included = Path(directory) / 'templates/branding' / asset
                 self.assertEqual(included.read_bytes(), (ASSETS / asset).read_bytes())
                 self.assertEqual(included.stat().st_mode & 0o777, 0o640)

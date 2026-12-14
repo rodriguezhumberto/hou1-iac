@@ -34,7 +34,7 @@ class AuthentikUpgradeTest(unittest.TestCase):
         (self.data / 'postgres').mkdir()
         (self.data / 'postgres/PG_VERSION').write_text('16\n')
         (self.data / 'postgres/rows').write_bytes(b'preserved-customer-rows')
-        for name in ('login-v2.js', 'login-v3.css', 'logo-v1.png'):
+        for name in ('login-v2.js', 'login-v3.css', 'logo-v1.png', 'welcome-v1.b64'):
             (self.assets / name).write_bytes(b'new-asset')
         (self.assets / 'flow.html').write_text('{% comment %}Managed extension.{% endcomment %}')
         self.images = upgrade.manifest(ROLE / 'files/upgrade-releases.json')

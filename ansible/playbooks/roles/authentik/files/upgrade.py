@@ -364,7 +364,7 @@ class Upgrade:
     def install_assets(self):
         directories = ('media', 'templates', 'media/branding', 'media/public', 'media/public/branding',
                        'templates/if', 'templates/branding')
-        files = ['templates/if/flow.html', 'media/public/branding/logo-v1.png',
+        files = ['templates/if/flow.html', 'templates/branding/welcome-v1.b64', 'media/public/branding/logo-v1.png',
                  *['media/branding/' + name for name in ('login-v2.js', 'login-v3.css', 'logo-v1.png')],
                  *['templates/branding/' + name for name in ('login-v2.js', 'login-v3.css')]]
         if any((self.data / name).is_symlink() for name in (*directories, *files)):
@@ -395,6 +395,10 @@ class Upgrade:
                            (self.assets / 'flow.html').read_text()).group(1).strip()
         if target.exists() and marker not in target.read_text():
             raise ValueError('Never replace a foreign login template')
+        artwork = self.data / 'templates/branding/welcome-v1.b64'
+        shutil.copyfile(self.assets / artwork.name, artwork)
+        artwork.chmod(0o640)
+        os.chown(artwork, owners['templates'].st_uid, owners['templates'].st_gid)
         shutil.copyfile(self.assets / 'flow.html', target)
         target.chmod(0o640)
         owner = owners['templates']
