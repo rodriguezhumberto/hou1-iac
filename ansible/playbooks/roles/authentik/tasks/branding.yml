@@ -68,7 +68,7 @@
     owner: "{{ authentik_container_uid }}"
     group: "{{ authentik_container_gid }}"
     mode: '0640'
-  loop: [login-v3.css, login-v2.js]
+  loop: [login-v3.css, login-v2.js, welcome-v1.b64]
   when: authentik_branding_enabled | bool
   register: authentik_branding_includes
 

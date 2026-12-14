@@ -119,16 +119,31 @@ customElements.define('ak-flow-executor',Executor);
             if (path.startsWith('/static/')) return route.fulfill({body:native,contentType:'text/javascript'});
             return route.fulfill({body:html,contentType:'text/html'});
         });
-        for (const width of [360,390,728,1280]) {
+        for (const width of [320,360,390,728,760,1024,1280]) {
             await page.setViewportSize({width,height:900});
             await page.goto('https://auth.example.invalid/if/flow/default-authentication-flow/?next=%2Fapplication%2Fo%2Fauthorize%2F%3Fstate%3Dfixture');
             await page.locator('#pp-google').waitFor({state:'visible'});
             assert.equal(await page.getByLabel('Username',{exact:true}).isVisible(),false);
             assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+            const sky = page.locator('.pp-sky');
+            const light = sky.locator('.pp-light');
+            assert.equal(await light.evaluate(el => getComputedStyle(el).opacity), '0.32');
+            await page.emulateMedia({reducedMotion:'reduce'});
+            assert.equal(await sky.evaluate(el => el.getAnimations({subtree:true}).length), 0);
+            await page.emulateMedia({reducedMotion:'no-preference'});
+            assert.deepEqual(await sky.evaluate(el => el.getAnimations({subtree:true}).map(a=>a.animationName).sort()),
+                ['pp-drift','pp-drift','pp-drift','pp-glimmer','pp-glimmer']);
+            const art = page.locator('.pp-pets');
+            await art.evaluate(img => img.decode());
+            const image = await art.boundingBox(), card = await page.locator('.pp-card').boundingBox();
+            assert(image && card && image.width > 0 && image.height > 0);
+            if (width >= 760) assert(card.x > image.x && Math.abs(card.y-image.y) < 1);
+            else assert(card.y > image.y && Math.abs(card.x-image.x) < 1);
             const next = await page.evaluate(()=>new URL(location.href).searchParams.get('next'));
             await page.locator('#pp-admin').click();
             await page.getByLabel('Username',{exact:true}).waitFor({state:'visible'});
             await assertContained();
+            assert.equal(await art.isVisible(),false);
             assert.equal(await page.locator('#pp-google').isVisible(),false);
             assert.equal(await page.evaluate(()=>new URL(location.href).searchParams.get('next')),next);
             assert.equal(await page.evaluate(()=>new URL(location.href).searchParams.get('pp-local')),'1');
@@ -159,9 +174,10 @@ customElements.define('ak-flow-executor',Executor);
                 });
                 assert(offset.x<2&&offset.y<2, 'Center signed-out button labels on both axes');
             }
-            assert.equal(await overview.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(254, 205, 211)');
+            await page.mouse.move(1,1);
+            assert.equal(await overview.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(166, 25, 69)');
             await overview.hover();
-            assert.equal(await overview.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(253, 164, 175)');
+            assert.equal(await overview.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(136, 19, 55)');
             await page.evaluate(()=>window.executor.show('loading'));
             await page.getByText('Loading',{exact:true}).waitFor();
             await assertContained();
@@ -191,6 +207,6 @@ customElements.define('ak-flow-executor',Executor);
         assert.equal(await page.locator('#pp-google').isVisible(),false);
         assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
         assert.deepEqual(errors,[]);
-        console.log('PASS: navigation and native fallbacks; containment, heading spacing, centered button labels, loading alignment and themed hover at four viewport widths.');
+        console.log('PASS: navigation and native fallbacks; containment, heading spacing, centered button labels, loading alignment and themed hover at seven viewport widths.');
     } finally { await browser.close(); }
 })().catch(error => {console.error(error); process.exit(1);});

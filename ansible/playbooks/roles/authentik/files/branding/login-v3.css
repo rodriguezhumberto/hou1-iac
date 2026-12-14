@@ -1,55 +1,226 @@
 /* Authentik 2026.8.7: shared document styles and Brand component stylesheet. */
+body:has(#pp-login) { margin: 0; }
 #pp-login {
-    --pp-text: #0f172a;
-    --pp-muted: #64748b;
-    --pp-rose: #fecdd3;
-    --pp-accent: #be123c;
-    --pp-border: #e2e8f0;
-    --pp-font: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    --pp-text: #292128;
+    --pp-muted: #60545a;
+    --pp-accent: #a61945;
+    --pp-border: #b397a2;
+    --pp-font: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    min-height: 100vh;
     min-height: 100svh;
     display: flex;
     flex-direction: column;
-    background: #f8fafc;
+    align-items: center;
+    isolation: isolate;
+    background: #ffe8ee;
     color: var(--pp-text);
+    color-scheme: light;
     font: 16px/1.5 var(--pp-font);
     -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
 }
 #pp-login *, #pp-login *::before, #pp-login *::after { box-sizing: border-box; }
 #pp-login [hidden] { display: none !important; }
 #pp-login button, #pp-login a, #pp-login summary { touch-action: manipulation; }
-#pp-login button:focus-visible, #pp-login a:focus-visible, #pp-login summary:focus-visible { outline: 2px solid #f43f5e; outline-offset: 3px; }
+#pp-login :is(button, a, summary):focus-visible { outline: 3px solid var(--pp-accent); outline-offset: 3px; }
 #pp-title:focus { outline: none; }
-.pp-header { display: flex; align-items: center; gap: 9px; padding: 16px 24px; background: #fff; border-bottom: 1px solid var(--pp-border); font-size: 14px; line-height: 1.25; font-weight: 600; }
-.pp-header img { width: 38px; height: 38px; }
-.pp-test { margin: 16px 24px 0; padding: 10px 14px; border-radius: 8px; background: #fffbeb; color: #92400e; font-size: 14px; line-height: 20px; }
-.pp-main { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; padding: 36px 20px; }
-.pp-emblem { width: 76px; height: 76px; margin-bottom: 24px; }
-.pp-card { width: 100%; max-width: 404px; padding: 30px; border: 1px solid var(--pp-border); border-radius: 12px; background: #fff; box-shadow: 0 2px 4px #0f172a04, 0 10px 30px #0f172a03; }
-#pp-title { margin: 0; font-family: inherit; font-weight: 700; font-size: 24px; line-height: 1.25; letter-spacing: normal; }
-#pp-description { margin: 10px 0 24px; color: var(--pp-muted); font-size: 16px; line-height: 1.625; }
-#pp-google { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 46px; gap: 10px; padding: 11px 14px; border: 0; border-radius: 8px; background: var(--pp-rose); color: var(--pp-text); font: 600 14px/20px var(--pp-font); cursor: pointer; }
-#pp-google:hover { background: #fda4af; }
-#pp-google:disabled { opacity: .65; cursor: wait; }
-#pp-access { margin: 18px 0 0; color: var(--pp-muted); font-size: 14px; line-height: 20px; text-align: center; }
-.pp-admin { display: block; min-height: 44px; margin: 8px 0 0; padding: 10px; border-radius: 8px; color: var(--pp-muted); font-size: 14px; line-height: 20px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-.pp-admin:hover { color: var(--pp-accent); }
-.pp-help { width: 100%; max-width: 404px; margin-top: 18px; text-align: center; color: var(--pp-muted); font-size: 14px; line-height: 20px; }
-.pp-help summary { display: inline-block; padding: 6px; cursor: pointer; color: var(--pp-accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-.pp-help p { margin: 6px 0 0; line-height: 1.625; }
-.pp-footer { padding: 18px 20px; border-top: 1px solid var(--pp-border); color: var(--pp-muted); font-size: 12px; line-height: 16px; text-align: center; }
+.pp-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: max(20px, env(safe-area-inset-top)) auto 0;
+    padding: 5px 17px 5px 6px;
+    background: #ffffff85;
+    border: 1px solid #fffe;
+    border-radius: 999px;
+    box-shadow: 0 3px 14px #6321370b;
+    font-weight: 700;
+    letter-spacing: -.025em;
+}
+.pp-test { margin: 12px 16px 0; padding: 6px 14px; border-radius: 18px; background: #fffbeb; color: #92400e; font-size: 14px; text-align: center; }
+.pp-main {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+}
+.pp-welcome {
+    margin-top: auto;
+    width: min(100%, 440px);
+    border-radius: 36px;
+    background: #ffecf0;
+    box-shadow: 0 18px 48px #69273c1c, 0 3px 8px #69273c0a;
+}
+.pp-pets { display: none; width: 100%; height: auto; aspect-ratio: 24 / 13; object-fit: cover; border-radius: 36px 36px 0 0; }
+.pp-card {
+    position: relative;
+    min-width: 0;
+    padding: clamp(20px, 6vw, 34px);
+    border-radius: 34px;
+    border: 1px solid white;
+    background: linear-gradient(#ffffffed, #ffffffbd);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
+    backdrop-filter: blur(18px) saturate(145%);
+    box-shadow: inset 0 1px 3px white;
+    overflow-wrap: anywhere;
+}
+/* Only the Google welcome stage gets the illustration. Native stages can grow freely. */
+.pp-welcome:has(#pp-google:not([hidden])) .pp-pets { display: block; }
+.pp-welcome:has(#pp-google:not([hidden])) .pp-card { margin-top: -6%; }
+#pp-title { margin: 0; font: 730 32px/1.15 var(--pp-font); letter-spacing: -.045em; color: var(--pp-text); }
+#pp-description { margin: 10px 0 22px; color: var(--pp-muted); font: 16px/1.5 var(--pp-font); }
+#pp-google {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 52px;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(#c02c54, #a91c44);
+    box-shadow: 0 4px 12px #99153d26;
+    color: white;
+    font: 650 16px/1.3 var(--pp-font);
+    cursor: pointer;
+}
+#pp-google svg { flex: none; background: white; border-radius: 50%; padding: 4px; width: 27px; height: 27px; }
+#pp-google:hover { filter: brightness(.94); }
+#pp-google:disabled { opacity: .75; cursor: wait; }
+#pp-access { margin: 16px 0 0; color: var(--pp-muted); font: 14px/1.5 var(--pp-font); text-align: center; }
+.pp-admin, .pp-help summary { display: inline-block; min-height: 44px; padding: 12px; font: 600 14px/20px var(--pp-font); cursor: pointer; }
+#pp-login .pp-admin { margin-top: 12px; color: var(--pp-accent); text-decoration: none; }
+.pp-help { margin-bottom: auto; width: min(100%, 420px); text-align: center; color: var(--pp-muted); font-size: 14px; }
+.pp-help summary { list-style: none; }
+.pp-help summary::-webkit-details-marker { display: none; }
+.pp-help summary::after { content: ' +'; }
+.pp-help[open] summary::after { content: ' −'; }
+#pp-login .pp-admin:hover, .pp-help summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+.pp-help p { margin: 0; }
+.pp-footer { padding: 0 16px max(18px, env(safe-area-inset-bottom)); color: var(--pp-muted); font-size: 12px; text-align: center; }
+@media (min-width: 760px) {
+    .pp-welcome:has(#pp-google:not([hidden])) {
+        display: grid;
+        grid-template-columns: 48% 4% 48%;
+        width: min(100%, 928px);
+    }
+    .pp-welcome:has(#pp-google:not([hidden])) .pp-pets {
+        grid-area: 1 / 1 / 2 / 3;
+        height: 100%;
+        min-height: 0;
+        object-fit: cover;
+        object-position: center;
+        contain: size;
+        aspect-ratio: auto;
+        border-radius: 36px 0 0 36px;
+    }
+    .pp-welcome:has(#pp-google:not([hidden])) .pp-card {
+        grid-area: 1 / 2 / 2 / 4;
+        margin: 0;
+        padding: clamp(28px, 3.5vw, 40px);
+        min-height: 306px;
+        align-content: center;
+    }
+}
+@media (max-height: 620px) and (max-width: 759px) {
+    .pp-welcome:has(#pp-google:not([hidden])) .pp-pets { display: none; }
+    .pp-welcome:has(#pp-google:not([hidden])) .pp-card { margin: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    #pp-google { transition: transform .18s, filter .18s; }
+    #pp-google:active { transform: scale(.98); }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .pp-card, .pp-header { background: white; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* Bundled here so the identity provider can render independently of the staff app. */
+.pp-sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(150deg, #ffe4ec, #fff7ef 56%, #fbd5df);
+}
+.pp-sky .pp-light { opacity: .32; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .pp-sky::before, .pp-sky::after, .pp-sky .pp-cream {
+    content: "";
+    position: absolute;
+    left: 0;
+    width: 160%;
+    height: 88%;
+    animation: pp-drift 17s ease-in-out -5s infinite alternate;
+  }
+  .pp-sky::before {
+    top: 0;
+    background: radial-gradient(ellipse closest-side, #ff92b99c, #ffabc363 45%, transparent);
+  }
+  .pp-sky::after {
+    top: 43%;
+    background: radial-gradient(ellipse closest-side, #f690acb0, #ffb3bd66 45%, transparent);
+    animation-duration: 14s;
+    animation-delay: -10s;
+    animation-direction: alternate-reverse;
+  }
+  .pp-sky .pp-cream {
+    top: 18%;
+    z-index: 1;
+    background: radial-gradient(ellipse closest-side, #fff9e9fa, transparent);
+    animation-duration: 20s;
+    animation-delay: -15s;
+  }
+  .pp-sky .pp-light {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+  }
+  /* Only the horizontal axis moves. Crop the extra height of the gradient
+     without allocating a taller moving layer. */
+  .pp-sky .pp-light::before, .pp-sky .pp-light::after {
+    content: "";
+    position: absolute;
+    inset: 0 -90%;
+    background-position: center;
+    background-size: 100% 180%;
+    background-repeat: no-repeat;
+    animation: pp-glimmer 14s ease-in-out -6.5s infinite alternate;
+  }
+  .pp-sky .pp-light::before {
+    background-image: linear-gradient(117deg, transparent 39%, #fffbef80 46%, #fff 49%, #ffffff70 51%, #fffaef40 54%, transparent 61%);
+  }
+  .pp-sky .pp-light::after {
+    opacity: .75;
+    background-image: linear-gradient(117deg, transparent 42%, #fff6f1 47%, transparent 51%, #ffffffc4 56%, transparent 59%);
+    animation-duration: 19s;
+    animation-delay: -10s;
+  }
+}
+@keyframes pp-drift {
+  from { transform: translate(-58%, -25%) scale(.9); }
+  to { transform: translate(18%, 20%) scale(1.1); }
+}
+@keyframes pp-glimmer {
+  from { transform: translateX(-36%); }
+  to { transform: translateX(36%); }
+}
+@media print { .pp-sky { display: none; } }
 
 /* Brand custom CSS is adopted inside native component shadow roots. */
 :host(ak-flow-executor[data-pp-branded]) {
     --pf-global--FontFamily--text: var(--pp-font);
     --pf-global--FontFamily--heading: var(--pp-font);
-    --pf-global--Color--100: #0f172a;
-    --pf-global--primary-color--100: #be123c;
+    --pf-global--Color--100: var(--pp-text);
+    --pf-global--primary-color--100: var(--pp-accent);
     --pf-c-login__main--BackgroundColor: transparent;
     display: block;
     width: 100%;
     min-width: 0;
-    color: #0f172a;
+    color: var(--pp-text);
 }
 :host(ak-flow-executor[data-pp-branded][hidden]) { display: none !important; }
 /* The native drawer has a desktop minimum width and fills the viewport. */
@@ -119,16 +290,16 @@
 :host([data-pp-flow]) :is(.pf-c-title, p, a) { overflow-wrap: anywhere; }
 :host([data-pp-flow]) a { color: var(--pp-accent); }
 :host([data-pp-flow]) a:hover { color: #9f1239; }
-:host([data-pp-flow]) .pf-c-button { display: inline-flex; align-items: center; justify-content: center; text-align: center; min-height: 44px; border-radius: 8px; white-space: normal; font: 600 14px/20px var(--pp-font); }
+:host([data-pp-flow]) .pf-c-button { display: inline-flex; align-items: center; justify-content: center; text-align: center; min-height: 44px; border-radius: 999px; white-space: normal; font: 600 14px/20px var(--pp-font); }
 /* Set colors on the controls: PatternFly redeclares its variables there. */
-:host([data-pp-flow]) .pf-c-button.pf-m-primary { background: var(--pp-rose); color: var(--pp-text); }
-:host([data-pp-flow]) .pf-c-button.pf-m-primary:is(:hover, :focus, :active) { background: #fda4af; color: var(--pp-text); }
+:host([data-pp-flow]) .pf-c-button.pf-m-primary { background: var(--pp-accent); color: white; }
+:host([data-pp-flow]) .pf-c-button.pf-m-primary:is(:hover, :focus, :active) { background: #881337; color: white; }
 :host([data-pp-flow]) .pf-c-button.pf-m-secondary { background: transparent; color: var(--pp-accent); }
 :host([data-pp-flow]) .pf-c-button.pf-m-secondary:is(:hover, :focus, :active) { background: #fff1f2; color: #9f1239; }
 :host([data-pp-flow]) .pf-c-button::after { border-color: transparent; border-radius: inherit; }
 :host([data-pp-flow]) .pf-c-button.pf-m-secondary::after { border-color: var(--pp-accent); }
 :host([data-pp-flow]) :is(button, a, input):focus-visible { outline: 2px solid var(--pp-accent); outline-offset: 3px; }
-:host([data-pp-flow]) .pf-c-form-control { min-width: 0; width: 100%; min-height: 46px; border: 1px solid var(--pp-border); border-radius: 8px; font: 400 16px/24px var(--pp-font); }
+:host([data-pp-flow]) .pf-c-form-control { min-width: 0; width: 100%; min-height: 46px; border: 1px solid var(--pp-border); border-radius: 15px; background: white; color: var(--pp-text); font: 400 16px/24px var(--pp-font); }
 :host([data-pp-flow]) .pf-c-form__label { font: 600 14px/24px var(--pp-font); }
 :host(ak-flow-card[data-pp-flow]) :is(.pf-c-login__main-header, .pf-c-login__main-body, .pf-c-login__main-footer) { padding: 0; }
 :host(ak-flow-card[data-pp-flow]:not([loading])) .pf-c-login__main-header { padding-bottom: 24px; }
@@ -136,17 +307,6 @@
 :host(ak-empty-state[data-pp-flow]) { display: block; width: 100%; }
 :host(ak-empty-state[data-pp-flow]) .pf-c-empty-state { padding: 24px 0; }
 :host(ak-empty-state[data-pp-flow]) .pf-c-empty-state__content { min-width: 0; max-width: 100%; }
-@media (min-width: 640px) {
-    #pp-title { font-size: 30px; line-height: 36px; }
-    .pp-header { font-size: 16px; }
-}
-@media (max-width: 440px) {
-    .pp-header { padding: 14px 20px; }
-    .pp-header img { width: 30px; height: 30px; }
-    .pp-main { padding: 26px 16px; }
-    .pp-card { padding: 24px 20px; }
-    .pp-emblem { width: 64px; height: 64px; margin-bottom: 20px; }
-}
 @media (prefers-reduced-motion: reduce) { #pp-login * { scroll-behavior: auto !important; transition: none !important; } }
 
 /* Native 2026.8 drawer is outside the executor; contain it in the branded card. */
