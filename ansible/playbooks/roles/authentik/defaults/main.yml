@@ -1,6 +1,6 @@
 ---
 authentik_image: ghcr.io/goauthentik/server:2026.8.7@sha256:1675a017c46ba7f4f15333aeafeeb64538c581673bcbcd36af872cdf7de4e7f7
-authentik_postgres_image: postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+authentik_postgres_image: postgres:18.7-alpine@sha256:87009bc01b161292f16a51068cd9513d328976f61ce71975f9eb3ecb9b7961d4
 authentik_postgres_uid: 70
 authentik_postgres_gid: 70
 authentik_container_uid: 1000
